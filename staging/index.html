@@ -408,20 +408,6 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     <div class="smtn-appmap" data-draw="appmap"></div>
   </section>
 
-  <section class="smtn-sec smtn-card" id="app-types" data-embeddable>
-    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>What kinds of businesses are starting? Tennessee and U.S.</h2>
-    <p class="smtn-note">Census doesn't break new business applications down by type or industry for individual counties, so this section gives statewide and national context. Corporations here are applications filed by C or S corporations. Most LLCs and sole owners fall in the rest. "Likely to hire" marks applications Census judges likely to become employers. Full calendar years, from the Census Bureau's Business Formation Statistics.</p>
-    <div class="smtn-grid smtn-dyn-kpis">
-      <div class="smtn-card" id="k-tn-apps"><div class="smtn-k-label">Tennessee applications, <span data-draw="kpi" data-source="tn_types_latest" data-field="year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="tn_types_latest" data-field="total" data-row="0" data-fmt="int"></div><div class="smtn-k-sub"><span data-draw="kpi" data-source="tn_types_latest" data-field="total_change" data-row="0" data-fmt="spct">&mdash;</span> vs. the year before</div></div>
-      <div class="smtn-card" id="k-tn-emp"><div class="smtn-k-label">Likely to hire employees</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="tn_types_latest" data-field="employer_share" data-row="0" data-fmt="pct"></div><div class="smtn-k-sub">Share of Tennessee applications</div></div>
-      <div class="smtn-card" id="k-tn-corp"><div class="smtn-k-label">Filed as corporations</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="tn_types_latest" data-field="corp_share" data-row="0" data-fmt="pct"></div><div class="smtn-k-sub">The rest are mostly LLCs and sole owners</div></div>
-    </div>
-    <div class="smtn-two">
-      <div><h3 class="smtn-h3">Tennessee applications by type</h3><div class="smtn-dyn-chart" data-draw="tntypes"></div></div>
-      <div><h3 class="smtn-h3">U.S. applications by industry, latest full year</h3><div class="smtn-bars" data-draw="usind"></div></div>
-    </div>
-  </section>
-
   <section class="smtn-sec smtn-card" id="self-employed" data-embeddable>
     <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>Self-employed businesses with no payroll<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
     <p class="smtn-note">Businesses with no paid employees that file a federal tax return and earn at least $1,000 a year: sole owners, freelancers, contractors, side businesses and partnerships, from the Census Bureau's Nonemployer Statistics. <b>None of these are in the payroll business counts above</b>, so the two together give the full picture. Census publishes them about two years after the fact.</p>
