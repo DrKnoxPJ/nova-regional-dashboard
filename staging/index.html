@@ -361,17 +361,6 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     </section>
   </div>
 
-  <section class="smtn-sec smtn-card" id="county-climate" data-embeddable>
-    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>County business climate<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
-    <p class="smtn-note">Taxes, wages, schools and access for each county, from TNECD's county profiles. Property tax is the county rate per $100 of assessed value. Click a row to select that county.</p>
-    <div class="smtn-tablewrap">
-      <table class="smtn-table" data-source="tnecd_facts" data-row-key="county">
-        <thead><tr><th data-field="county">County</th><th data-field="property_tax_rate">Property tax</th><th data-field="sales_tax_rate">County sales tax</th><th data-field="median_hourly_wage">Median wage, hourly</th><th data-field="hs_grad_rate">HS graduation</th><th data-field="avg_act">Avg. ACT</th><th data-field="bachelors_25_64">Bachelor's or higher, 25 to 64</th><th data-field="commute_minutes">Commute, minutes</th><th data-field="interstate">Interstate</th><th data-field="nearest_airport">Nearest airport</th><th data-field="airport_miles">Airport, miles</th><th data-field="doctors">Doctors</th></tr></thead>
-        <tbody data-draw="climaterows"></tbody>
-      </table>
-    </div>
-  </section>
-
   <section class="smtn-sec smtn-card" id="sba-loans" data-embeddable>
     <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>SBA-backed small business loans<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
     <p class="smtn-note">Loans approved under the U.S. Small Business Administration's 7(a) and 504 programs for projects located in each county, from SBA's public loan files. Federal fiscal years run October to September. 7(a) loans are made by banks with an SBA guarantee; 504 loans finance buildings and equipment through a Certified Development Company. Borrower names are public in SBA's files but are not shown here.</p>
@@ -382,6 +371,17 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     </div>
     <h3 class="smtn-h3">By county, past five fiscal years</h3><div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Loans</th><th>Loan dollars</th><th>Average loan</th><th>Jobs supported</th><th>Loans per 10,000 residents</th></tr></thead><tbody data-draw="sba-rows"></tbody></table></div>
     <h3 class="smtn-h3">Most active lenders, past five fiscal years</h3><div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>Lender</th><th>Program</th><th>Loans</th><th>Loan dollars</th></tr></thead><tbody data-draw="sba-lenders"></tbody></table></div>
+  </section>
+
+  <section class="smtn-sec smtn-card" id="county-climate" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>County business climate<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
+    <p class="smtn-note">Taxes, wages, schools and access for each county, from TNECD's county profiles. Property tax is the county rate per $100 of assessed value. Click a row to select that county.</p>
+    <div class="smtn-tablewrap">
+      <table class="smtn-table" data-source="tnecd_facts" data-row-key="county">
+        <thead><tr><th data-field="county">County</th><th data-field="property_tax_rate">Property tax</th><th data-field="sales_tax_rate">County sales tax</th><th data-field="median_hourly_wage">Median wage, hourly</th><th data-field="hs_grad_rate">HS graduation</th><th data-field="avg_act">Avg. ACT</th><th data-field="bachelors_25_64">Bachelor's or higher, 25 to 64</th><th data-field="commute_minutes">Commute, minutes</th><th data-field="interstate">Interstate</th><th data-field="nearest_airport">Nearest airport</th><th data-field="airport_miles">Airport, miles</th><th data-field="doctors">Doctors</th></tr></thead>
+        <tbody data-draw="climaterows"></tbody>
+      </table>
+    </div>
   </section>
 
   <section class="smtn-sec smtn-card" id="biz-apps" data-embeddable>
