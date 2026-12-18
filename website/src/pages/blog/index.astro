@@ -1,0 +1,96 @@
+---
+import { pennyFetch } from '../../lib/penny';
+export const prerender = false;
+import Layout from '../../layouts/Layout.astro';
+import { getSiteOrigin } from '../../lib/siteOrigin';
+import { pageLd } from '../../lib/siteSeo';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { getNovaEvents } from '../../lib/eventbrite';
+import { pingForPosts } from '../../lib/discoveryPing';
+import { resolveDisplayDates, knownPublishDate, type FeedPost } from '../../lib/blogDates';
+import { artworkClass, cardImageStyle, isNewsStory } from '../../lib/resourceSeries';
+import { newsletterCards, isNewsletterIssuePost } from '../../lib/newsletterIssues';
+
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
+let posts: any[] | null = null;
+try {
+  const response = await pennyFetch('https://ai.marblism.com/api/penny/blog-posts', {
+    headers: { 'x-penny-api-key': import.meta.env.PENNY_API_KEY },
+  });
+  if (!response.ok) throw new Error(`Penny feed returned ${response.status}`);
+  const data = await response.json();
+  posts = Array.isArray(data.posts) ? data.posts : null;
+} catch (error) {
+  console.warn('NOVA blog list could not load Penny posts:', error);
+  posts = null;
+}
+// Show the day each story was really published, not the day it reached the feed.
+const displayDates = posts ? await resolveDisplayDates(posts as FeedPost[]) : {};
+if (posts) {
+  posts = posts
+    .map((post: any) => ({ ...post, displayDate: displayDates[String(post.slug ?? '')] ?? post.dateScheduled }))
+    .sort((a: any, b: any) => new Date(b.displayDate ?? 0).valueOf() - new Date(a.displayDate ?? 0).valueOf())
+    .filter(isNewsStory)
+    // An issue has its own designed page, so its blog post never becomes a second card.
+    .filter((post: any) => !isNewsletterIssuePost(post));
+}
+// Keeping it REAL is its own designed page, so each issue gets one card here that
+// points at /newsletter/<slug> and never at a blog post.
+const issues = newsletterCards();
+if (posts) {
+  posts = [...posts, ...issues].sort((a: any, b: any) => new Date(b.displayDate ?? 0).valueOf() - new Date(a.displayDate ?? 0).valueOf());
+}
+let nextEvent = null;
+try {
+  const result = await getNovaEvents();
+  nextEvent = result.events[0] ?? null;
+} catch (error) {
+  console.warn('NOVA blog footer could not load upcoming event:', error instanceof Error ? error.message : 'Unknown error');
+}
+const lastMonth = new Date();
+lastMonth.setDate(1);
+lastMonth.setMonth(lastMonth.getMonth() - 1);
+const lastMonthLabel = lastMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+const previousMonthPosts = (posts ?? []).filter((post) => {
+  const date = new Date(post.displayDate ?? post.dateScheduled);
+  return !Number.isNaN(date.valueOf()) && date.getFullYear() === lastMonth.getFullYear() && date.getMonth() === lastMonth.getMonth();
+});
+// The footer offers a story other than the newest one listed above: last month's post, otherwise the next-newest.
+let previousMonthPost: any = previousMonthPosts[0] ? { ...previousMonthPosts[0], dateScheduled: previousMonthPosts[0].displayDate ?? previousMonthPosts[0].dateScheduled, label: 'From last month' } : null;
+if (!previousMonthPost) {
+  const olderPost = (posts ?? [])[1];
+  previousMonthPost = olderPost ? { ...olderPost, dateScheduled: olderPost.displayDate ?? olderPost.dateScheduled, label: 'Another story from NOVA' } : null;
+}
+const eventDateLabel = (value: string, timezone: string) => {
+  const date = new Date(value);
+  return Number.isNaN(date.valueOf()) ? '' : `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: timezone })} · ${date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: timezone })}`;
+};
+const dateLabel = (value: string) => {
+  const date = new Date(value);
+  return Number.isNaN(date.valueOf()) ? '' : date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+};
+const origin = getSiteOrigin(Astro.url);
+
+const structuredData = pageLd(origin, '/blog', 'NOVA Blog', 'Stories, news and updates from entrepreneurs and innovators across Southern Middle Tennessee.', 'CollectionPage', [{ name: 'Blog', path: '/blog' }]);
+
+---
+<Layout title="NOVA Blog | Stories & Updates" description="Stories, news and updates from entrepreneurs and innovators across Southern Middle Tennessee.">
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+  </Fragment>
+  <SiteHeader />
+  <main class="min-h-screen bg-nova-cream px-5 pb-20 pt-36 sm:px-8 lg:px-12">
+    <section class="mx-auto max-w-7xl">
+      <p class="text-sm font-bold uppercase tracking-[0.18em] text-nova-orange">From the NOVA community</p>
+      <h1 class="mt-3 font-display text-4xl font-bold sm:text-5xl">Stories &amp; Updates</h1>
+      {posts && posts.length > 0 ? <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {posts.map((post) => <article class="overflow-hidden rounded-xl border border-nova-ink/10 bg-white shadow-sm">
+          {post.mediaUrls?.[0] && <img src={post.mediaUrls[0]} alt={post.imageAlt ?? ''} loading="lazy" style={cardImageStyle(post)} class={artworkClass(post.slug, 'h-56 w-full object-cover')} />}
+          <div class="p-6"><p class="text-sm text-nova-slate">{dateLabel(post.displayDate ?? post.dateScheduled)}</p><h2 class="mt-3 font-display text-2xl font-bold leading-snug">{post.title}</h2><a href={post.url ?? `/blog/${encodeURIComponent(post.slug)}`} class="mt-6 inline-flex items-center font-semibold text-nova-ink underline decoration-nova-orange decoration-2 underline-offset-4">Read story</a></div>
+        </article>)}
+      </div> : <p class="mt-10 max-w-2xl rounded-lg border border-nova-ink/10 bg-white p-7 leading-7 text-nova-slate">{posts === null ? 'Stories are temporarily unavailable. Please check back soon.' : 'Posts coming soon.'}</p>}
+    </section>
+  </main>
+  <SiteFooter latestPost={previousMonthPost ? { title: previousMonthPost.title, slug: previousMonthPost.slug, dateScheduled: previousMonthPost.dateScheduled, mediaUrls: previousMonthPost.mediaUrls, url: previousMonthPost.url, label: previousMonthPost.label } : null} upcomingEvent={nextEvent} showGuide={false} />
+</Layout>

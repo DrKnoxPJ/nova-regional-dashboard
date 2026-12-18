@@ -1,0 +1,119 @@
+---
+import { pennyFetch } from '../lib/penny';
+import { ArrowRight, CalendarDays, Mail, MapPin, Newspaper, Phone } from '@lucide/astro';
+import { getNovaEvents, type NovaEvent } from '../lib/eventbrite';
+import { knownPublishDate, type FeedPost } from '../lib/blogDates';
+import { artworkClass, isNewsStory } from '../lib/resourceSeries';
+import { isNewsletterIssuePost } from '../lib/newsletterIssues';
+
+type BlogTeaser = { title: string; slug: string; dateScheduled?: string; mediaUrls?: string[]; url?: string; label?: string };
+interface Props {
+  latestPost?: BlogTeaser | null;
+  upcomingEvent?: NovaEvent | null;
+  upcomingEvents?: NovaEvent[];
+  showBlog?: boolean;
+  showEvent?: boolean;
+  blogItems?: BlogTeaser[];
+  blogCardLimit?: number;
+  showGuide?: boolean;
+  showRfeCallout?: boolean;
+  guideLink?: string;
+  guideNavLink?: boolean;
+}
+const { latestPost: suppliedPost, upcomingEvent: suppliedEvent, upcomingEvents: suppliedUpcomingEvents, showBlog = true, showEvent = true, showGuide = false, showRfeCallout = false, guideLink = '/guide', guideNavLink = true, blogItems: suppliedBlogItems, blogCardLimit = 1 } = Astro.props;
+let upcomingEvents: NovaEvent[] = suppliedUpcomingEvents ?? [];
+let latestPost: BlogTeaser | null = suppliedPost ?? null;
+let blogItems: BlogTeaser[] = suppliedBlogItems ?? (latestPost ? [latestPost] : []);
+let upcomingEvent: NovaEvent | null = suppliedEvent ?? null;
+
+if (suppliedPost === undefined) {
+  try {
+    const key = import.meta.env.PENNY_API_KEY;
+    const response = await pennyFetch('https://ai.marblism.com/api/penny/blog-posts', {
+      headers: { 'x-penny-api-key': key },
+      signal: AbortSignal.timeout(7000),
+    });
+    if (!response.ok) throw new Error(`Penny feed returned ${response.status}`);
+    const data = await response.json();
+    const posts = Array.isArray(data.posts) ? data.posts : [];
+    // Footer story teasers come from news posts; guide chapters stay in the Start & Grow hub.
+    // A newsletter issue has its own page, so its blog copy never becomes a footer card (that would link the page to itself).
+    const feedItems: BlogTeaser[] = posts.filter((post: any) => typeof post?.slug === 'string' && post.slug.trim() && isNewsStory(post) && !isNewsletterIssuePost(post)).map((post: any) => ({ title: String(post.title ?? 'NOVA story'), slug: post.slug, dateScheduled: knownPublishDate(post as FeedPost) ?? post.dateScheduled, mediaUrls: Array.isArray(post.mediaUrls) ? post.mediaUrls : [] }));
+    feedItems.sort((a, b) => new Date(b.dateScheduled ?? 0).valueOf() - new Date(a.dateScheduled ?? 0).valueOf());
+    // A page can ask for its own stories (blog page, events page); otherwise show the single latest one.
+    blogItems = suppliedBlogItems?.length ? suppliedBlogItems : feedItems.slice(0, 1).map((post) => ({ ...post, label: 'Latest from the blog' }));
+    latestPost = feedItems[0] ?? null;
+  } catch (error) {
+    console.warn('NOVA footer could not load the latest blog post:', error instanceof Error ? error.message : 'Unknown error');
+  }
+}
+if (suppliedEvent === undefined) {
+  try {
+    const result = await getNovaEvents();
+    upcomingEvents = result.events;
+    upcomingEvent = result.events[0] ?? null;
+  } catch (error) {
+    console.warn('NOVA footer could not load the next Eventbrite event:', error instanceof Error ? error.message : 'Unknown error');
+  }
+}
+const eventDateLabel = (value: string, timezone: string) => {
+  const date = new Date(value);
+  return Number.isNaN(date.valueOf()) ? '' : `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: timezone })} · ${date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: timezone })}`;
+};
+const displayBlogCards = blogItems.length ? blogItems : latestPost ? [latestPost] : [];
+const displayEventCards = upcomingEvents.length ? upcomingEvents.slice(0, 1) : upcomingEvent ? [upcomingEvent] : [];
+const postDateLabel = (value?: string) => {
+  if (!value) return '';
+  const date = new Date(value);
+  return Number.isNaN(date.valueOf()) ? '' : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+};
+---
+<footer class="border-t-8 border-nova-ink bg-nova-ink px-5 py-9 text-white sm:px-8 sm:py-12 lg:px-12">
+  {(showBlog && displayBlogCards.length > 0) || (showEvent && displayEventCards.length > 0) || showGuide || showRfeCallout ? <div class:list={["mx-auto grid max-w-7xl gap-4", blogCardLimit > 1 ? "sm:grid-cols-2 lg:grid-cols-2" : "sm:grid-cols-2"]}>
+    {showBlog && displayBlogCards.length > 0 && displayBlogCards.slice(0, blogCardLimit).map((post, index) => <a href={post.url ?? `/blog/${encodeURIComponent(post.slug)}`} target={post.url ? '_blank' : undefined} rel={post.url ? 'noopener noreferrer' : undefined} class="group grid min-h-36 overflow-hidden rounded-xl border border-white/15 bg-white text-nova-ink shadow-sm transition hover:border-nova-orange sm:grid-cols-[8rem_1fr]">
+      {post.mediaUrls?.[0] ? <img src={post.mediaUrls[0]} alt="" loading="lazy" class={artworkClass(post.slug, 'h-full max-h-52 min-h-36 w-full object-cover sm:max-h-none')} /> : <span class="flex min-h-36 items-center justify-center bg-white"><Newspaper size={30} class="text-nova-orange" /></span>}
+      <span class="flex flex-col justify-center p-5"><span class="text-xs font-bold uppercase tracking-[0.15em] text-nova-orange">{post.label ?? (index === 1 ? 'From last month' : 'Latest from the blog')}{post.dateScheduled ? ` · ${postDateLabel(post.dateScheduled)}` : ''}</span><span class="mt-2 font-display text-lg font-bold leading-snug group-hover:underline decoration-nova-orange decoration-2 underline-offset-4">{post.title}</span><span class="mt-3 inline-flex items-center gap-1 text-sm font-semibold">Read the story <ArrowRight size={15} /></span></span>
+    </a>)}
+    {showRfeCallout && <a href="/RFE" class="group grid min-h-36 overflow-hidden rounded-xl border border-nova-orange/50 bg-nova-ink text-white shadow-sm transition hover:border-nova-orange sm:grid-cols-[8rem_1fr]">
+      <span class="rfe-tone block h-full min-h-36 w-full"><img src="/images/rfe-photo-conference.webp" alt="NOVA leaders presenting Rural Frontier Entrepreneurship at the ACBSP conference in Phoenix." width="919" height="1024" loading="lazy" /></span>
+      <span class="flex flex-col justify-center p-5"><span class="text-xs font-bold uppercase tracking-[0.15em] text-nova-orange">Rural innovation in action</span><span class="mt-2 font-display text-lg font-bold leading-snug group-hover:underline decoration-nova-orange decoration-2 underline-offset-4">Rural Frontier Entrepreneurship</span><span class="mt-2 text-sm leading-6 text-white/80">Putting entrepreneurship at the center of rural communities and bringing technology to it.</span><span class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-white">Explore RFE <ArrowRight size={15} /></span></span>
+    </a>}
+    {showGuide && <a href={guideLink} class="group grid min-h-36 overflow-hidden rounded-xl border border-orange-300/30 bg-nova-orange text-white shadow-sm transition hover:bg-orange-600 sm:grid-cols-[8rem_1fr]">
+      <img src="/images/start-grow-guide-hero.webp" alt="" loading="lazy" class="h-full max-h-52 min-h-36 w-full object-cover sm:max-h-none" />
+      <span class="flex flex-col justify-center p-5"><span class="text-xs font-bold uppercase tracking-[0.15em] text-white/90">Start &amp; Grow Guide</span><span class="mt-2 font-display text-lg font-bold leading-snug group-hover:underline decoration-white decoration-2 underline-offset-4">Practical steps for starting and growing your business</span><span class="mt-3 inline-flex items-center gap-1 text-sm font-semibold">Explore the guide <ArrowRight size={15} /></span></span>
+    </a>}
+    {showEvent && displayEventCards.length > 0 && displayEventCards.slice(0, 1).map((event) => <a href={event.url} target="_blank" rel="noopener noreferrer" class="group grid min-h-36 overflow-hidden rounded-xl border border-white/15 bg-nova-cream text-nova-ink shadow-sm transition hover:border-nova-orange sm:grid-cols-[8rem_1fr]">
+      {event.image ? <img src={event.image} alt="" loading="lazy" class="h-full max-h-52 min-h-36 w-full object-cover grayscale sm:max-h-none" /> : <span class="flex min-h-36 items-center justify-center bg-white"><CalendarDays size={30} class="text-nova-orange" /></span>}
+      <span class="flex flex-col justify-center p-5"><span class="text-xs font-bold uppercase tracking-[0.15em] text-nova-orange">Upcoming event · {eventDateLabel(event.startUtc, event.timezone)}</span><span class="mt-2 font-display text-lg font-bold leading-snug group-hover:underline decoration-nova-orange decoration-2 underline-offset-4">{event.title}</span><span class="mt-2 flex items-center gap-1.5 text-sm text-nova-slate"><MapPin size={14} />{event.venue}</span><span class="mt-3 inline-flex items-center gap-1 text-sm font-semibold">Event details <ArrowRight size={15} /></span></span>
+    </a>)}
+  </div> : null}
+  <div class="mx-auto mt-10 max-w-7xl border-t border-white/15 pt-9">
+    <div class="flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+      <a href="/" aria-label="NOVA home" class="inline-block self-start"><img src="/images/nova-logo-brand.webp" alt="NOVA Entrepreneur Center" width="1920" height="515" loading="lazy" class="block h-9 w-auto max-w-full" /></a>
+      <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm font-medium text-white/85 sm:gap-x-8">
+        <a href="/events" class="transition hover:text-white">Events</a>
+        <a href="/mentoring" class="transition hover:text-white">Mentoring</a>
+        {guideNavLink && <a href="/guides" class="transition hover:text-orange-300">Start &amp; Grow Guide</a>}
+        <a href="/blog" class="transition hover:text-white">Blog</a>
+        <a href="/about#contact" class="transition hover:text-white">About</a>
+      </nav>
+    </div>
+    <div class="mt-8 flex flex-col gap-5 border-t border-white/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
+      <a href="/subscribe/" class="inline-flex w-full items-center justify-center rounded-md bg-nova-orange px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-600 sm:w-auto">Subscribe to our newsletter</a>
+      <nav aria-label="Social media" class="flex items-center gap-4 text-white/65">
+        <a href="https://www.linkedin.com/company/nova-entrepreneur-center/" target="_blank" rel="noopener noreferrer" aria-label="NOVA on LinkedIn" class="transition hover:text-orange-300"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.45 2H3.55C2.7 2 2 2.67 2 3.5v17c0 .83.7 1.5 1.55 1.5h16.9c.86 0 1.55-.67 1.55-1.5v-17c0-.83-.69-1.5-1.55-1.5ZM8 19H5V9h3v10ZM6.5 7.7a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5ZM19 19h-3v-4.87c0-1.16-.02-2.65-1.62-2.65-1.63 0-1.88 1.27-1.88 2.57V19h-3V9h2.88v1.37h.04c.4-.76 1.38-1.56 2.84-1.56 3.04 0 3.6 2 3.6 4.6V19Z" /></svg></a>
+        <a href="https://x.com/NOVA_EntCenter" target="_blank" rel="noopener noreferrer" aria-label="NOVA on X" class="transition hover:text-orange-300"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.7L18.9 2Zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20Z" /></svg></a>
+        <a href="https://www.facebook.com/NOVAEntrepreneurCenter" target="_blank" rel="noopener noreferrer" aria-label="NOVA on Facebook" class="transition hover:text-orange-300"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.9h3l.45-3.47H13.5V7.4c0-1 .28-1.68 1.72-1.68h1.84V2.62A24.4 24.4 0 0 0 14.37 2c-2.67 0-4.5 1.63-4.5 4.62v3.01H6.85v3.47h3.02V22h3.63Z" /></svg></a>
+        <a href="https://www.instagram.com/NOVA_Entrepreneur_Center/" target="_blank" rel="noopener noreferrer" aria-label="NOVA on Instagram" class="transition hover:text-orange-300"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r=".8" fill="currentColor" stroke="none"/></svg></a>
+      </nav>
+    </div>
+    <div class="mt-8 border-t border-white/10 pt-6">
+      <p class="text-xs leading-6 text-white/55">© NOVA Entrepreneur Center · <a href="/privacy" class="transition hover:text-white">Privacy Notice</a> · <a href="/terms" class="transition hover:text-white">Terms of Use</a></p>
+      <div class="mt-2.5 flex flex-col gap-1.5 text-xs leading-6 text-white/55 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+        <span class="inline-flex items-start gap-2"><MapPin size={14} class="mt-1 shrink-0 text-nova-orange" aria-hidden="true" /><span>Makeshift · 110 N 2nd St, Pulaski, TN 38478</span></span>
+        <a href="mailto:info@novaec.org" class="inline-flex items-center gap-2 transition hover:text-white"><Mail size={14} class="shrink-0 text-nova-orange" aria-hidden="true" />info@novaec.org</a>
+        <a href="tel:+19312406997" class="inline-flex items-center gap-2 transition hover:text-white"><Phone size={14} class="shrink-0 text-nova-orange" aria-hidden="true" />+1 (931) 240-6997</a>
+      </div>
+    </div>
+  </div>
+</footer>

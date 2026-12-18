@@ -1,0 +1,45 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+import { assertRfePhoto } from '../lib/rfeImages';
+interface Props { title: string; description: string; canonicalPath: string; eyebrow: string; heroImage?: string; heroAlt?: string; heroWidth?: number; heroHeight?: number; }
+const { title, description, canonicalPath, eyebrow, heroImage, heroAlt = '', heroWidth = 1600, heroHeight = 900 } = Astro.props;
+const safeHeroImage = heroImage ? assertRfePhoto(heroImage, `RFE detail hero: ${title}`) : undefined;
+---
+<Layout title={`${title} | Rural Frontier Entrepreneurship | NOVA`} description={description} canonicalPath={canonicalPath}>
+  <SiteHeader />
+  <main class="bg-nova-cream px-5 pb-16 pt-36 sm:px-8 lg:px-12">
+    <article class="mx-auto max-w-5xl">
+      <a href="/RFE" class="inline-flex items-center gap-2 text-sm font-semibold text-nova-ink underline decoration-nova-orange decoration-2 underline-offset-4">← RFE overview</a>
+      <header class="mt-6 grid gap-8 overflow-hidden rounded-xl border-t-4 border-nova-orange bg-nova-ink text-white md:grid-cols-[1fr_0.8fr] md:items-center">
+        <div class="p-6 sm:p-10">
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-orange-300">{eyebrow}</p>
+          <h1 class="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl">{title}</h1>
+          <p class="mt-4 max-w-2xl leading-7 text-white/80">{description}</p>
+        </div>
+        {safeHeroImage && <span class="block h-full min-h-56 w-full overflow-hidden"><img src={safeHeroImage} alt={heroAlt} width={heroWidth} height={heroHeight} class="block h-full w-full object-cover" fetchpriority="high" /></span>}
+      </header>
+      <div class="rfe-article-content mt-8 rounded-xl border border-nova-ink/10 bg-white p-6 sm:p-10 [&_h2]:mt-10 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h3]:mt-6 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-bold [&_p]:mt-4 [&_p]:leading-7 [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6 [&_a]:font-semibold [&_a]:underline [&_a]:decoration-nova-orange [&_a]:underline-offset-4">
+        <slot />
+      </div>
+      <aside class="mt-8 overflow-hidden rounded-xl border border-nova-ink/10 bg-white shadow-sm">
+        <a href="/guides" class="group grid sm:grid-cols-[10rem_1fr]">
+          <img src="/images/start-grow-guide-hero.webp" alt="Illustrated small-town main street with independent shops and a local entrepreneur" width="1536" height="1024" loading="lazy" class="h-40 w-full object-cover sm:h-full" />
+          <span class="flex flex-col justify-center p-5 sm:p-6">
+            <span class="text-xs font-bold uppercase tracking-[0.16em] text-nova-orange">Start &amp; Grow Guide</span>
+            <span class="mt-2 font-display text-xl font-bold text-nova-ink group-hover:underline decoration-nova-orange decoration-2 underline-offset-4 sm:text-2xl">Seven chapters from idea to first customers</span>
+            <span class="mt-2 leading-7 text-nova-slate">Validation, setup and EIN, money, funding, branding, growth and scale, written for founders across Southern Middle Tennessee.</span>
+          </span>
+        </a>
+      </aside>
+      <nav aria-label="RFE detail pages" class="mt-8 grid gap-3 sm:grid-cols-2">
+        <a href="/rural-frontier-entrepreneurship/model" class="rounded-lg border border-nova-ink/10 bg-white p-4 font-semibold hover:border-nova-orange">The model</a>
+        <a href="/rural-frontier-entrepreneurship/evidence" class="rounded-lg border border-nova-ink/10 bg-white p-4 font-semibold hover:border-nova-orange">Work and evidence</a>
+        <a href="/rural-frontier-entrepreneurship/research" class="rounded-lg border border-nova-ink/10 bg-white p-4 font-semibold hover:border-nova-orange">Research and sources</a>
+        <a href="/rural-frontier-entrepreneurship/future" class="rounded-lg border border-nova-ink/10 bg-white p-4 font-semibold hover:border-nova-orange">What’s next</a>
+      </nav>
+    </article>
+  </main>
+  <SiteFooter />
+</Layout>

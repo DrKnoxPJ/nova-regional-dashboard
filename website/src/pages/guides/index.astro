@@ -1,0 +1,114 @@
+---
+export const prerender = false;
+import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { ArrowRight } from '@lucide/astro';
+import { HUB_SECTIONS } from '../../lib/resourceSeries';
+import { getSiteOrigin } from '../../lib/siteOrigin';
+import { guideHubLd } from '../../lib/siteSeo';
+const sections = HUB_SECTIONS;
+const mobileTimelineRows = [sections.slice(0, 3), sections.slice(3, 6), sections.slice(6)];
+const origin = getSiteOrigin(Astro.url);
+const structuredData = guideHubLd(origin);
+
+---
+<Layout title="How to Start a Business in Tennessee | Start & Grow Guide" description="Seven free chapters that take you from idea to first customers: validation, setup and EIN, money, funding, branding, growth and scale in Tennessee." canonicalPath="/guides">
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+  </Fragment>
+  <SiteHeader />
+  <main>
+    <section class="relative isolate flex min-h-[620px] items-center overflow-hidden bg-nova-ink pt-28 sm:min-h-[660px] sm:pt-32">
+      <img src="/images/start-grow-guide-hero.webp" alt="An entrepreneur maps a business journey at a desk in a small town, in a NOVA orange, black, and cream comic illustration." width="1792" height="1008" fetchpriority="high" class="absolute inset-0 -z-20 h-full w-full object-cover object-center [filter:none]" />
+      <div class="absolute inset-0 -z-10 bg-gradient-to-r from-nova-ink/85 via-nova-ink/60 to-nova-ink/35"></div>
+      <div class="mx-auto w-full max-w-7xl px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
+        <div class="max-w-3xl">
+          <p class="mb-5 text-sm font-semibold uppercase tracking-[0.2em] text-orange-300">NOVA Entrepreneur Center · Start &amp; Grow field guide</p>
+          <h1 class="font-display text-5xl font-bold leading-[1.02] text-white sm:text-6xl lg:text-7xl">How to Start a Business in Tennessee</h1>
+          <p class="mt-6 max-w-2xl text-lg leading-8 text-white/90">A practical, plain-language guide through the seven stages of starting and growing a business. Choose a chapter to see the exact steps, and use the arrows at the bottom of each page to move forward or back.</p>
+          <a href="#resources" class="mt-7 inline-flex items-center gap-2 rounded-md bg-nova-orange px-5 py-3 font-semibold text-white transition hover:bg-orange-600">Explore the guide <ArrowRight size={18} /></a>
+
+        </div>
+      </div>
+    </section>
+
+    <section id="resources" class="scroll-mt-16 bg-white px-5 py-14 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+      <div class="mx-auto max-w-7xl">
+        <div class="mb-8 flex flex-col gap-3 border-b border-nova-ink/15 pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="text-sm font-bold uppercase tracking-[0.18em] text-nova-orange">The chapters</p>
+            <h2 class="mt-2 font-display text-3xl font-bold sm:text-4xl">Choose your next step.</h2>
+          </div>
+          <p class="max-w-xl leading-7 text-nova-slate">Start wherever you are. Each chapter focuses on one topic, and every chapter page has arrows to the previous and next step.</p>
+        </div>
+        <div class="relative isolate mb-10 mt-7 border-y border-nova-ink/10 bg-nova-cream px-4 py-6 sm:px-7 sm:py-8">
+          <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-[0.18em] text-nova-orange">Your business journey</p>
+              <h3 class="mt-2 font-display text-2xl font-bold sm:text-3xl">Jump to the stage you’re working on.</h3>
+            </div>
+            <p class="max-w-lg text-sm leading-6 text-nova-slate">There’s no single path. Choose a step, then come back to the guide as your business changes.</p>
+          </div>
+          <div class="lg:hidden" aria-label="Business journey timeline">
+            {mobileTimelineRows.map((row, rowIndex) => <>
+              <ol aria-label={`Business journey steps ${rowIndex * 3 + 1} to ${rowIndex * 3 + row.length}`} class={`mobile-step-row grid grid-cols-3 gap-1 ${rowIndex > 0 ? 'mt-5' : ''}`}>
+                {row.map((section) => (
+                  <li class={`relative flex min-h-[5.25rem] flex-col items-center gap-2 text-center ${row.length === 1 ? 'col-start-2' : ''}`}>
+                    <a
+                      href={section.guidePath ?? `#chapter-${section.label.toLowerCase()}`}
+                      aria-label={`Read ${section.label}: ${section.title}`}
+                      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-nova-orange bg-white font-display text-sm font-bold text-nova-orange transition hover:bg-nova-orange hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nova-orange lg:relative lg:z-10"
+                    >{section.step}</a>
+                    <a href={`#chapter-${section.label.toLowerCase()}`} class="max-w-full text-center font-display text-sm font-bold leading-tight text-nova-ink underline decoration-nova-orange/60 decoration-1 underline-offset-4">{section.label}</a>
+                  </li>
+                ))}
+              </ol>
+              {rowIndex < mobileTimelineRows.length - 1 && <div class="flex justify-center py-1" aria-hidden="true"><span class="flex h-7 w-7 items-center justify-center rounded-full border border-nova-orange/70 bg-white text-sm font-bold leading-none text-nova-orange">↓</span></div>}
+            </>)}
+          </div>
+          <ol aria-label="Business journey chapters" class="relative hidden grid-cols-7 gap-0 lg:grid lg:before:absolute lg:before:left-[7%] lg:before:right-[7%] lg:before:top-[1.125rem] lg:before:h-px lg:before:bg-nova-orange/50">
+            {sections.map((section) => (
+              <li class="relative flex min-h-12 flex-col items-center gap-2 text-center">
+                <a
+                  href={section.guidePath ?? `#chapter-${section.label.toLowerCase()}`}
+                  aria-label={`Read ${section.label}: ${section.title}`}
+                  class="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-nova-orange bg-white font-display text-sm font-bold text-nova-orange transition hover:bg-nova-orange hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nova-orange"
+                >{section.step}</a>
+                <a href={`#chapter-${section.label.toLowerCase()}`} class="font-display text-base font-bold text-nova-orange transition hover:text-nova-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nova-orange">{section.label}</a>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {sections.map((section) => (
+            <article id={`chapter-${section.label.toLowerCase()}`} class="flex min-h-full scroll-mt-24 flex-col border border-nova-ink/15 bg-white p-6 transition hover:border-nova-orange sm:p-7">
+              <div class="flex items-center gap-3 border-b border-nova-ink/10 pb-4">
+                <span class="font-display text-3xl font-bold text-nova-orange">{section.step}</span>
+                <span class="text-xs font-bold uppercase tracking-[0.16em] text-nova-slate">Chapter {section.step} · {section.label}</span>
+              </div>
+              <h3 class="mt-5 font-display text-2xl font-bold leading-snug">{section.title}</h3>
+              <img src={section.image} alt={section.imageAlt} width="1792" height="1024" loading="lazy" class="mt-5 aspect-[16/9] w-full rounded-lg object-cover [filter:none]" />
+              <p class="mt-3 flex-1 leading-7 text-nova-slate">{section.description}</p>
+              <a href={section.guidePath ?? '/guides'} class="mt-6 inline-flex w-fit items-center gap-2 border-b-2 border-nova-orange pb-1 font-semibold text-nova-ink">Open chapter {section.step} <ArrowRight size={16} /></a>
+
+            </article>
+          ))}
+        </div>
+        <p class="mt-8 max-w-4xl text-sm leading-6 text-nova-slate">Requirements vary by business type, location, and activity. Check official agencies for current filing and tax requirements. NOVA’s resources are educational and are not legal, tax, or financial advice.</p>
+      </div>
+    </section>
+
+    <section class="bg-nova-ink px-5 py-14 text-white sm:px-8 sm:py-16 lg:px-12">
+      <div class="mx-auto flex max-w-7xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div class="max-w-3xl">
+          <p class="text-sm font-bold uppercase tracking-[0.18em] text-orange-300">A local guide, backed by local partners</p>
+          <h2 class="mt-2 font-display text-3xl font-bold sm:text-4xl">Part of the LaunchTN network.</h2>
+          <p class="mt-3 leading-7 text-white/80">NOVA Entrepreneur Center is funded by a LaunchTN grant and brings practical resources to entrepreneurs across Southern Middle Tennessee.</p>
+        </div>
+        <a href="/mentoring" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-nova-orange px-6 py-3.5 font-semibold text-white transition hover:bg-orange-600">Talk with a NOVA mentor <ArrowRight size={18} /></a>
+      </div>
+    </section>
+  </main>
+  <SiteFooter showBlog showRfeCallout showEvent={false} />
+</Layout>

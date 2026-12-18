@@ -1,0 +1,217 @@
+---
+export const prerender = false;
+import Layout from '../../layouts/Layout.astro';
+import { getSiteOrigin } from '../../lib/siteOrigin';
+import { GUIDE_SEO, chapterLd, faqLd } from '../../lib/guideSeo';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { ArrowRight } from '@lucide/astro';
+const seo = GUIDE_SEO['setup'];
+const origin = getSiteOrigin(Astro.url);
+const structuredData = [...chapterLd(origin, '/guides/setup', seo), faqLd(seo)];
+
+---
+
+<Layout title="How to Start a Business: Entity, Registration and EIN Steps" description="Choose a sole proprietorship, partnership, LLC or corporation, then handle registration, licenses, tax accounts and an EIN. Step by step from NOVA EC." canonicalPath="/guides/setup">
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+  </Fragment>
+  <SiteHeader />
+  <main class="bg-nova-cream px-5 pb-20 pt-36 sm:px-8 lg:px-12">
+    <article class="mx-auto max-w-4xl">
+      <nav aria-label="Guide navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-nova-ink">
+        <a href="/guides" class="inline-flex items-center gap-2 underline decoration-nova-orange decoration-2 underline-offset-4"><ArrowRight size={15} class="rotate-180" /> Start &amp; Grow Guide</a>
+      </nav>
+
+      <header class="mt-8 border-b-4 border-nova-orange bg-white p-6 sm:p-10">
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-nova-orange">Chapter 02 · Setup · NOVA Entrepreneur Center</p>
+        <h1 class="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl">How to Start a Business: Entity, Registration and EIN Steps</h1>
+        <p class="mt-5 max-w-3xl text-lg leading-8 text-nova-slate">Your idea is written down. Now decide what kind of business you are, file what your state requires, register for the licenses and tax accounts that apply, and get a federal tax ID.</p>
+        <img src="/images/guide-setup-cartoon.webp" alt="A founder completes a business registration form at a desk, in a flat NOVA orange, black, and cream illustration." width="1792" height="1024" fetchpriority="high" class="mt-7 aspect-[16/9] w-full rounded-lg border border-nova-ink/10 object-cover [filter:none]" />
+      </header>
+
+
+      <nav aria-label="On this page" class="mt-8 border-y border-nova-ink/15 bg-white px-6 py-5">
+        <p class="font-bold">On this page</p>
+        <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <li><a class="underline decoration-nova-orange underline-offset-4" href="#structure">Choose a structure</a></li>
+          <li><a class="underline decoration-nova-orange underline-offset-4" href="#llc">Start an LLC</a></li>
+          <li><a class="underline decoration-nova-orange underline-offset-4" href="#register">Register the business</a></li>
+          <li><a class="underline decoration-nova-orange underline-offset-4" href="#ein">Get an EIN</a></li>
+          <li><a class="underline decoration-nova-orange underline-offset-4" href="#help">Pay for help?</a></li>
+        </ul>
+      </nav>
+
+      <section aria-labelledby="tennessee-first-heading" class="mt-10 overflow-hidden rounded-2xl border border-nova-ink/10 bg-white shadow-sm">
+        <div class="grid lg:grid-cols-[1.08fr_0.92fr]">
+          <div class="flex flex-col justify-center p-6 sm:p-9 lg:p-11">
+            <p class="text-xs font-bold uppercase tracking-[0.18em] text-nova-orange">Start here · grow anywhere</p>
+            <h2 id="tennessee-first-heading" class="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl">NOVA’s mission is to help Tennessee businesses and beyond.</h2>
+            <p class="mt-4 max-w-xl leading-7 text-nova-slate">We begin in Southern Middle Tennessee, bringing business formation, licensing, tax and partner resources closer to local founders. Use this state-specific guide first, then follow the national Setup chapter when your business reaches another state.</p>
+            <a href="/guides/tennessee" class="mt-6 inline-flex w-fit items-center gap-2 rounded-md bg-nova-orange px-5 py-3 font-semibold text-white transition hover:bg-orange-600">Start with Tennessee resources <ArrowRight size={17} /></a>
+          </div>
+          <a href="/guides/tennessee" class="group block min-h-[260px] bg-nova-cream lg:min-h-full" aria-label="Open the Tennessee business setup guide">
+            <img src="/images/southern-middle-tennessee-13-county-map.webp" alt="Map of Tennessee’s 13 Southern Middle Tennessee counties: Bedford, Coffee, Franklin, Giles, Hickman, Lawrence, Lewis, Lincoln, Marshall, Maury, Moore, Perry and Wayne." width="1800" height="1000" loading="lazy" class="h-full min-h-[260px] w-full object-contain p-4 transition duration-300 group-hover:scale-[1.01] sm:p-6" />
+          </a>
+        </div>
+        <div class="border-t border-nova-ink/10 bg-nova-cream px-5 py-7 sm:px-9 lg:px-11">
+          <p class="mb-5 text-xs font-bold uppercase tracking-[0.16em] text-nova-slate">Partners and Tennessee resources · select a logo to visit</p>
+          <div class="grid grid-cols-2 items-center gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <a href="https://utsouthern.edu/" target="_blank" rel="noopener noreferrer" aria-label="Visit the University of Tennessee Southern" class="flex h-16 items-center justify-center rounded-md bg-white p-3 transition hover:ring-2 hover:ring-nova-orange"><img src="/images/partner-utsouthern.png" alt="UT Southern" class="max-h-12 max-w-full object-contain" loading="lazy" /></a>
+            <a href="https://www.utsi.edu/" target="_blank" rel="noopener noreferrer" aria-label="Visit the UT Space Institute" class="flex h-16 items-center justify-center rounded-md bg-white p-3 transition hover:ring-2 hover:ring-nova-orange"><img src="/images/partner-utsi.webp" alt="UT Space Institute" class="max-h-12 max-w-full object-contain" loading="lazy" /></a>
+            <a href="https://utrf.tennessee.edu/" target="_blank" rel="noopener noreferrer" aria-label="Visit the UT Research Foundation" class="flex h-16 items-center justify-center rounded-md bg-white p-3 transition hover:ring-2 hover:ring-nova-orange"><img src="/images/partner-utrf.webp" alt="UT Research Foundation" class="max-h-12 max-w-full object-contain" loading="lazy" /></a>
+            <a href="https://www.cis.tennessee.edu/" target="_blank" rel="noopener noreferrer" aria-label="Visit the UT Center for Industrial Services" class="flex h-16 items-center justify-center rounded-md bg-white p-3 transition hover:ring-2 hover:ring-nova-orange"><img src="/images/partner-ut-cis.png" alt="UT Center for Industrial Services" class="max-h-12 max-w-full object-contain" loading="lazy" /></a>
+            <a href="https://tcatpulaski.edu/" target="_blank" rel="noopener noreferrer" aria-label="Visit Tennessee College of Applied Technology Pulaski" class="flex h-16 items-center justify-center rounded-md bg-white p-3 transition hover:ring-2 hover:ring-nova-orange"><img src="/images/partner-tcat-pulaski.webp" alt="TCAT Pulaski" class="max-h-12 max-w-full object-contain" loading="lazy" /></a>
+            <a href="https://www.motlow.edu/" target="_blank" rel="noopener noreferrer" aria-label="Visit Motlow State Community College" class="flex h-16 items-center justify-center rounded-md bg-white p-3 transition hover:ring-2 hover:ring-nova-orange"><img src="/images/partner-motlow.png" alt="Motlow State Community College" class="max-h-12 max-w-full object-contain" loading="lazy" /></a>
+            <a href="https://columbiastate.edu/" target="_blank" rel="noopener noreferrer" aria-label="Visit Columbia State Community College" class="flex h-16 items-center justify-center rounded-md bg-white p-3 transition hover:ring-2 hover:ring-nova-orange"><img src="/images/partner-columbia-state.webp" alt="Columbia State Community College" class="max-h-12 max-w-full object-contain" loading="lazy" /></a>
+            <a href="https://launchtn.org/" target="_blank" rel="noopener noreferrer" aria-label="Visit Launch Tennessee" class="flex h-16 items-center justify-center rounded-md bg-white p-3 transition hover:ring-2 hover:ring-nova-orange"><img src="/images/partner-launchtn.webp" alt="Launch Tennessee" class="max-h-12 max-w-full object-contain" loading="lazy" /></a>
+            <a href="https://www.vanderbilt.edu/" target="_blank" rel="noopener noreferrer" aria-label="Visit Vanderbilt University" class="flex h-16 items-center justify-center rounded-md bg-white p-3 transition hover:ring-2 hover:ring-nova-orange"><img src="/images/partner-vanderbilt.png" alt="Vanderbilt University" class="max-h-12 max-w-full object-contain" loading="lazy" /></a>
+            <a href="https://new.sewanee.edu/" target="_blank" rel="noopener noreferrer" aria-label="Visit the University of the South at Sewanee" class="flex h-16 items-center justify-center rounded-md bg-white p-3 transition hover:ring-2 hover:ring-nova-orange"><img src="/images/partner-sewanee.jpg" alt="Sewanee, the University of the South" class="max-h-12 max-w-full object-contain" loading="lazy" /></a>
+          </div>
+        </div>
+      </section>
+
+      <section id="structure" class="scroll-mt-28 mt-8 border-l-4 border-nova-orange bg-white p-6 sm:p-8">
+        <h2 class="font-display text-2xl font-bold sm:text-3xl">Which business structure should you choose?</h2>
+        <p class="mt-4 leading-7 text-nova-slate">The right structure depends on ownership, liability, taxes, and how you expect to operate. Review the <a class="font-semibold text-nova-ink underline decoration-nova-orange underline-offset-4" href="https://www.irs.gov/businesses/small-businesses-self-employed/business-structures" target="_blank" rel="noopener noreferrer">IRS overview of business structures</a>, then get qualified advice if you are unsure.</p>
+        <ul class="mt-5 list-disc space-y-3 pl-5 leading-7 text-nova-slate marker:text-nova-orange">
+          <li><strong class="text-nova-ink">Sole proprietorship:</strong> one person operates the business without forming a separate entity. It can suit a one-owner business with a simple setup, but the owner and business are not separate for liability purposes.</li>
+          <li><strong class="text-nova-ink">General partnership:</strong> two or more people operate a business together. It may fit co-owners starting simply, but partners can have personal liability for business obligations and each other&rsquo;s actions.</li>
+          <li><strong class="text-nova-ink">Limited liability company (LLC):</strong> a state-formed entity that generally separates the business from its owners. It suits many small businesses, but liability protection has exceptions and does not replace insurance.</li>
+          <li><strong class="text-nova-ink">Corporation:</strong> a separate legal entity with formal governance and ownership through shares. It may fit a business with more complex ownership or plans to raise investment; liability protection has exceptions, and insurance still matters.</li>
+          <li><strong class="text-nova-ink">S corporation status:</strong> a federal tax election, not a state entity type. An eligible corporation or LLC can elect S corporation tax treatment by filing IRS Form 2553; this election is separate from state formation.</li>
+          <li><strong class="text-nova-ink">Nonprofit:</strong> a corporation organized for a qualifying purpose rather than distributing profits to owners. It may suit a mission-led organization, but nonprofit status does not automatically mean federal tax exemption.</li>
+        </ul>
+        <figure class="guide-inline-figure">
+          <img src="/images/setup-structure-inline.webp" alt="A person at a table comparing three cards, each showing one, two or three simple figure icons." width="1792" height="1008" loading="lazy" />
+        </figure>
+      </section>
+
+      <section id="llc" class="scroll-mt-28 mt-8 border-l-4 border-nova-orange bg-white p-6 sm:p-8">
+        <h2 class="font-display text-2xl font-bold sm:text-3xl">How to start an LLC: what are the steps?</h2>
+        <p class="mt-4 leading-7 text-nova-slate">File formation documents with the business filing office in your state, usually the Secretary of State or an equivalent agency. Search the business name first to check availability, then file online or by mail. Confirm the current forms and fees on that office&rsquo;s own site, because filing fees change and vary by state.</p>
+        <h3 class="mt-6 font-display text-xl font-bold">State filing steps to work through</h3>
+        <ol class="mt-3 list-decimal space-y-2 pl-6 leading-7 text-nova-slate">
+          <li>Confirm your ownership and decide whether an LLC or another structure fits your situation. If ownership, liability, or tax treatment is complex, consult a qualified professional.</li>
+          <li>Search the state filing office’s business-name database; also check domain availability and trademarks separately.</li>
+          <li>Choose a registered agent who meets the state’s requirements and can reliably receive legal notices.</li>
+          <li>File articles of organization using the state’s official instructions and verify the current fee and processing options.</li>
+          <li>Keep a copy of the accepted filing, record the state’s entity number, and calendar recurring state reports or renewals.</li>
+        </ol>
+        <p class="mt-4 leading-7 text-nova-slate">Your LLC needs a registered agent with a physical address in the state where you form it, to receive official documents. You can serve as your own agent if you meet the requirements.</p>
+        <p class="mt-4 leading-7 text-nova-slate">A state filing service may help prepare documents, but it is optional. Review the filing before submitting and save confirmation and payment records with your business documents.</p>
+        <p class="mt-4 leading-7 text-nova-slate">An operating agreement is internal: it explains how the LLC is owned and managed. Most states do not require filing it, but it is strongly recommended, including for a single-member LLC.</p>
+        <figure class="guide-inline-figure">
+          <img src="/images/setup-llc-docs-inline.webp" alt="A person seated at a desk sliding blank pages into an open ring binder, with a hand stamp and a stack of pages beside them." width="1792" height="1008" loading="lazy" />
+        </figure>
+      </section>
+
+      <section id="register" class="scroll-mt-28 mt-8 border-l-4 border-nova-orange bg-white p-6 sm:p-8">
+        <h2 class="font-display text-2xl font-bold sm:text-3xl">What does it take to register a business?</h2>
+        <p class="mt-4 leading-7 text-nova-slate">Registering a business is separate from forming an entity. Depending on where you operate and what you sell, you may need a local business license, a state tax account, a sales and use tax permit, and an employer account. Licenses usually come from a city or county office, while tax registration runs through your state revenue department. Fees and thresholds vary by state and by gross receipts, so confirm the amounts with the office that issues them.</p>
+        <p class="mt-4 leading-7 text-nova-slate">Register for the tax accounts that apply to you through your state&rsquo;s online tax portal. Other checks before opening:</p>
+        <ul class="mt-4 list-disc space-y-3 pl-5 leading-7 text-nova-slate marker:text-nova-orange">
+          <li>Ask whether a gross receipts, franchise, or excise tax applies to your business.</li>
+          <li>Check local zoning, home occupation rules, building permits, and signage requirements.</li>
+          <li>Confirm whether your activity needs a separate state credential, such as a contractor license, a food permit, or a childcare license.</li>
+        </ul>
+        <p class="mt-4 leading-7 text-nova-slate">Always confirm with the agency that regulates your activity. The <a class="font-semibold text-nova-ink underline decoration-nova-orange underline-offset-4" href="https://www.sba.gov/business-guide" target="_blank" rel="noopener noreferrer">SBA business guide</a> is a clear starting point for the federal picture.</p>
+        <h3 class="mt-6 font-display text-xl font-bold">Before you open, check the practical details</h3>
+        <ul class="mt-3 list-disc space-y-2 pl-6 leading-7 text-nova-slate">
+          <li>Choose a business name and search your state filing office’s records for availability. Check domain and trademark conflicts separately.</li>
+          <li>Decide who owns the business and write down each owner’s responsibilities, contributions, and decision process.</li>
+          <li>Document key agreements, including an operating agreement for an LLC, even when your state does not require one to be filed.</li>
+          <li>Open a separate business bank account after formation and tax identification steps are complete.</li>
+          <li>Set reminders for annual reports, license renewals, estimated taxes, and other recurring filing deadlines.</li>
+        </ul>
+        <p class="mt-4 leading-7 text-nova-slate">Filing requirements differ by state, locality, and business activity. Use the relevant agency’s current instructions rather than a generic filing checklist.</p>
+        <p class="mt-4 border-l-2 border-nova-orange pl-4 leading-7 text-nova-slate">Registering outside Tennessee? Use the <a class="font-semibold text-nova-ink underline decoration-nova-orange underline-offset-4" href="/guides/state-registrar">state registration directory</a> to find the official filing office for your state.</p>
+        <figure class="guide-inline-figure">
+          <img src="/images/setup-registration-inline.webp" alt="A person handing a blank form across an office counter to a seated clerk, with a shelf of folders behind." width="1792" height="1008" loading="lazy" />
+        </figure>
+      </section>
+
+      <section id="ein" class="scroll-mt-28 mt-8 border-l-4 border-nova-orange bg-white p-6 sm:p-8">
+        <h2 class="font-display text-2xl font-bold sm:text-3xl">After you register, how do you get an EIN?</h2>
+        <p class="mt-4 leading-7 text-nova-slate">An Employer Identification Number (EIN) is a federal tax ID. Apply through the <a class="font-semibold text-nova-ink underline decoration-nova-orange underline-offset-4" href="https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online" target="_blank" rel="noopener noreferrer">IRS EIN online application</a>. It is free, and the IRS issues it immediately if your application is approved. You never have to pay a fee for an EIN, so avoid sites that charge.</p>
+        <p class="mt-4 leading-7 text-nova-slate">Form your corporation or LLC with the state before applying, or your EIN application may be delayed. The online application must be completed in one session, expires after 15 minutes of inactivity, and is limited to one EIN per responsible party per day. Print the confirmation letter for your records.</p>
+        <figure class="guide-inline-figure">
+          <img src="/images/setup-ein-tax-inline.webp" alt="A standing person collecting printed pages from an office copier." width="1792" height="1008" loading="lazy" />
+        </figure>
+      </section>
+
+      <section id="help" class="scroll-mt-28 mt-8 border-l-4 border-nova-orange bg-white p-6 sm:p-8">
+        <h2 class="font-display text-2xl font-bold sm:text-3xl">Should you pay for help to start an LLC?</h2>
+        <p class="mt-4 leading-7 text-nova-slate">Four options, each suited to a different kind of support. Check each provider&rsquo;s own site for current prices and services.</p>
+        <div class="mt-6 space-y-4 md:hidden">
+          <article class="border border-nova-ink/15 bg-nova-cream p-4">
+            <h3 class="font-display text-xl font-bold"><a class="underline decoration-nova-orange underline-offset-4" href="https://www.legalzoom.com/" target="_blank" rel="noopener noreferrer">LegalZoom</a></h3>
+            <p class="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-nova-slate">Best for a guided filing</p>
+            <p class="mt-2 leading-6 text-nova-slate">Paid formation paperwork and registered agent services when you want a service to handle forms and are not near free advice.</p>
+          </article>
+          <article class="border border-nova-ink/15 bg-nova-cream p-4">
+            <h3 class="font-display text-xl font-bold"><a class="underline decoration-nova-orange underline-offset-4" href="https://www.rocketlawyer.com/" target="_blank" rel="noopener noreferrer">Rocket Lawyer</a></h3>
+            <p class="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-nova-slate">Best for ongoing documents</p>
+            <p class="mt-2 leading-6 text-nova-slate">Paid legal-document tools and optional attorney questions if you also need contracts or leases beyond an initial filing.</p>
+          </article>
+          <article class="border border-nova-ink/15 bg-nova-cream p-4">
+            <h3 class="font-display text-xl font-bold"><a class="underline decoration-nova-orange underline-offset-4" href="https://www.zenbusiness.com/llc/" target="_blank" rel="noopener noreferrer">ZenBusiness</a></h3>
+            <p class="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-nova-slate">Best for formation plus reminders</p>
+            <p class="mt-2 leading-6 text-nova-slate">A paid LLC formation service with optional registered-agent and compliance add-ons, for owners who want filing support and ongoing reminders in one account.</p>
+          </article>
+          <article class="border border-nova-ink/15 bg-nova-cream p-4">
+            <h3 class="font-display text-xl font-bold">Free local help</h3>
+            <p class="mt-2 text-xs font-bold uppercase tracking-[0.12em] text-nova-slate">Best first step for most founders</p>
+            <p class="mt-2 leading-6 text-nova-slate">Find <a class="font-semibold underline decoration-nova-orange underline-offset-4" href="https://www.sba.gov/local-assistance" target="_blank" rel="noopener noreferrer">SBA local assistance and SBDCs</a>, volunteer mentors through <a class="font-semibold underline decoration-nova-orange underline-offset-4" href="https://www.score.org/" target="_blank" rel="noopener noreferrer">SCORE</a>, or your county extension office for agriculture and food questions.</p>
+          </article>
+        </div>
+        <div class="mt-6 hidden overflow-x-auto md:block">
+          <table class="w-full border-collapse text-left text-sm">
+            <thead><tr class="bg-nova-ink text-white"><th class="p-3 font-bold">Option</th><th class="p-3 font-bold">Who it fits</th></tr></thead>
+            <tbody>
+              <tr class="border-b border-nova-ink/10"><td class="p-3 font-semibold"><a class="underline decoration-nova-orange underline-offset-4" href="https://www.legalzoom.com/" target="_blank" rel="noopener noreferrer">LegalZoom</a></td><td class="p-3 leading-6">A paid online service that handles formation paperwork and registered agent services, best if you want forms handled and are not near free advice.</td></tr>
+              <tr class="border-b border-nova-ink/10"><td class="p-3 font-semibold"><a class="underline decoration-nova-orange underline-offset-4" href="https://www.rocketlawyer.com/" target="_blank" rel="noopener noreferrer">Rocket Lawyer</a></td><td class="p-3 leading-6">A paid online legal service with document templates and optional attorney questions, best if you need ongoing documents such as contracts and leases, not just one filing.</td></tr>
+              <tr class="border-b border-nova-ink/10"><td class="p-3 font-semibold"><a class="underline decoration-nova-orange underline-offset-4" href="https://www.zenbusiness.com/llc/" target="_blank" rel="noopener noreferrer">ZenBusiness</a></td><td class="p-3 leading-6">A paid formation service with LLC filing support and optional registered-agent and compliance add-ons, best if you want paperwork help and reminders managed in one account.</td></tr>
+              <tr><td class="p-3 font-semibold">Free local help</td><td class="p-3 leading-6">The <a class="font-semibold underline decoration-nova-orange underline-offset-4" href="https://www.sba.gov/local-assistance" target="_blank" rel="noopener noreferrer">SBA local assistance and SBDC network</a> offers no-cost counseling, <a class="font-semibold underline decoration-nova-orange underline-offset-4" href="https://www.score.org/" target="_blank" rel="noopener noreferrer">SCORE</a> connects you with volunteer mentors, and your county extension office can help with agriculture and food questions.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-5 leading-7 text-nova-slate">For the most common case, start with free local help to pick a structure and check your plan. Then file the formation yourself, and pay a service only if you want the paperwork handled. Prices change, so check each provider&rsquo;s site. NOVA EC is not paid to recommend anyone.</p>
+        <figure class="guide-inline-figure">
+          <img src="/images/setup-paid-vs-free-inline.webp" alt="One continuous office room with a laptop and coins on a desk, a standing figure thinking, and two people talking at a small table." width="1792" height="1008" loading="lazy" />
+        </figure>
+      </section>
+
+
+      <section class="mt-8 border-l-4 border-nova-orange bg-white p-6 sm:p-8">
+        <h2 class="font-display text-2xl font-bold sm:text-3xl">What else should you know before you start?</h2>
+        <p class="mt-4 leading-7 text-nova-slate">NOVA Entrepreneur Center, or NOVA EC, is part of the LaunchTN network, funded by a LaunchTN grant, serving all 13 counties of Southern Middle Tennessee. Its three pillars are Connection, Commercialization, and Capital, with partners UT Southern, UT Research Foundation, UT Space Institute, UT Center for Industrial Services, and TCAT Pulaski. Find free advising near you through the <a href="https://www.sba.gov/local-assistance" target="_blank" rel="noopener noreferrer">SBA local assistance directory</a>.</p>
+        <h3 class="mt-5 font-display text-xl font-bold">What should I keep after filing?</h3>
+        <p class="mt-2 leading-7 text-nova-slate">Save the accepted formation filing, registered-agent details, tax ID confirmation, operating agreement, licenses, and correspondence from the state. Keep digital and backup copies, and note renewal dates so a missed report does not put the business in bad standing.</p>
+        <h3 class="mt-5 font-display text-xl font-bold">How does the Start &amp; Grow Guide fit together?</h3>
+        <p class="mt-2 leading-7 text-nova-slate">Chapter 1 covers planning your idea. This Setup chapter covers entity formation, registration, licensing, and EIN steps. The following chapters cover money, funding, branding, finding customers, and scaling. Use the navigation arrows to move between chapters.</p>
+        <h3 class="mt-5 font-display text-xl font-bold">Should I form an LLC before getting an EIN?</h3>
+        <p class="mt-2 leading-7 text-nova-slate">Yes. The IRS advises forming your LLC with the state first to help avoid delays with your EIN application.</p>
+        <h3 class="mt-5 font-display text-xl font-bold">Do I need a business license if I formed an LLC?</h3>
+        <p class="mt-2 leading-7 text-nova-slate">Possibly. Entity formation and local business licensing are separate steps. Check your receipts, location, business activity, and local rules with the appropriate agencies and clerk.</p>
+        <figure class="guide-inline-figure">
+          <img src="/images/setup-checklist-inline.webp" alt="A person with a clipboard pressing a blank tile onto a wall board of blank tiles." width="1792" height="1008" loading="lazy" />
+        </figure>
+        <p class="mt-4 text-sm leading-6 text-nova-slate">This chapter provides general information, not legal or tax advice. Confirm requirements, fees, and deadlines with the relevant agency, and consult a qualified attorney or CPA.</p>
+      </section>
+
+      <section class="mt-10 flex flex-col gap-5 border-t-4 border-nova-orange bg-nova-ink p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-orange-300">Local support, close to home</p><h2 class="mt-2 font-display text-2xl font-bold">Talk through your setup with NOVA.</h2><p class="mt-2 leading-7 text-white/75">NOVA helps entrepreneurs across Southern Middle Tennessee work through structure, registration and next steps with a mentor.</p></div>
+        <a href="/mentoring" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-nova-orange px-5 py-3 font-semibold text-white transition hover:bg-orange-600">Book a mentoring session <ArrowRight size={17} /></a>
+      </section>
+
+      <p class="mt-6 text-sm leading-6 text-nova-slate">NOVA Entrepreneur Center provides general educational information, not legal, tax, or financial advice. Confirm requirements, fees, and deadlines with the relevant agency, and consult a qualified attorney or CPA.</p>
+      <a href="/guides/tennessee" class="mt-6 inline-flex items-center gap-2 border-b-2 border-nova-orange pb-1 font-semibold text-nova-ink">Tennessee-specific registration, licenses, and taxes <ArrowRight size={16} /></a>
+      <nav aria-label="Guide chapters" class="mt-8 grid grid-cols-2 gap-3 border-t border-nova-ink/10 pt-6">
+        <a href="/guides/ideation" class="flex min-w-0 items-center gap-2 rounded-lg border border-nova-ink/15 p-3 text-sm font-semibold leading-tight text-nova-ink transition hover:border-nova-orange"><span aria-hidden="true" class="shrink-0 text-lg text-nova-orange">←</span><span><span class="block text-[0.65rem] font-bold uppercase tracking-[0.11em] text-nova-slate">Previous</span>Ideation</span></a>
+        <a href="/guides/money" class="flex min-w-0 items-center justify-end gap-2 rounded-lg border border-nova-ink/15 p-3 text-right text-sm font-semibold leading-tight text-nova-ink transition hover:border-nova-orange"><span><span class="block text-[0.65rem] font-bold uppercase tracking-[0.11em] text-nova-slate">Next</span>Money</span><span aria-hidden="true" class="shrink-0 text-lg text-nova-orange">→</span></a>
+      </nav>
+    </article>
+  </main>
+  <SiteFooter showRfeCallout showEvent={false} />
+</Layout>

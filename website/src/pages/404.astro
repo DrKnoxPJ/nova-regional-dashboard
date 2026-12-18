@@ -1,0 +1,13 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+---
+<Layout title="Page not found | NOVA Entrepreneur Center" description="That page couldn't be found. Return to NOVA Entrepreneur Center.">
+  <main class="flex min-h-[70vh] flex-col items-center justify-center bg-nova-ink px-6 py-16 text-center text-white">
+    <img src="/images/nova-logo-brand.webp" alt="NOVA Entrepreneur Center" width="260" height="70" class="mb-10 h-14 w-auto" />
+    <p class="text-sm font-bold uppercase tracking-[0.18em] text-orange-300">404 · Page not found</p>
+    <h1 class="mt-4 font-display text-4xl font-bold sm:text-5xl">Let’s get you back on track.</h1>
+    <a href="/" class="mt-8 rounded-md bg-nova-orange px-6 py-3 font-semibold text-white transition hover:bg-orange-600">Back to home</a>
+  </main>
+  <SiteFooter showBlog={false} showGuide showEvent />
+</Layout>

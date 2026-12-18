@@ -1,0 +1,125 @@
+---
+import { pennyFetch } from '../../lib/penny';
+export const prerender = false;
+import Layout from '../../layouts/Layout.astro';
+import { getSiteOrigin } from '../../lib/siteOrigin';
+import { GUIDE_SEO, chapterLd, faqLd } from '../../lib/guideSeo';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { resolveDisplayDates, type FeedPost } from '../../lib/blogDates';
+import { isNewsletterIssuePost } from '../../lib/newsletterIssues';
+import { isNewsStory } from '../../lib/resourceSeries';
+import { ArrowRight } from '@lucide/astro';
+
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
+let footerBlogPost = null;
+try {
+  const response = await pennyFetch('https://ai.marblism.com/api/penny/blog-posts', { headers: { 'x-penny-api-key': import.meta.env.PENNY_API_KEY } });
+  if (response.ok) {
+    const data = await response.json();
+    const posts = (Array.isArray(data.posts) ? data.posts : []).filter((post: any) => isNewsStory(post) && !isNewsletterIssuePost(post));
+    const dates = await resolveDisplayDates(posts as FeedPost[]);
+    posts.sort((a: any,b: any) => new Date(dates[a.slug] ?? a.dateScheduled ?? 0).valueOf() - new Date(dates[b.slug] ?? b.dateScheduled ?? 0).valueOf());
+    const post = posts[0];
+    if (post) footerBlogPost = { title: String(post.title ?? 'NOVA story'), slug: post.slug, dateScheduled: dates[post.slug] ?? post.dateScheduled, mediaUrls: post.mediaUrls ?? [] };
+  }
+} catch (error) { console.warn('Tennessee guide footer could not load a blog story:', error); }
+
+const seo = GUIDE_SEO['tennessee'];
+const origin = getSiteOrigin(Astro.url);
+const structuredData = [...chapterLd(origin, '/guides/tennessee', seo), faqLd(seo)];
+
+---
+
+<Layout title="Starting a Business in Tennessee: Registration and Taxes" description="Where Tennessee businesses register, which licenses and tax accounts apply, and what to keep after filing, with links to the official state pages." canonicalPath="/guides/tennessee">
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+  </Fragment>
+  <SiteHeader />
+  <main class="bg-nova-cream px-5 pb-20 pt-36 sm:px-8 lg:px-12">
+    <article class="mx-auto max-w-4xl">
+      <a href="/guides" class="inline-flex items-center gap-2 text-sm font-semibold text-nova-ink underline decoration-nova-orange decoration-2 underline-offset-4"><ArrowRight size={15} class="rotate-180" /> Back to Start &amp; Grow Guide</a>
+      <header class="mt-8 overflow-hidden rounded-2xl border border-nova-ink/10 bg-white shadow-sm">
+        <div class="grid lg:grid-cols-[1.08fr_0.92fr]">
+          <div class="flex flex-col justify-center p-6 sm:p-10 lg:p-12">
+            <p class="text-xs font-bold uppercase tracking-[0.18em] text-nova-orange">Tennessee first · then beyond</p>
+            <h1 class="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl">Starting a Business in Tennessee: Registration and Taxes</h1>
+            <p class="mt-5 max-w-3xl text-lg leading-8 text-nova-slate">NOVA’s mission is to help Tennessee businesses and beyond, starting in Southern Middle Tennessee. This state-specific guide covers business filings, licenses, tax accounts, and what to keep after you register.</p>
+            <p class="mt-5 text-sm text-nova-slate">Rules, fees, and city or county requirements can change. Confirm current steps with the responsible office.</p>
+          </div>
+          <img src="/images/southern-middle-tennessee-13-county-map.webp" alt="Map of Tennessee’s 13 Southern Middle Tennessee counties: Bedford, Coffee, Franklin, Giles, Hickman, Lawrence, Lewis, Lincoln, Marshall, Maury, Moore, Perry and Wayne." width="1800" height="1000" fetchpriority="high" class="min-h-[260px] w-full bg-nova-cream object-contain p-5 sm:min-h-[340px] sm:p-8" />
+        </div>
+      </header>
+
+      <nav aria-label="On this page" class="mt-8 border-y border-nova-ink/15 bg-white px-6 py-5">
+        <p class="font-bold">On this page</p>
+        <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <li><a class="underline decoration-nova-orange underline-offset-4" href="#entity">Choose and file an entity</a></li>
+          <li><a class="underline decoration-nova-orange underline-offset-4" href="#licenses">Business licenses and thresholds</a></li>
+          <li><a class="underline decoration-nova-orange underline-offset-4" href="#tax">State tax registration</a></li>
+          <li><a class="underline decoration-nova-orange underline-offset-4" href="#ein">Get a federal EIN</a></li>
+          <li><a class="underline decoration-nova-orange underline-offset-4" href="#checklist">Before you open</a></li>
+        </ul>
+      </nav>
+
+      <section id="entity" class="scroll-mt-28 mt-8 border-l-4 border-nova-orange bg-white p-6 sm:p-8">
+        <p class="text-xs font-bold uppercase tracking-[0.16em] text-nova-orange">01 · Entity filing</p>
+        <h2 class="mt-3 font-display text-2xl font-bold sm:text-3xl">Choose a structure, then file with Tennessee</h2>
+        <p class="mt-4 leading-7 text-nova-slate">If you decide to form an LLC or corporation, file with the Tennessee Secretary of State through its <a class="font-semibold text-nova-ink underline decoration-nova-orange underline-offset-4" href="https://tncab.tnsos.gov/portal" target="_blank" rel="noopener noreferrer">TNCaB business filing portal</a>. Sole proprietorships and general partnerships generally do not form an entity with the Secretary of State, but may still have assumed-name, tax, licensing, or local requirements. Check the rules for your structure and business activity before operating.</p>
+        <p class="mt-4 leading-7 text-nova-slate">Formation is separate from getting a local business license or registering for taxes. An LLC filing alone does not satisfy those other steps.</p>
+      </section>
+
+      <section id="licenses" class="scroll-mt-28 mt-8 border-l-4 border-nova-orange bg-white p-6 sm:p-8">
+        <p class="text-xs font-bold uppercase tracking-[0.16em] text-nova-orange">02 · County and city licenses</p>
+        <h2 class="mt-3 font-display text-2xl font-bold sm:text-3xl">Tennessee business license thresholds</h2>
+        <p class="mt-4 leading-7 text-nova-slate">The Tennessee Department of Revenue describes these general business-license rules using business or taxable gross receipts. A county clerk and, where a city imposes its own business tax, the city official issue the licenses. Confirm how your receipts and location are treated with both offices.</p>
+        <div class="mt-6 overflow-x-auto">
+          <table class="w-full min-w-[38rem] border-collapse text-left text-sm">
+            <thead><tr class="bg-nova-ink text-white"><th class="p-3 font-bold">Tennessee receipts guide</th><th class="p-3 font-bold">General license and tax treatment</th></tr></thead>
+            <tbody>
+              <tr class="border-b border-nova-ink/10"><td class="p-3 font-semibold">Under $3,000 a year</td><td class="p-3 leading-6">A minimal activity license is optional according to the Department of Revenue. If obtained, the fee is $15.</td></tr>
+              <tr class="border-b border-nova-ink/10"><td class="p-3 font-semibold">More than $3,000 and under $100,000</td><td class="p-3 leading-6">A minimal activity license is generally required through the applicable county and/or city clerk. The fee is $15, renewed annually for $15. A minimal-license holder is not required to register for or pay Tennessee business tax.</td></tr>
+              <tr><td class="p-3 font-semibold">$100,000 or more in taxable receipts</td><td class="p-3 leading-6">A standard business license is generally required. The license fee is $15, and standard-license holders register, file a business tax return, and pay the tax that applies to their classification.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-5 leading-7 text-nova-slate">At the exact $3,000 boundary, the Department's license overview also notes that a city business license is required at $3,000 or more when the business is located in a city that imposes municipal business tax. Because local rules and the state threshold wording can meet at that boundary, ask your county clerk and city official which license applies before relying on the table.</p>
+        <aside class="mt-6 border-l-4 border-nova-orange bg-nova-cream p-5">
+          <h3 class="font-display text-xl font-bold">About the $22 minimum business tax</h3>
+          <p class="mt-2 leading-7 text-nova-slate">The Department of Revenue lists a $22 minimum for taxpayers in business tax classifications 1 through 4 who hold a standard business license. That is not a universal tax for every small business: classification 5A has a different minimum, and minimal activity license holders do not pay business tax. Ask the Department or a qualified tax professional about your classification and total liability.</p>
+        </aside>
+        <p class="mt-5 text-sm leading-6 text-nova-slate">Official details: <a class="font-semibold underline decoration-nova-orange underline-offset-4" href="https://revenue.support.tn.gov/hc/en-us/articles/360057134532-BUS-13-Business-Licenses-Overview" target="_blank" rel="noopener noreferrer">Tennessee DOR business license overview</a>, <a class="font-semibold underline decoration-nova-orange underline-offset-4" href="https://revenue.support.tn.gov/hc/en-us/articles/360057607771-BUS-15-Minimal-Activity-Licenses" target="_blank" rel="noopener noreferrer">minimal activity licenses</a>, and <a class="font-semibold underline decoration-nova-orange underline-offset-4" href="https://revenue.support.tn.gov/hc/en-us/articles/360057606311-BUS-9-Minimum-Business-Tax" target="_blank" rel="noopener noreferrer">minimum business tax by classification</a>.</p>
+      </section>
+
+      <section id="tax" class="scroll-mt-28 mt-8 border-l-4 border-nova-orange bg-white p-6 sm:p-8">
+        <p class="text-xs font-bold uppercase tracking-[0.16em] text-nova-orange">03 · State tax accounts</p>
+        <h2 class="mt-3 font-display text-2xl font-bold sm:text-3xl">Check the taxes that apply to your activity</h2>
+        <p class="mt-4 leading-7 text-nova-slate">Business tax, sales and use tax, and franchise and excise tax have different rules. Whether a tax account or return applies depends on what you sell, where you operate, your receipts, and your entity and tax classification. The DOR's <a class="font-semibold text-nova-ink underline decoration-nova-orange underline-offset-4" href="https://www.tn.gov/revenue/e-file-and-pay/tntap-information.html" target="_blank" rel="noopener noreferrer">registration and licensing guidance</a> explains business tax registration; use <a class="font-semibold text-nova-ink underline decoration-nova-orange underline-offset-4" href="https://tntap.tn.gov/eservices/_/" target="_blank" rel="noopener noreferrer">TNTAP, Tennessee's tax portal</a>, for applicable state tax accounts and filings. Verify franchise and excise tax obligations separately with the Department of Revenue or a qualified tax professional.</p>
+      </section>
+
+      <section id="ein" class="scroll-mt-28 mt-8 border-l-4 border-nova-orange bg-white p-6 sm:p-8">
+        <p class="text-xs font-bold uppercase tracking-[0.16em] text-nova-orange">04 · Federal tax ID</p>
+        <h2 class="mt-3 font-display text-2xl font-bold sm:text-3xl">Apply for an EIN directly with the IRS</h2>
+        <p class="mt-4 leading-7 text-nova-slate">An Employer Identification Number is a federal tax ID. Apply free through the <a class="font-semibold text-nova-ink underline decoration-nova-orange underline-offset-4" href="https://www.irs.gov/businesses/small-businesses-self-employed/get-an-employer-identification-number" target="_blank" rel="noopener noreferrer">IRS EIN application</a>. If you're forming an LLC or corporation, complete the state entity filing first. The IRS does not charge for an EIN; avoid third-party sites that charge just to submit the application.</p>
+      </section>
+
+      <section id="checklist" class="scroll-mt-28 mt-8 border-l-4 border-nova-orange bg-white p-6 sm:p-8">
+        <p class="text-xs font-bold uppercase tracking-[0.16em] text-nova-orange">05 · Local checks</p>
+        <h2 class="mt-3 font-display text-2xl font-bold sm:text-3xl">Before you open, check the local requirements</h2>
+        <ul class="mt-4 space-y-3 pl-5 leading-7 text-nova-slate marker:text-nova-orange">
+          <li>Contact your county clerk about a county business license, and your city official if you operate inside a city that imposes business tax.</li>
+          <li>Ask about zoning, home-occupation rules, signage, building permits, and any industry-specific licenses or inspections.</li>
+          <li>If you hire employees, check state and federal employer tax and labor requirements.</li>
+          <li>Save filing confirmations, licenses, tax registrations, and renewal dates in one place.</li>
+        </ul>
+        <p class="mt-5 border-t border-nova-ink/10 pt-4 text-sm leading-6 text-nova-slate">NOVA Entrepreneur Center provides general educational information, not legal, tax, or financial advice. Requirements can vary by city, county, business activity, and tax classification. Confirm details and current fees with the responsible office.</p>
+      </section>
+
+      <section class="mt-10 flex flex-col gap-5 border-t-4 border-nova-orange bg-nova-ink p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-orange-300">Local support, close to home</p><h2 class="mt-2 font-display text-2xl font-bold">Talk through your Tennessee next steps.</h2><p class="mt-2 leading-7 text-white/75">NOVA helps entrepreneurs across Southern Middle Tennessee connect with practical guidance and mentors.</p></div>
+        <a href="/mentoring" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-nova-orange px-5 py-3 font-semibold text-white transition hover:bg-orange-600">Explore mentoring <ArrowRight size={17} /></a>
+      </section>
+    </article>
+  </main>
+  <SiteFooter latestPost={footerBlogPost} showRfeCallout showEvent={false} />
+</Layout>

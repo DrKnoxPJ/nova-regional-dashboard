@@ -1,0 +1,121 @@
+---
+export const prerender = false;
+import Layout from '../../layouts/Layout.astro';
+import { getSiteOrigin } from '../../lib/siteOrigin';
+import { GUIDE_SEO, chapterLd, faqLd } from '../../lib/guideSeo';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { ArrowRight } from '@lucide/astro';
+const seo = GUIDE_SEO['ideation'];
+const origin = getSiteOrigin(Astro.url);
+const structuredData = [...chapterLd(origin, '/guides/ideation', seo), faqLd(seo)];
+
+---
+
+<Layout title="Business Idea Validation: 10 Questions Before You Start" description="Test a business idea before you spend money on it. Ten questions on customers, pricing, competition and cash, from NOVA's Start & Grow Guide." canonicalPath="/guides/ideation">
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+  </Fragment>
+  <SiteHeader />
+  <main class="bg-nova-cream px-5 pb-20 pt-36 sm:px-8 lg:px-12">
+    <article class="mx-auto max-w-4xl">
+      <nav aria-label="Guide navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-nova-ink">
+        <a href="/guides" class="inline-flex items-center gap-2 underline decoration-nova-orange decoration-2 underline-offset-4"><ArrowRight size={15} class="rotate-180" /> Start &amp; Grow Guide</a>
+      </nav>
+
+      <header class="mt-8 border-b-4 border-nova-orange bg-white p-6 sm:p-10">
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-nova-orange">Chapter 01 · Ideation · NOVA Entrepreneur Center</p>
+        <h1 class="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl">Business Idea Validation: 10 Questions Before You Start</h1>
+        <p class="mt-5 max-w-3xl text-lg leading-8 text-nova-slate">You have an idea for a business and no clear next step. This is a practical walkthrough built on the ten drivers NOVA uses with founders in its bootcamp, and the same ten work as the slides of a pitch deck.</p>
+        <img src="/images/guide-ideation-cartoon.webp" alt="A founder pins a one-page business model to a wall, in a flat NOVA orange, black, and cream illustration." width="1792" height="1024" fetchpriority="high" class="mt-7 aspect-[16/9] w-full rounded-lg border border-nova-ink/10 object-cover [filter:none]" />
+      </header>
+
+      <nav aria-label="On this page" class="mt-8 border-y border-nova-ink/15 bg-white px-6 py-5">
+        <p class="font-bold">On this page</p>
+        <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <li><a class="underline decoration-nova-orange underline-offset-4" href="#drivers">The ten drivers</a></li>
+          <li><a class="underline decoration-nova-orange underline-offset-4" href="#pitch">From drivers to a pitch deck</a></li>
+          <li><a class="underline decoration-nova-orange underline-offset-4" href="#next">Your next step</a></li>
+        </ul>
+      </nav>
+
+      <section id="drivers" class="scroll-mt-28 mt-8 border-l-4 border-nova-orange bg-white p-6 sm:p-8">
+        <h2 class="font-display text-2xl font-bold sm:text-3xl">What should you decide before you spend money?</h2>
+        <p class="mt-4 leading-7 text-nova-slate">A decision worth making is a decision you can explain. A lender, a grant reviewer, or a first customer wants to understand the reasoning behind your numbers, not read a long document. These ten items cover the customer problem, the market, how you earn revenue, and what you need next. Work through them honestly, then reuse them as your pitch deck slides.</p>
+        <ol class="mt-6 space-y-5">
+          <li class="border-t border-nova-ink/10 pt-5">
+            <h3 class="font-display text-xl font-bold">1. Company purpose and tagline</h3>
+            <p class="mt-2 leading-7 text-nova-slate">State what your company does, who it serves, and the plain-language promise you want customers to remember.</p>
+          </li>
+          <li class="border-t border-nova-ink/10 pt-5">
+            <h3 class="font-display text-xl font-bold">2. The problem</h3>
+            <p class="mt-2 leading-7 text-nova-slate">Describe the specific frustration, unmet need, or costly task your intended customers face, using what you have learned from talking with them.</p>
+          </li>
+          <li class="border-t border-nova-ink/10 pt-5">
+            <h3 class="font-display text-xl font-bold">3. The solution</h3>
+            <p class="mt-2 leading-7 text-nova-slate">Explain how your offer addresses that problem and what makes it practical, useful, or easier for customers.</p>
+          </li>
+          <li class="border-t border-nova-ink/10 pt-5">
+            <h3 class="font-display text-xl font-bold">4. Why now</h3>
+            <p class="mt-2 leading-7 text-nova-slate">Point to the change, customer need, technology, or market condition that makes this a timely opportunity.</p>
+          </li>
+          <li class="border-t border-nova-ink/10 pt-5">
+            <h3 class="font-display text-xl font-bold">5. Market size and customers</h3>
+            <p class="mt-2 leading-7 text-nova-slate">Identify your first likely customers, where to find them, and how you will estimate the reachable market.</p>
+          </li>
+          <li class="border-t border-nova-ink/10 pt-5">
+            <h3 class="font-display text-xl font-bold">6. Competition and why you are better</h3>
+            <p class="mt-2 leading-7 text-nova-slate">Name direct and indirect alternatives, then explain the distinct value customers would get from choosing you.</p>
+          </li>
+          <li class="border-t border-nova-ink/10 pt-5">
+            <h3 class="font-display text-xl font-bold">7. Product</h3>
+            <p class="mt-2 leading-7 text-nova-slate">Describe what you will sell or deliver, what is ready now, and what still needs testing or development.</p>
+          </li>
+          <li class="border-t border-nova-ink/10 pt-5">
+            <h3 class="font-display text-xl font-bold">8. Business model and how you make money</h3>
+            <p class="mt-2 leading-7 text-nova-slate">Show what customers pay for, how often they pay, and the main costs that affect your margins.</p>
+          </li>
+          <li class="border-t border-nova-ink/10 pt-5">
+            <h3 class="font-display text-xl font-bold">9. Team</h3>
+            <p class="mt-2 leading-7 text-nova-slate">List the skills and experience you have, the gaps you need to fill, and who can help you fill them.</p>
+          </li>
+          <li class="border-t border-nova-ink/10 pt-5">
+            <h3 class="font-display text-xl font-bold">10. The ask</h3>
+            <p class="mt-2 leading-7 text-nova-slate">State what you need next, such as customer introductions, mentoring, funding, equipment, or a first sale.</p>
+          </li>
+        </ol>
+      
+<figure class="guide-inline-figure"><img src="/images/guide-ideation-inline.webp" alt="Two founders review a sketched business idea together." width="1792" height="1008" loading="lazy" /></figure>
+</section>
+
+      <figure class="mt-8"><img src="/images/guide-ideation-inline.webp" alt="Two people leaning over a sheet of paper at a table, sketching a plan with a lightbulb above them." width="1792" height="1008" loading="lazy" class="aspect-[16/9] w-full rounded-lg border border-nova-ink/10 object-cover [filter:none]" /></figure>
+
+      <section id="pitch" class="scroll-mt-28 mt-8 border-l-4 border-nova-orange bg-white p-6 sm:p-8">
+        <h2 class="font-display text-2xl font-bold sm:text-3xl">From ten drivers to a pitch deck</h2>
+        <p class="mt-4 leading-7 text-nova-slate">Each driver becomes one slide and one honest sentence. If you cannot answer a driver yet, that is the work in front of you, not a gap to paper over. Two tools that help you test the idea with real customers before you commit money are plain conversations with ten likely buyers and a landing page that describes the offer and asks for an email address.</p>
+        <p class="mt-4 leading-7 text-nova-slate">The <a class="font-semibold text-nova-ink underline decoration-nova-orange underline-offset-4" href="https://www.sba.gov/business-guide/plan-your-business/market-research-competitive-analysis" target="_blank" rel="noopener noreferrer">SBA market research and competitive analysis guide</a> is a free, practical starting point, and <a class="font-semibold text-nova-ink underline decoration-nova-orange underline-offset-4" href="https://www.score.org/" target="_blank" rel="noopener noreferrer">SCORE</a> connects you with volunteer mentors who will pressure-test your answers.</p>
+      
+<figure class="guide-inline-figure"><img src="/images/entrepreneur-planning-rural-growth.webp" alt="A founder reviews a drawn business roadmap at a desk with a laptop and journal." width="1792" height="1008" loading="lazy" /></figure>
+</section>
+
+      <section id="next" class="scroll-mt-28 mt-8 border-l-4 border-nova-orange bg-white p-6 sm:p-8">
+        <h2 class="font-display text-2xl font-bold sm:text-3xl">Your next step: setup</h2>
+        <p class="mt-4 leading-7 text-nova-slate">When the ten drivers hold together, move to structure and registration. The setup chapter covers sole proprietorships, partnerships, LLCs and corporations, what filing, licenses and an EIN each do, and services that handle the paperwork for you.</p>
+        <figure class="guide-inline-figure"><img src="/images/guide-setup-inline.webp" alt="A founder completes a business registration form at a desk, in a flat NOVA orange, black, and cream illustration." width="1792" height="1024" loading="lazy" /></figure>
+        <a href="/guides/setup" class="mt-5 inline-flex items-center gap-2 border-b-2 border-nova-orange pb-1 font-semibold text-nova-ink">Chapter 02 · Setup <ArrowRight size={16} /></a>
+      </section>
+
+      <section class="mt-10 flex flex-col gap-5 border-t-4 border-nova-orange bg-nova-ink p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div><p class="text-xs font-bold uppercase tracking-[0.16em] text-orange-300">Work through it with a mentor</p><h2 class="mt-2 font-display text-2xl font-bold">Talk through your idea with NOVA.</h2><p class="mt-2 leading-7 text-white/75">NOVA helps entrepreneurs across Southern Middle Tennessee turn an idea into a model they can defend and a plan for the next step.</p></div>
+        <a href="/mentoring" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-nova-orange px-5 py-3 font-semibold text-white transition hover:bg-orange-600">Book a mentoring session <ArrowRight size={17} /></a>
+      </section>
+
+      <p class="mt-6 text-sm leading-6 text-nova-slate">NOVA Entrepreneur Center provides general educational information, not legal, tax, or financial advice. Confirm requirements with the relevant agency or a qualified professional.</p>
+      <nav aria-label="Guide chapters" class="mt-8 grid grid-cols-2 gap-3 border-t border-nova-ink/10 pt-6">
+        <a href="/guides" class="flex min-w-0 items-center gap-2 rounded-lg border border-nova-ink/15 bg-white p-3 text-sm font-semibold leading-tight text-nova-ink transition hover:border-nova-orange"><span aria-hidden="true" class="shrink-0 text-lg text-nova-orange">←</span><span><span class="block text-[0.65rem] font-bold uppercase tracking-[0.11em] text-nova-slate">Previous</span>Start &amp; Grow Guide</span></a>
+        <a href="/guides/setup" class="flex min-w-0 items-center justify-end gap-2 rounded-lg border border-nova-ink/15 p-3 text-right text-sm font-semibold leading-tight text-nova-ink transition hover:border-nova-orange"><span><span class="block text-[0.65rem] font-bold uppercase tracking-[0.11em] text-nova-slate">Next</span>Setup</span><span aria-hidden="true" class="shrink-0 text-lg text-nova-orange">→</span></a>
+      </nav>
+    </article>
+  </main>
+  <SiteFooter showRfeCallout showEvent={false} />
+</Layout>

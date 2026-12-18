@@ -1,0 +1,30 @@
+---
+interface Props { class?: string; compact?: boolean; }
+const { class: className = '', compact = false } = Astro.props;
+const dashboardUrl = 'https://drknoxpj.github.io/nova-regional-dashboard/';
+---
+{compact ? (
+  <a href={dashboardUrl} target="_blank" rel="noopener noreferrer" class={`group flex flex-col gap-4 rounded-xl border border-nova-ink/10 bg-white p-4 text-nova-ink transition hover:border-nova-orange sm:flex-row sm:items-center sm:gap-5 sm:p-5 ${className}`} style="text-decoration:none" aria-label="Open the interactive Southern Middle Tennessee regional dashboard in a new tab">
+    <span class="flex aspect-[2/1] w-full shrink-0 items-center justify-center overflow-hidden rounded-lg bg-nova-cream p-2 sm:w-64">
+      <img src="/images/southern-middle-tennessee-13-county-map.webp" alt="Map of the 13 counties in NOVA’s Southern Middle Tennessee service area." width="1167" height="501" loading="lazy" class="h-full w-full object-contain" />
+    </span>
+    <span class="min-w-0 flex-1">
+      <span class="text-xs font-bold uppercase tracking-[0.16em] text-nova-orange">Regional data · 13 counties</span>
+      <span class="mt-1 block font-display text-xl font-bold leading-tight sm:text-2xl">Explore Southern Middle Tennessee by county</span>
+      <span class="mt-2 block text-sm leading-6 text-nova-slate">Explore county-level indicators for the Southern Middle Tennessee region.</span>
+      <span class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-nova-ink underline decoration-nova-orange decoration-2 underline-offset-4">Open the dashboard <span aria-hidden="true">↗</span></span>
+    </span>
+  </a>
+) : (
+  <a href={dashboardUrl} target="_blank" rel="noopener noreferrer" class={`group grid overflow-hidden rounded-xl border border-nova-ink/10 bg-white text-nova-ink shadow-sm transition hover:border-nova-orange hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nova-orange sm:grid-cols-[1.05fr_0.95fr] ${className}`} style="text-decoration:none" aria-label="Open the interactive Southern Middle Tennessee regional dashboard in a new tab">
+    <span class="flex aspect-[7/3] items-center justify-center overflow-hidden bg-nova-cream p-3 sm:aspect-auto sm:min-h-[220px]">
+      <img src="/images/southern-middle-tennessee-13-county-map.webp" alt="Map of the 13 counties in NOVA’s Southern Middle Tennessee service area." width="1167" height="501" loading="lazy" class="h-full w-full object-contain" />
+    </span>
+    <span class="flex flex-col justify-center p-5 sm:p-6 lg:p-8">
+      <span class="text-xs font-bold uppercase tracking-[0.16em] text-nova-orange">Interactive regional dashboard</span>
+      <span class="mt-2 font-display text-2xl font-bold leading-tight sm:text-3xl">Explore Southern Middle Tennessee by county</span>
+      <span class="mt-3 leading-7 text-nova-slate">Explore county-level data for our 13-county region in the interactive dashboard.</span>
+      <span class="mt-5 inline-flex items-center gap-2 font-semibold text-nova-ink underline decoration-nova-orange decoration-2 underline-offset-4">Open the interactive map <span aria-hidden="true">↗</span></span>
+    </span>
+  </a>
+)}

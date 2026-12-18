@@ -1,0 +1,86 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { ArrowLeft, Mail, ArrowRight } from '@lucide/astro';
+// Optional Cloudflare Turnstile check. Set PUBLIC_TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY to turn it on.
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+
+<Layout title="Subscribe to the NOVA Newsletter" description="Sign up for the NOVA Entrepreneur Center newsletter for news, updates and opportunities across Southern Middle Tennessee.">
+  <SiteHeader />
+  <main class="min-h-[75vh] bg-nova-cream px-5 pb-20 pt-36 sm:px-8 lg:px-12">
+    <section class="mx-auto max-w-3xl">
+      <a href="/" class="inline-flex items-center gap-2 text-sm font-semibold text-nova-ink underline decoration-nova-orange decoration-2 underline-offset-4"><ArrowLeft size={16} /> Back to NOVA</a>
+      <img src="/images/main-street.webp" alt="A historic Southern Middle Tennessee main street" width="1880" height="900" loading="lazy" class="mt-8 aspect-[21/9] w-full rounded-xl border border-nova-ink/10 object-cover grayscale" />
+      <div class="mt-6 rounded-xl border border-nova-ink/10 bg-white p-6 shadow-sm sm:p-10">
+        <div class="flex items-start gap-4">
+          <Mail size={30} class="mt-1 shrink-0 text-nova-orange" />
+          <div>
+            <p class="text-sm font-bold uppercase tracking-[0.18em] text-nova-orange">Stay in the loop</p>
+            <h1 class="mt-2 font-display text-3xl font-bold sm:text-4xl">Subscribe to our newsletter</h1>
+            <p class="mt-4 leading-7 text-nova-slate">Get NOVA news, updates and opportunities for entrepreneurs across Southern Middle Tennessee.</p>
+          </div>
+        </div>
+        <form class="mt-8 space-y-5" aria-label="NOVA newsletter signup" id="newsletter-form">
+          <label class="block text-sm font-semibold" for="newsletter-first-name">First name <span class="font-normal text-nova-slate">(optional)</span><input id="newsletter-first-name" name="firstname" autocomplete="given-name" class="mt-2 w-full rounded-md border border-nova-ink/20 px-4 py-3 font-normal outline-none focus:border-nova-orange" /></label>
+          <label class="block text-sm font-semibold" for="newsletter-last-name">Last name <span class="font-normal text-nova-slate">(optional)</span><input id="newsletter-last-name" name="lastname" autocomplete="family-name" class="mt-2 w-full rounded-md border border-nova-ink/20 px-4 py-3 font-normal outline-none focus:border-nova-orange" /></label>
+          <label class="block text-sm font-semibold" for="newsletter-email">Email address<input id="newsletter-email" name="email" type="email" autocomplete="email" required class="mt-2 w-full rounded-md border border-nova-ink/20 px-4 py-3 font-normal outline-none focus:border-nova-orange" /></label>
+          <div aria-hidden="true" class="absolute -left-[10000px] h-px w-px overflow-hidden"><label for="newsletter-website">Leave this field empty<input id="newsletter-website" name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
+          {turnstileSiteKey && <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>}
+          <button class="inline-flex items-center gap-2 rounded-md bg-nova-orange px-6 py-3 font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-70" type="submit">Subscribe <ArrowRight size={17} /></button>
+          <p id="newsletter-status" class="min-h-6 text-sm" role="status" aria-live="polite"></p>
+        </form>
+        <p class="mt-6 border-t border-nova-ink/10 pt-5 text-xs leading-5 text-nova-slate">By clicking <strong>Subscribe</strong>, you agree to receive NOVA newsletter emails and to our <a href="/privacy" class="font-semibold text-nova-ink underline decoration-nova-orange decoration-2 underline-offset-4">Privacy Notice</a> and <a href="/terms" class="font-semibold text-nova-ink underline decoration-nova-orange decoration-2 underline-offset-4">Terms of Use</a>. You can unsubscribe at any time using the link in our emails.</p>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter showBlog={false} showGuide />
+  {turnstileSiteKey && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+  <script>
+    const newsletterForm = document.querySelector<HTMLFormElement>('#newsletter-form');
+    const newsletterStatus = document.querySelector<HTMLElement>('#newsletter-status');
+    const startedAt = Date.now();
+    newsletterForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!newsletterForm || !newsletterStatus) return;
+      const button = newsletterForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (!button) return;
+      const label = button.innerHTML;
+      button.disabled = true;
+      button.textContent = 'Subscribing…';
+      newsletterStatus.textContent = '';
+      try {
+        const values = new FormData(newsletterForm);
+        const match = document.cookie.match(/(?:^|;\s*)hubspotutk=([^;]+)/);
+        const payload = {
+          firstname: String(values.get('firstname') ?? '').trim(),
+          lastname: String(values.get('lastname') ?? '').trim(),
+          email: String(values.get('email') ?? '').trim(),
+          website: String(values.get('website') ?? ''),
+          turnstileToken: String(values.get('cf-turnstile-response') ?? ''),
+          startedAt,
+          pageUri: window.location.href,
+          pageName: document.title,
+          hutk: match ? decodeURIComponent(match[1]) : '',
+        };
+        const response = await fetch('/api/subscribe', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.ok) throw new Error(result.message || 'We couldn’t complete your signup. Please try again.');
+        newsletterForm.reset();
+        newsletterStatus.textContent = result.message || 'You’re subscribed to NOVA updates.';
+        newsletterStatus.className = 'min-h-6 text-sm font-semibold text-green-700';
+      } catch (error) {
+        newsletterStatus.textContent = error instanceof Error ? error.message : 'We couldn’t connect just now. Please try again shortly.';
+        newsletterStatus.className = 'min-h-6 text-sm text-red-700';
+      } finally {
+        button.disabled = false;
+        button.innerHTML = label;
+        (window as any).turnstile?.reset?.();
+      }
+    });
+  </script>
+</Layout>

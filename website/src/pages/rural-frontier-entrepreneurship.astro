@@ -1,0 +1,162 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import FooterIdentity from '../components/FooterIdentity.astro';
+import { getNovaEvents } from '../lib/eventbrite';
+import { assertRfePhoto } from '../lib/rfeImages';
+import { ArrowRight, CalendarDays, MapPin } from '@lucide/astro';
+const title = 'Rural Frontier Entrepreneurship | NOVA Entrepreneur Center';
+const description = 'A concise introduction to Rural Frontier Entrepreneurship: putting entrepreneurship at the center of rural communities and bringing technology to it.';
+const eventResult = await getNovaEvents();
+const nextEvent = eventResult.events[0] ?? null;
+const eventDateLabel = (value: string, timezone: string) => {
+  const date = new Date(value);
+  return Number.isNaN(date.valueOf()) ? '' : `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: timezone })} · ${date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: timezone })}`;
+};
+const faqs = [
+  {
+    q: 'What is Rural Frontier Entrepreneurship?',
+    a: 'Rural Frontier Entrepreneurship (RFE) is the creation and development of innovative and sustainable enterprises that leverage community assets, experiential educational partnerships, advanced technology, and localized manufacturing to strengthen economic resilience and social well-being in rural areas. NOVA Entrepreneur Center defines and practices the model across 13 counties of Southern Middle Tennessee.',
+  },
+  {
+    q: 'Who is RFE for?',
+    a: 'People starting a business and people running one: family-owned and small businesses, farms and agricultural producers, manufacturers and supply chain companies, and students at technical colleges and universities who want to own the business their training prepares them for.',
+  },
+  {
+    q: 'How is RFE different from rural economic development?',
+    a: 'Rural economic development usually works from outside the community inward, through incentives, sites and recruitment. RFE starts with what the community already owns, its businesses, its land, its skills and its institutions, and brings advanced technology to it. It is also not a relocation strategy: where a generational business exists, the approach is to equip the current owner with new technology rather than to replace them.',
+  },
+  {
+    q: 'What does frontier mean in this context?',
+    a: 'Frontier is the technology side of the term, used in a specific sense: advanced manufacturing, digital agronomy, space technology and artificial intelligence. Rural is the industry side: small business, supply chain and agriculture. The entrepreneurship is what happens when the two meet.',
+  },
+  {
+    q: 'Where is RFE being practiced?',
+    a: 'In the 13 counties of Southern Middle Tennessee, along the Nashville to Huntsville corridor, from NOVA Entrepreneur Center in Pulaski with partners including UT Southern, the UT Space Institute, the UT Research Foundation, the UT Center for Industrial Services, TCAT Pulaski and LaunchTN.',
+  },
+  {
+    q: 'What evidence exists for the model?',
+    a: 'What we can document today is activity rather than outcomes: the center became Tennessee\u2019s ninth entrepreneurial support hub in September 2025, it presented the model at academic and community conferences and published two open records with DOIs, and a third-party feature reported 51 startups served and 245 mentoring sessions as of June 2026. We do not yet have jobs-created, survival-rate or revenue data, and this page says so rather than implying otherwise.',
+  },
+];
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Rural Frontier Entrepreneurship',
+  description,
+  author: { '@type': 'Organization', name: 'NOVA Entrepreneur Center', url: 'https://novaec.org' },
+  publisher: { '@type': 'Organization', name: 'NOVA Entrepreneur Center', url: 'https://novaec.org' },
+  about: { '@type': 'Thing', name: 'Rural Frontier Entrepreneurship' },
+  dateModified: '2026-11-14',
+};
+const cards = [
+  { href: '/rural-frontier-entrepreneurship/model', eyebrow: 'The model', title: 'What RFE means', body: 'The published definition, local industries and frontier technologies, and how education and business connect.', image: '/images/rfe-photo-region.webp', width: 1792, height: 1008, alt: 'Aerial view over Southern Middle Tennessee, with a rural town and surrounding farmland.' },
+  { href: '/rural-frontier-entrepreneurship/evidence', eyebrow: 'Work and evidence', title: 'What has happened so far', body: 'A dated record of activities and third-party reported counts, separate from outcomes not yet measured.', image: '/images/rfe-photo-pitch-event.webp', width: 768, height: 1024, alt: 'A founder presenting to an audience at a NOVA entrepreneurship event.' },
+  { href: '/rural-frontier-entrepreneurship/research', eyebrow: 'Research and sources', title: 'The published work', body: 'Open research records, sources and the question the model is designed to explore.', image: '/images/rfe-photo-sunsphere-color.webp', width: 768, height: 576, alt: 'The Knoxville Sunsphere and surrounding city skyline.' },
+  { href: '/rural-frontier-entrepreneurship/future', eyebrow: 'Plans, not results', title: 'What’s next', body: 'Planned and proposed directions, clearly marked as plans rather than completed work.', image: '/images/rfe-photo-rotary-color.webp', width: 800, height: 600, alt: 'NOVA presenting the Rural Frontier Entrepreneurship model at a local Rotary meeting.' },
+];
+const rfeHeroImage = assertRfePhoto('/images/rfe-photo-conference-color-alt.jpg', 'RFE overview hero');
+for (const card of cards) assertRfePhoto(card.image, `RFE card: ${card.title}`);
+---
+<Layout title={title} description={description} canonicalPath="/rural-frontier-entrepreneurship">
+  <SiteHeader />
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+  <main>
+    <section class="bg-nova-ink px-5 pb-14 pt-32 text-white sm:px-8 sm:pt-28 lg:px-12 lg:pb-16">
+      <div class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+        <div>
+          <p class="text-sm font-bold uppercase tracking-[0.2em] text-orange-300">NOVA’s rural innovation approach</p>
+          <h1 class="mt-4 font-display text-4xl font-bold leading-[1.05] sm:text-6xl">Rural Frontier Entrepreneurship<span class="text-orange-300">.</span></h1>
+          <p class="mt-5 max-w-2xl text-lg leading-8 text-white/85">We put entrepreneurship at the center of rural communities and bring technology to it. The work connects local businesses, education, partners and frontier technologies across Southern Middle Tennessee.</p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a href="/rural-frontier-entrepreneurship/model" class="inline-flex items-center gap-2 rounded-md bg-nova-orange px-5 py-3 font-semibold text-white transition hover:bg-orange-600">Explore the RFE model <ArrowRight size={16} /></a>
+            <a href="/rural-frontier-entrepreneurship/evidence" class="inline-flex items-center gap-2 rounded-md border border-white/30 px-5 py-3 font-semibold text-white transition hover:border-orange-300 hover:text-orange-300">See the work and evidence</a>
+          </div>
+        </div>
+        <span class="block aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/15 bg-nova-ink"><img src={rfeHeroImage} alt="Payson Johnston and Shelley Sarmiento presenting Rural Frontier Entrepreneurship at the accreditation conference in Knoxville." width="590" height="497" class="block h-full w-full object-cover object-center" fetchpriority="high" /></span>
+      </div>
+    </section>
+
+    <section class="bg-white px-5 py-12 sm:px-8 lg:px-12 lg:py-14">
+      <div class="mx-auto max-w-7xl">
+        <div class="grid gap-8 lg:grid-cols-[1fr_0.75fr] lg:items-center">
+          <div>
+            <p class="text-sm font-bold uppercase tracking-[0.16em] text-nova-orange">Published definition</p>
+            <blockquote class="mt-4 border-l-4 border-nova-orange bg-nova-cream p-5 font-display text-xl leading-8 text-nova-ink sm:text-2xl">Rural Frontier Entrepreneurship (RFE) is the creation and development of innovative and sustainable enterprises that leverage community assets, experiential educational partnerships, advanced technology, and localized manufacturing to strengthen economic resilience and social well-being in rural areas.</blockquote>
+            <p class="mt-3 text-sm text-nova-slate">NOVA Entrepreneur Center’s published definition, first shared in 2025.</p>
+          </div>
+          <div class="rounded-xl bg-nova-ink p-6 text-white">
+            <p class="text-xs font-bold uppercase tracking-[0.16em] text-orange-300">Where we work</p>
+            <p class="mt-3 font-display text-3xl font-bold">13 counties</p>
+            <p class="mt-2 leading-7 text-white/75">Southern Middle Tennessee, between Nashville and Huntsville. Three pillars: Connection, Commercialization and Capital.</p>
+            <div class="mt-5 border-t border-white/15 pt-4">
+              <p class="text-xs font-bold uppercase tracking-[0.14em] text-orange-300">Combined capital reported</p>
+              <p class="mt-1 font-display text-3xl font-bold">$800K</p>
+              <p class="mt-1 text-sm leading-6 text-white/75">Committed or funded through September FY27, against a $500K goal. This combined measure does not separate NOVA deployment from capital secured for ventures.</p>
+            </div>
+            <a href="/about" class="mt-4 inline-flex items-center gap-2 font-semibold text-orange-300 underline decoration-orange-300 underline-offset-4">Meet NOVA EC <ArrowRight size={15} /></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-nova-cream px-5 py-12 sm:px-8 lg:px-12 lg:py-14">
+      <div class="mx-auto max-w-7xl">
+        <div class="max-w-3xl">
+          <p class="text-sm font-bold uppercase tracking-[0.16em] text-nova-orange">Choose a detail</p>
+          <h2 class="mt-2 font-display text-3xl font-bold sm:text-4xl">Explore the work behind RFE.</h2>
+        </div>
+        <div class="mt-7 grid gap-5 sm:grid-cols-2">
+          {cards.map((card) => <a href={card.href} class="group overflow-hidden rounded-xl border border-nova-ink/10 bg-white transition hover:border-nova-orange hover:shadow-md">
+            <span class="block aspect-[4/3] w-full overflow-hidden bg-nova-ink"><img src={card.image} alt={card.alt} width={card.width} height={card.height} class="block h-full w-full object-cover" loading="lazy" /></span>
+            <div class="p-5 sm:p-6">
+              <p class="text-xs font-bold uppercase tracking-[0.16em] text-nova-orange">{card.eyebrow}</p>
+              <h3 class="mt-2 font-display text-xl font-bold group-hover:underline decoration-nova-orange decoration-2 underline-offset-4">{card.title}</h3>
+              <p class="mt-3 leading-7 text-nova-slate">{card.body}</p>
+              <span class="mt-4 inline-flex items-center gap-2 font-semibold text-nova-ink">Read this section <ArrowRight size={16} /></span>
+            </div>
+          </a>)}
+        </div>
+        <details class="mt-7 rounded-xl border border-nova-ink/10 bg-white p-5 sm:p-6">
+          <summary class="cursor-pointer font-semibold">Quick answers about RFE</summary>
+          <dl class="mt-4 space-y-4">
+            {faqs.map((faq) => <div><dt class="font-semibold">{faq.q}</dt><dd class="mt-1 leading-7 text-nova-slate">{faq.a}</dd></div>)}
+          </dl>
+        </details>
+      </div>
+    </section>
+    <section aria-label="Start and Grow Guide" class="bg-nova-cream px-5 py-10 sm:px-8 lg:px-12">
+      <div class="mx-auto max-w-5xl">
+        <aside class="overflow-hidden rounded-xl border border-nova-ink/10 bg-white shadow-sm">
+          <a href="/guides" class="group grid sm:grid-cols-[10rem_1fr]">
+            <img src="/images/start-grow-guide-hero.webp" alt="Illustrated small-town main street with independent shops and a local entrepreneur" width="1536" height="1024" loading="lazy" class="h-40 w-full object-cover sm:h-full" />
+            <span class="flex flex-col justify-center p-5 sm:p-6">
+              <span class="text-xs font-bold uppercase tracking-[0.16em] text-nova-orange">Start &amp; Grow Guide</span>
+              <span class="mt-2 font-display text-xl font-bold text-nova-ink group-hover:underline decoration-nova-orange decoration-2 underline-offset-4 sm:text-2xl">Seven chapters from idea to first customers</span>
+              <span class="mt-2 leading-7 text-nova-slate">The practical path we walk founders through: validation, setup, money, funding, branding, growth and scale.</span>
+            </span>
+          </a>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <footer class="border-t-8 border-nova-ink bg-nova-ink px-5 py-12 text-white sm:px-8 lg:px-12">
+    <div class={`mx-auto mb-8 grid max-w-7xl gap-4 ${nextEvent ? 'lg:grid-cols-2' : ''}`}>
+    {nextEvent && <div>
+      <a href={nextEvent.url} target="_blank" rel="noopener noreferrer" class="group grid h-full min-h-28 overflow-hidden rounded-xl border border-white/15 bg-white text-nova-ink shadow-sm transition hover:border-nova-orange sm:grid-cols-[8rem_1fr]">
+        {nextEvent.image ? <img src={nextEvent.image} alt="" loading="lazy" class="h-full max-h-44 min-h-28 w-full object-cover grayscale sm:max-h-none" /> : <span class="flex min-h-28 items-center justify-center bg-nova-cream"><CalendarDays size={28} class="text-nova-orange" /></span>}
+        <span class="flex flex-col justify-center gap-4 p-5"><span><span class="block text-xs font-bold uppercase tracking-[0.15em] text-nova-orange">Upcoming event · {eventDateLabel(nextEvent.startUtc, nextEvent.timezone)}</span><span class="mt-2 block font-display text-lg font-bold leading-snug group-hover:underline decoration-nova-orange decoration-2 underline-offset-4">{nextEvent.title}</span><span class="mt-2 flex items-center gap-1.5 text-sm text-nova-slate"><MapPin size={14} />{nextEvent.venue}</span></span><span class="inline-flex w-fit items-center gap-2 rounded-md bg-nova-orange px-4 py-3 text-sm font-semibold text-white">Event details &amp; tickets <ArrowRight size={16} /></span></span>
+      </a>
+    </div>}
+    <div>
+      <a href="/guides" class="group grid h-full min-h-36 overflow-hidden rounded-xl border border-white/15 bg-nova-ink text-white shadow-sm transition hover:border-nova-orange sm:grid-cols-[8rem_1fr]">
+        <img src="/images/start-grow-guide-hero.webp" alt="Illustrated small-town main street with an entrepreneur planning a business." width="1536" height="1024" loading="lazy" class="h-full max-h-52 min-h-36 w-full object-cover sm:max-h-none" />
+        <span class="flex flex-col justify-center p-5"><span class="text-xs font-bold uppercase tracking-[0.15em] text-orange-300">Start &amp; Grow Guide</span><span class="mt-2 font-display text-lg font-bold leading-snug group-hover:underline decoration-nova-orange decoration-2 underline-offset-4">Practical steps for starting and growing your business</span><span class="mt-3 inline-flex items-center gap-1 text-sm font-semibold">Explore the guide <ArrowRight size={15} /></span></span>
+      </a>
+    </div>
+    </div>
+    <FooterIdentity guideNavLink={false} />
+    <p class="mx-auto mt-9 max-w-7xl border-t border-white/15 pt-5 text-xs text-white/60">© NOVA Entrepreneur Center · <a href="/privacy" class="hover:text-white">Privacy Notice</a> · <a href="/terms" class="hover:text-white">Terms of Use</a></p>
+  </footer>
+</Layout>

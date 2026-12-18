@@ -1,0 +1,230 @@
+---
+import { pennyFetch } from '../../lib/penny';
+export const prerender = false;
+import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { isNewsStory } from '../../lib/resourceSeries';
+import { knownPublishDate } from '../../lib/blogDates';
+import { isNewsletterIssuePost } from '../../lib/newsletterIssues';
+import { ArrowLeft, ArrowRight, CalendarDays, MapPin } from '@lucide/astro';
+import { getNovaEvents } from '../../lib/eventbrite';
+import { getSiteOrigin } from '../../lib/siteOrigin';
+import { eventsLd } from '../../lib/siteSeo';
+
+const { configured, events, error } = await getNovaEvents();
+const origin = getSiteOrigin(Astro.url);
+const structuredData = eventsLd(origin, events.map((event) => ({
+  title: event.title,
+  url: event.url,
+  startUtc: event.startUtc,
+  endUtc: event.endUtc || undefined,
+  timezone: event.timezone,
+  venue: event.venue,
+  summary: event.summary,
+})));
+// Footer pairs the latest story with the Start & Grow guide callout; the next event already sits in the right-hand column above.
+const footerBlogPosts = await (async () => {
+  try {
+    const response = await pennyFetch('https://ai.marblism.com/api/penny/blog-posts', {
+      headers: { 'x-penny-api-key': import.meta.env.PENNY_API_KEY },
+      signal: AbortSignal.timeout(7000),
+    });
+    if (!response.ok) throw new Error(`Penny feed returned ${response.status}`);
+    const data = await response.json();
+    const posts = Array.isArray(data.posts) ? data.posts : [];
+    const items = posts
+      .filter((post: any) => typeof post?.slug === 'string' && post.slug.trim() && isNewsStory(post) && !isNewsletterIssuePost(post))
+      .map((post: any) => ({ title: String(post.title ?? 'NOVA story'), slug: post.slug, dateScheduled: knownPublishDate(post) ?? post.dateScheduled, mediaUrls: Array.isArray(post.mediaUrls) ? post.mediaUrls : [] }))
+      .sort((a: any, b: any) => new Date(b.dateScheduled ?? 0).valueOf() - new Date(a.dateScheduled ?? 0).valueOf());
+    return items.slice(0, 1).map((post: any) => ({ ...post, label: 'Latest from the blog' }));
+  } catch (error) {
+    console.warn('NOVA events footer could not load recent blog posts:', error instanceof Error ? error.message : 'Unknown error');
+    return [];
+  }
+})();
+const now = new Date();
+const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+const firstUpcomingMonth = events.map((event) => new Date(event.startUtc)).filter((date) => Number.isFinite(date.valueOf()) && date >= now).sort((a,b) => a.valueOf()-b.valueOf())[0];
+// Start on the month containing the first upcoming event, so the calendar immediately shows events beyond this month.
+const firstOfMonth = firstUpcomingMonth ? new Date(firstUpcomingMonth.getFullYear(), firstUpcomingMonth.getMonth(), 1) : currentMonth;
+const monthTitle = firstOfMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+const monthStart = new Date(firstOfMonth.getFullYear(), firstOfMonth.getMonth(), 1 - firstOfMonth.getDay());
+const dates = Array.from({ length: 42 }, (_, index) => {
+  const date = new Date(monthStart.getFullYear(), monthStart.getMonth(), monthStart.getDate() + index);
+  return { date, day: date.getDate(), inMonth: date.getMonth() === firstOfMonth.getMonth(), key: `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}` };
+});
+const eventsByDate = new Map<string, typeof events>();
+for (const event of events) {
+  const day = new Date(event.startUtc);
+  const key = `${day.getFullYear()}-${String(day.getMonth()+1).padStart(2,'0')}-${String(day.getDate()).padStart(2,'0')}`;
+  eventsByDate.set(key, [...(eventsByDate.get(key) ?? []), event]);
+}
+const eventDate = (value: string) => new Date(value);
+// Static sample listings are only a design preview; they are not a connected or cached chamber feed.
+const chamberPreview = [
+  { chamber: 'Giles County Chamber', membership: 'https://members.gilescountychamber.com/member/NewMemberApp/', title: 'Chamber After Hours', date: 'Tuesday, November 24, 2026', summary: 'A local chamber networking event.', url: 'https://members.gilescountychamber.com/events/details/chamber-after-hours-697' },
+  { chamber: 'Tullahoma Area Chamber', membership: 'https://chamber.tullahoma.org/member/newmemberapp', title: 'November Chamber Coffee sponsored by SmartBank', date: 'Tuesday, November 17, 2026', summary: 'Networking, a catered lunch, and giveaways.', url: 'https://chamber.tullahoma.org/events/details/november-chamber-coffee-sponsored-by-smartbank-9323' },
+  { chamber: 'Spring Hill Chamber', membership: 'https://www.springhillchamber.com/join/', title: 'Women In Charge Breakfast — Margaret Ziegler', date: 'Wednesday, November 18, 2026', summary: 'A breakfast gathering for women in leadership.', url: 'https://www.springhillchamber.com/events/' },
+  { chamber: 'Maury Alliance', membership: 'https://www.mauryalliance.com/join/', title: 'Women in Business Networking Coffee', date: 'Tuesday, November 17, 2026', summary: 'A networking coffee hosted by Maury Alliance.', url: 'https://mauryalliance.chambermaster.com/events/details/women-in-business-networking-coffee-11-17-2026-566247', month: '2026-11' },
+  { chamber: 'Tullahoma Area Chamber', membership: 'https://chamber.tullahoma.org/member/newmemberapp', title: 'December Chamber Coffee', date: 'Tuesday, December 15, 2026', summary: 'Monthly chamber networking coffee.', url: 'https://chamber.tullahoma.org/events/catgid/6', month: '2026-12' },
+  { chamber: 'Spring Hill Chamber', membership: 'https://www.springhillchamber.com/join/', title: 'Southern Roots Endodontics Ribbon Cutting', date: 'Tuesday, December 1, 2026', summary: 'A ribbon cutting celebrating a local business.', url: 'https://www.springhillchamber.com/events/', month: '2026-12' },
+];
+chamberPreview.forEach((event) => { if (!event.month) event.month = event.date.includes('November') ? '2026-11' : '2026-12'; });
+---
+
+<Layout title="NOVA Events Calendar | Upcoming Programs & Events" description="See upcoming NOVA Entrepreneur Center events across Southern Middle Tennessee and register through Eventbrite.">
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+  </Fragment>
+  <SiteHeader />
+  <main class="min-h-screen bg-nova-cream px-5 pb-20 pt-36 sm:px-8 lg:px-12">
+    <section class="mx-auto max-w-7xl">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div class="max-w-3xl"><p class="text-sm font-bold uppercase tracking-[0.18em] text-nova-orange">Connect, learn, build</p><h1 class="mt-3 font-display text-4xl font-bold sm:text-5xl">NOVA Events</h1><p class="mt-5 text-lg leading-8 text-nova-slate">Workshops, meetups and opportunities for entrepreneurs across Southern Middle Tennessee.</p></div>
+        <a href="https://www.eventbrite.com/o/nova-entrepreneur-center-119712837711" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-2 rounded-md bg-nova-orange px-5 py-3 font-semibold text-white transition hover:bg-orange-600">View on Eventbrite <ArrowRight size={18} /></a>
+      </div>
+
+      <div class="mt-7 flex flex-wrap gap-2" role="tablist" aria-label="Choose which events to view">
+        <button id="nova-events-tab" type="button" role="tab" aria-selected="true" aria-controls="nova-events-content" class="events-mode-tab rounded-full bg-nova-ink px-5 py-2.5 text-sm font-semibold text-white transition">NOVA events</button>
+        <button id="chamber-events-tab" type="button" role="tab" aria-selected="false" aria-controls="chamber-events-content" class="events-mode-tab rounded-full border border-nova-ink/20 bg-white px-5 py-2.5 text-sm font-semibold text-nova-ink transition hover:border-nova-orange">Regional business events</button>
+      </div>
+
+      <div id="nova-events-content" role="tabpanel" aria-labelledby="nova-events-tab">
+      {events[0] ? <a href={events[0].url} target="_blank" rel="noopener noreferrer" class="group relative mt-8 block min-h-64 overflow-hidden rounded-xl border border-nova-ink/10 bg-nova-ink shadow-sm transition hover:border-nova-orange sm:min-h-72">
+        {events[0].image ? <img src={events[0].image} alt={`${events[0].title} event flyer`} width="1200" height="675" fetchpriority="high" class="absolute inset-0 h-full w-full bg-white object-cover grayscale transition duration-500 group-hover:scale-[1.02]" /> : <span class="absolute inset-0 bg-nova-ink"></span>}
+        <span class="absolute inset-0 bg-gradient-to-r from-nova-ink/95 via-nova-ink/70 to-nova-ink/15"></span>
+        <span class="relative flex min-h-64 flex-col items-start justify-end gap-5 p-6 text-white sm:min-h-72 sm:flex-row sm:items-end sm:justify-between sm:p-8">
+          <span class="max-w-2xl"><span class="block text-xs font-bold uppercase tracking-[0.16em] text-orange-300">Next event · {eventDate(events[0].startUtc).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:events[0].timezone})} · {eventDate(events[0].startUtc).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:events[0].timezone})}</span><span class="mt-2 block font-display text-3xl font-bold sm:text-4xl">{events[0].title}</span><span class="mt-3 flex items-center gap-2 text-sm font-medium text-white/90"><MapPin size={16} />{events[0].venue}</span></span>
+          <span class="inline-flex shrink-0 items-center gap-2 rounded-md bg-nova-orange px-4 py-3 text-sm font-semibold text-white">Event details &amp; tickets <ArrowRight size={15} /></span>
+        </span>
+      </a> : null}
+
+      {!configured ? <div class="mt-10 rounded-xl border border-nova-ink/10 bg-white p-6 sm:p-8"><div class="flex items-start gap-4"><CalendarDays size={28} class="mt-1 shrink-0 text-nova-orange" /><div><h2 class="font-display text-2xl font-bold">Your event calendar is ready to connect.</h2><p class="mt-3 max-w-3xl leading-7 text-nova-slate">Add the private Eventbrite API token to the host’s environment variables as <code class="rounded bg-nova-cream px-1.5 py-0.5 text-sm">EVENTBRITE_API_KEY</code>. Then upcoming public NOVA events will load here automatically, with registration linking back to Eventbrite.</p></div></div></div>
+      : <>
+        <div class="mt-10 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+          <section class="order-2 rounded-xl border border-nova-ink/10 bg-white p-5 shadow-sm sm:p-7 lg:order-1" aria-label="Monthly events calendar">
+            <div class="flex items-center justify-between gap-4"><button id="calendar-prev" type="button" aria-label="Previous month" class="rounded-md border border-nova-ink/15 p-2 transition hover:bg-nova-cream"><ArrowLeft size={18} /></button><h2 id="calendar-month" class="font-display text-2xl font-bold">{monthTitle}</h2><button id="calendar-next" type="button" aria-label="Next month" class="rounded-md border border-nova-ink/15 p-2 transition hover:bg-nova-cream"><ArrowRight size={18} /></button></div>
+            <div class="mt-6 grid grid-cols-7 text-center text-xs font-bold uppercase tracking-wide text-nova-slate sm:text-sm">{['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((day) => <div class="py-2">{day}</div>)}</div>
+            <div id="calendar-grid" class="grid grid-cols-7 gap-px overflow-hidden rounded-lg border border-nova-ink/10 bg-nova-ink/10">
+              {dates.map(({day, inMonth, key}) => <div data-calendar-day={key} class={`min-h-16 bg-white p-1.5 sm:min-h-24 sm:p-2 ${inMonth ? '' : 'text-nova-slate/40'}`}><span class="text-xs font-medium sm:text-sm">{day}</span>{(eventsByDate.get(key) ?? []).map((event) => <a href={event.url} target="_blank" rel="noopener noreferrer" class="mt-1 block overflow-hidden rounded border border-nova-ink/10 bg-white text-left shadow-sm transition hover:border-nova-orange" title={event.title}><span class="block h-8 w-full overflow-hidden bg-nova-cream sm:h-12">{event.image ? <img src={event.image} alt="" loading="lazy" class="h-full w-full object-cover grayscale" /> : <span class="flex h-full items-center justify-center"><CalendarDays size={14} class="text-nova-orange" /></span>}</span><span class="block truncate px-1 py-1 text-[9px] font-semibold leading-tight text-nova-ink sm:text-[10px]">{event.title}</span></a>)}</div>)}
+            </div>
+            <div id="calendar-event-data" class="hidden" aria-hidden="true">
+              {events.map((event) => <span data-calendar-event="" data-href={event.url} data-title={event.title} data-start-utc={event.startUtc} data-timezone={event.timezone} data-image={event.image}></span>)}
+            </div>
+          </section>
+          <section aria-label="Upcoming events" class="order-1 rounded-xl border border-nova-ink/10 bg-white p-5 shadow-sm sm:p-7 lg:order-2"><h2 class="font-display text-2xl font-bold">Upcoming events</h2>{error ? <p class="mt-6 leading-7 text-nova-slate">{error} <a class="font-semibold underline decoration-nova-orange underline-offset-4" href="https://www.eventbrite.com/o/nova-entrepreneur-center-119712837711">Browse Eventbrite</a></p> : events.length === 0 ? <p class="mt-6 leading-7 text-nova-slate">No upcoming events are listed right now. Check back soon or visit our Eventbrite page.</p> : <div class="mt-5 space-y-4">{events.slice(0, 12).map((event) => <article class="grid grid-cols-[7rem_1fr] gap-4 border-b border-nova-ink/10 pb-4 last:border-b-0 sm:grid-cols-[9rem_1fr]"><a href={event.url} target="_blank" rel="noopener noreferrer" aria-label={`View ${event.title} on Eventbrite`} class="aspect-[4/3] overflow-hidden rounded-lg border border-nova-ink/10 bg-white">{event.image ? <img src={event.image} alt={`${event.title} event flyer`} loading="lazy" class="h-full w-full object-cover grayscale" /> : <span class="flex h-full w-full items-center justify-center"><CalendarDays size={25} class="text-nova-orange" /></span>}</a><div><p class="text-sm font-semibold text-nova-orange">{eventDate(event.startUtc).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:event.timezone})} · {eventDate(event.startUtc).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:event.timezone})}</p><h3 class="mt-1 font-display text-lg font-bold">{event.title}</h3><p class="mt-1 flex items-center gap-1.5 text-sm text-nova-slate"><MapPin size={15} />{event.venue}</p><a href={event.url} target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-nova-ink underline decoration-nova-orange underline-offset-4">Details &amp; registration <ArrowRight size={15} /></a></div></article>)}</div>}</section>
+        </div>
+      </>}
+      </div>
+
+      <section id="chamber-events-content" role="tabpanel" aria-labelledby="chamber-events-tab" class="mt-8 hidden" hidden>
+        <div class="mb-5 rounded-lg border border-nova-orange/30 bg-white px-5 py-4 text-sm leading-6 text-nova-slate"><strong class="text-nova-ink">Design preview:</strong> Sample business-focused listings for layout review. Use the month controls to browse; live regional feeds and daily refresh are not connected yet.</div>
+        <div class="mb-4 flex items-center justify-between gap-4 rounded-lg border border-nova-ink/10 bg-white px-4 py-3">
+          <button id="chamber-month-prev" type="button" aria-label="Previous month" class="rounded-md border border-nova-ink/15 px-3 py-2 text-sm font-semibold transition hover:bg-nova-cream">Previous</button>
+          <h2 id="chamber-month-title" class="font-display text-xl font-bold">November 2026</h2>
+          <button id="chamber-month-next" type="button" aria-label="Next month" class="rounded-md border border-nova-ink/15 px-3 py-2 text-sm font-semibold transition hover:bg-nova-cream">Next</button>
+        </div>
+        <p id="chamber-empty-month" class="hidden rounded-lg border border-nova-ink/10 bg-white p-5 text-sm text-nova-slate">No partner events are listed for this month yet.</p>
+        <div id="chamber-month-events" class="divide-y divide-nova-ink/10 rounded-lg border border-nova-ink/10 bg-white px-4">
+          {chamberPreview.map((event) => <article data-chamber-event data-month={event.month} class="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:gap-4">
+            <p class="w-44 shrink-0 text-xs font-semibold text-nova-slate">{event.date}</p>
+            <p class="min-w-0 flex-1 text-sm leading-5"><span class="font-semibold text-nova-ink">{event.title}</span><span class="text-nova-slate"> · {event.chamber}</span><span class="text-nova-slate"> · {event.summary}</span></p>
+            <div class="flex shrink-0 gap-3 text-xs font-semibold"><a href={event.url} target="_blank" rel="noopener noreferrer" class="text-nova-ink underline decoration-nova-orange underline-offset-4">Event details</a><a href={event.membership} target="_blank" rel="noopener noreferrer" class="text-nova-slate underline decoration-nova-orange underline-offset-4">Join chamber</a></div>
+          </article>)}
+        </div>
+        <details class="mt-6 rounded-lg border border-nova-ink/10 bg-white px-4 py-3 text-sm text-nova-slate">
+          <summary class="cursor-pointer font-semibold text-nova-ink underline decoration-nova-orange underline-offset-4">Find out more about your chamber</summary>
+          <p class="mt-3 leading-6">NOVA belongs to these chambers. Connect with a local chamber to learn about membership and business resources in your community.</p>
+          <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2">{[...new Map(chamberPreview.map((event) => [event.chamber, event.membership])).entries()].map(([name, url]) => <a href={url} target="_blank" rel="noopener noreferrer" class="font-semibold text-nova-ink underline decoration-nova-orange underline-offset-4">{name} <ArrowRight size={13} class="inline" /></a>)}</div>
+        </details>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const novaTab = document.querySelector<HTMLButtonElement>('#nova-events-tab');
+    const chamberTab = document.querySelector<HTMLButtonElement>('#chamber-events-tab');
+    const novaPanel = document.querySelector<HTMLElement>('#nova-events-content');
+    const chamberPanel = document.querySelector<HTMLElement>('#chamber-events-content');
+    const setEventsMode = (mode: 'nova' | 'chamber') => {
+      const showNova = mode === 'nova';
+      if (novaPanel) { novaPanel.hidden = !showNova; novaPanel.classList.toggle('hidden', !showNova); }
+      if (chamberPanel) { chamberPanel.hidden = showNova; chamberPanel.classList.toggle('hidden', showNova); }
+      novaTab?.setAttribute('aria-selected', String(showNova));
+      chamberTab?.setAttribute('aria-selected', String(!showNova));
+      novaTab?.classList.toggle('bg-nova-ink', showNova);
+      novaTab?.classList.toggle('text-white', showNova);
+      novaTab?.classList.toggle('border', !showNova);
+      novaTab?.classList.toggle('border-nova-ink/20', !showNova);
+      novaTab?.classList.toggle('bg-white', !showNova);
+      novaTab?.classList.toggle('text-nova-ink', !showNova);
+      chamberTab?.classList.toggle('bg-nova-ink', !showNova);
+      chamberTab?.classList.toggle('text-white', !showNova);
+      chamberTab?.classList.toggle('border', showNova);
+      chamberTab?.classList.toggle('border-nova-ink/20', showNova);
+      chamberTab?.classList.toggle('bg-white', showNova);
+      chamberTab?.classList.toggle('text-nova-ink', showNova);
+    };
+    novaTab?.addEventListener('click', () => setEventsMode('nova'));
+    chamberTab?.addEventListener('click', () => setEventsMode('chamber'));
+
+    const chamberMonthTitle = document.querySelector<HTMLElement>('#chamber-month-title');
+    const chamberEvents = [...document.querySelectorAll<HTMLElement>('[data-chamber-event]')];
+    const chamberEmpty = document.querySelector<HTMLElement>('#chamber-empty-month');
+    const chamberList = document.querySelector<HTMLElement>('#chamber-month-events');
+    if (chamberMonthTitle && chamberList) {
+      const earliest = chamberEvents.map((item) => item.dataset.month || '').sort()[0] || '2026-11';
+      const [initialYear, initialMonth] = earliest.split('-').map(Number);
+      let chamberYear = initialYear;
+      let chamberMonth = initialMonth - 1;
+      const renderChamberMonth = () => {
+        chamberMonthTitle.textContent = new Date(chamberYear, chamberMonth, 1).toLocaleDateString('en-US', {month:'long', year:'numeric'});
+        const key = `${chamberYear}-${String(chamberMonth + 1).padStart(2, '0')}`;
+        let count = 0;
+        chamberEvents.forEach((item) => {
+          const visible = item.dataset.month === key;
+          item.hidden = !visible;
+          if (visible) count++;
+        });
+        if (chamberEmpty) { chamberEmpty.hidden = count > 0; chamberEmpty.classList.toggle('hidden', count > 0); }
+        chamberList.hidden = count === 0;
+        chamberList.classList.toggle('hidden', count === 0);
+      };
+      document.querySelector('#chamber-month-prev')?.addEventListener('click', () => { chamberMonth--; if (chamberMonth < 0) { chamberMonth = 11; chamberYear--; } renderChamberMonth(); });
+      document.querySelector('#chamber-month-next')?.addEventListener('click', () => { chamberMonth++; if (chamberMonth > 11) { chamberMonth = 0; chamberYear++; } renderChamberMonth(); });
+      renderChamberMonth();
+    }
+
+    const monthEl = document.querySelector<HTMLElement>('#calendar-month');
+    const gridEl = document.querySelector<HTMLElement>('#calendar-grid');
+    const initialMonth = monthEl?.textContent?.trim();
+    if (monthEl && gridEl && initialMonth) {
+      const start = new Date(`${initialMonth} 1`);
+      let year = start.getFullYear();
+      let month = start.getMonth();
+      const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character] ?? character));
+      const entries = [...document.querySelectorAll<HTMLElement>('#calendar-event-data [data-calendar-event]')].map((item) => {
+        const timezone = item.dataset.timezone || 'America/Chicago';
+        const instant = new Date(item.dataset.startUtc || '');
+        const parts = new Intl.DateTimeFormat('en-US', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(instant);
+        const part = (type: string) => parts.find((entry) => entry.type === type)?.value || '';
+        return { href: item.dataset.href || '', title: item.dataset.title || 'NOVA Event', cell: `${part('year')}-${part('month')}-${part('day')}`, image: item.dataset.image || '' };
+      }).filter((event) => event.href.startsWith('https://') && /^\d{4}-\d{2}-\d{2}$/.test(event.cell));
+      const renderCalendar = () => {
+        monthEl.textContent = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        const first = new Date(year, month, 1);
+        const calendarStart = new Date(year, month, 1 - first.getDay());
+        gridEl.innerHTML = Array.from({length:42}, (_,index) => {
+          const date = new Date(calendarStart.getFullYear(), calendarStart.getMonth(), calendarStart.getDate()+index);
+          const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+          const links = entries.filter((event) => event.cell === key).map((event) => `<a href="${escapeHtml(event.href)}" target="_blank" rel="noopener noreferrer" class="mt-1 block overflow-hidden rounded border border-nova-ink/10 bg-white text-left shadow-sm" title="${escapeHtml(event.title)}"><span class="block h-9 w-full overflow-hidden rounded-sm border border-nova-ink/10 bg-white sm:h-14">${event.image ? `<img src="${escapeHtml(event.image)}" alt="" loading="lazy" class="h-full w-full object-cover grayscale" />` : '<span class="flex h-full items-center justify-center"><span aria-hidden="true">●</span></span>'}</span><span class="block truncate px-1 py-1 text-[9px] font-semibold leading-tight text-nova-ink sm:text-[10px]">${escapeHtml(event.title)}</span></a>`).join('');
+          return `<div data-calendar-day="${key}" class="min-h-16 bg-white p-1.5 sm:min-h-24 sm:p-2 ${date.getMonth()===month?'':'text-nova-slate/40'}"><span class="text-xs font-medium sm:text-sm">${date.getDate()}</span>${links}</div>`;
+        }).join('');
+      };
+      document.querySelector('#calendar-prev')?.addEventListener('click', () => { month--; if(month<0){month=11;year--;} renderCalendar(); });
+      document.querySelector('#calendar-next')?.addEventListener('click', () => { month++; if(month>11){month=0;year++;} renderCalendar(); });
+    }
+  </script>
+  <SiteFooter latestPost={footerBlogPosts[0] ?? null} showEvent={false} showGuide={false} guideNavLink={false} />
+</Layout>

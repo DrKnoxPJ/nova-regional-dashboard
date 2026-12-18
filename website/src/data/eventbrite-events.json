@@ -1,0 +1,28 @@
+{
+  "fetchedAt": "2026-12-18T05:40:30.738Z",
+  "organizationId": "2951605085311",
+  "events": [
+    {
+      "id": "2004793719984",
+      "title": "Lunch & Learn: Intro to Quantum",
+      "url": "https://www.eventbrite.com/e/lunch-learn-intro-to-quantum-tickets-2004793719984",
+      "summary": "Join the NOVA Entrepreneur Center for a Lunch & Learn: Introduction to Quantum.",
+      "startUtc": "2027-01-20T17:30:00Z",
+      "endUtc": "2027-01-20T19:00:00Z",
+      "timezone": "America/Chicago",
+      "venue": "Makeshift",
+      "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1197878413%2F2951605065171%2F1%2Foriginal.20261112-212916?auto=format%2Ccompress&q=75&sharp=10&s=2af8163177e208fc734e70e5607a2e3b"
+    },
+    {
+      "id": "2004826411766",
+      "title": "NOVA Business Start-Up Boot Camp",
+      "url": "https://www.eventbrite.com/e/nova-business-start-up-boot-camp-tickets-2004826411766",
+      "summary": "A rural-focused, in-person boot camp at Columbia State Community College to sharpen your business plan, understand Tennessee paperwork, and",
+      "startUtc": "2027-01-29T17:30:00Z",
+      "endUtc": "2027-01-29T20:30:00Z",
+      "timezone": "America/Chicago",
+      "venue": "Columbia State Community College",
+      "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1197880093%2F2951605065171%2F1%2Foriginal.20261112-215550?auto=format%2Ccompress&q=75&sharp=10&s=f944fd8ba116d5035a54519cd031cbfa"
+    }
+  ]
+}

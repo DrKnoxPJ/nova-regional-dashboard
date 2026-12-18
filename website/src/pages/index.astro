@@ -1,0 +1,253 @@
+---
+import { pennyFetch } from '../lib/penny';
+export const prerender = false;
+import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { Store, Sprout, Cog, ArrowRight, Handshake, Lightbulb, CircleDollarSign, CalendarDays, MapPin, BookOpen, Mail, Phone } from '@lucide/astro';
+import { getNovaEvents } from '../lib/eventbrite';
+import { getSiteOrigin } from '../lib/siteOrigin';
+import { resolveDisplayDates, type FeedPost } from '../lib/blogDates';
+import { artworkClass, cardImageStyle, isNewsStory } from '../lib/resourceSeries';
+import { newsletterCards, isNewsletterIssuePost } from '../lib/newsletterIssues';
+import RegionalDashboardCard from '../components/RegionalDashboardCard.astro';
+import { siteLd } from '../lib/siteSeo';
+
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
+let posts: any[] | null = null;
+try {
+  const response = await pennyFetch('https://ai.marblism.com/api/penny/blog-posts', {
+    headers: { 'x-penny-api-key': import.meta.env.PENNY_API_KEY },
+  });
+  if (!response.ok) throw new Error(`Penny feed returned ${response.status}`);
+  const data = await response.json();
+  posts = Array.isArray(data.posts) ? data.posts : null;
+} catch (error) {
+  console.warn('NOVA homepage could not load Penny posts:', error);
+  posts = null;
+}
+// Show each story's real publication day, not the day it reached the feed.
+if (posts) {
+  const displayDates = await resolveDisplayDates(posts as FeedPost[]);
+  posts = posts
+    .map((post: any) => ({ ...post, displayDate: displayDates[String(post.slug ?? '')] ?? post.dateScheduled }))
+    .sort((a: any, b: any) => new Date(b.displayDate ?? 0).valueOf() - new Date(a.displayDate ?? 0).valueOf());
+}
+// Guides live in the Start & Grow hub, so the news row carries news stories only.
+// A Keeping it REAL issue is its own designed page: its feed post is dropped and
+// replaced by the issue card, which links to /newsletter/<slug>.
+const newsStories = (posts ?? [])
+  .filter(isNewsStory)
+  .filter((post: any) => !isNewsletterIssuePost(post));
+const latestPosts = [...newsStories, ...newsletterCards()]
+  .sort((a: any, b: any) => new Date(b.displayDate ?? b.dateScheduled ?? 0).valueOf() - new Date(a.displayDate ?? a.dateScheduled ?? 0).valueOf())
+  .slice(0, 3);
+const siteOrigin = getSiteOrigin(Astro.url);
+const homeStoryPosts = latestPosts.map((post: any) => ({ ...post, mediaUrls: (post.mediaUrls ?? []).map((image: string) => image.replace(/https?:\/\/(?:www\.)?novaec\.org/gi, siteOrigin).replace(/https?:\/\/nova-entrepreneurship-center-nova-ec\.marblism\.me/gi, siteOrigin)) }));
+const eventResult = await getNovaEvents();
+const nextEvent = eventResult.events[0] ?? null;
+const eventDateLabel = (value: string, timezone: string) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.valueOf())) return '';
+  return `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: timezone })} · ${date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: timezone })}`;
+};
+const dateLabel = (value: string) => {
+  const date = new Date(value);
+  return Number.isNaN(date.valueOf()) ? '' : date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+};
+const origin = getSiteOrigin(Astro.url);
+const structuredData = siteLd(origin);
+
+---
+<Layout title="NOVA Entrepreneur Center | Start & Grow a Business in TN" description="Free mentoring, funding guidance and business support for founders, farmers and small business owners across 13 counties of Southern Middle Tennessee.">
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+  </Fragment>
+  <SiteHeader blogAvailable={Boolean(posts?.length)} />
+  {nextEvent && <section aria-label="Upcoming NOVA event" class="border-b border-nova-ink/10 bg-nova-cream px-5 pb-4 pt-32 text-nova-ink sm:px-8 sm:pt-28 lg:px-12">
+    <div class="mx-auto flex max-w-7xl justify-center">
+      <a href={nextEvent.url} target="_blank" rel="noopener noreferrer" class="flex w-full max-w-2xl items-center gap-4 rounded-lg border border-nova-ink/10 bg-white p-3 shadow-sm transition hover:border-nova-orange sm:px-5">
+        {nextEvent.image && <img src={nextEvent.image} alt="" loading="lazy" class="h-14 w-16 shrink-0 rounded object-cover grayscale" />}
+        <span class="min-w-0 flex-1"><span class="block text-xs font-bold uppercase tracking-[0.15em] text-nova-orange">Next event · {eventDateLabel(nextEvent.startUtc, nextEvent.timezone)}</span><span class="mt-1 block truncate font-semibold text-nova-ink">{nextEvent.title} · {nextEvent.venue}</span></span>
+        <ArrowRight size={18} class="shrink-0 text-nova-orange" />
+      </a>
+    </div>
+  </section>}
+  <main>
+    <section class="relative isolate flex min-h-[560px] items-center overflow-hidden bg-nova-ink pt-24 sm:min-h-[560px] sm:pt-28">
+      <img src="/images/hero-market.webp" alt="Local entrepreneurs and farmers connecting at a Southern Middle Tennessee market" width="1536" height="1024" fetchpriority="high" class="absolute inset-0 -z-20 h-full w-full object-cover object-center grayscale" />
+      <div class="absolute inset-0 -z-10 bg-gradient-to-r from-nova-ink/95 via-nova-ink/75 to-nova-ink/10"></div>
+      <div class="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 lg:px-12">
+        <div class="max-w-2xl">
+          <p class="mb-5 text-sm font-semibold uppercase tracking-[0.2em] text-orange-300">NOVA Entrepreneur Center</p>
+          <h1 class="font-display text-4xl font-bold leading-[1.05] text-white sm:text-6xl lg:text-7xl">Launch, Scale and Fund Your Venture.</h1>
+          <p class="mt-6 max-w-xl text-lg leading-8 text-white/90 sm:text-xl">Local mentoring, funding guidance and business support across 13 counties of Southern Middle Tennessee.</p>
+          <div class="mt-8 flex flex-wrap items-center gap-3"><a href="/subscribe" class="inline-flex items-center gap-3 rounded-md bg-nova-orange px-7 py-4 font-semibold text-white shadow-lg transition hover:bg-orange-600">Subscribe to our newsletter <ArrowRight size={19} /></a><a href="/guides" class="inline-flex items-center gap-3 rounded-md border border-white/40 bg-white/5 px-7 py-4 font-semibold text-white backdrop-blur-sm transition hover:border-nova-orange hover:bg-white/10">Start &amp; Grow Guide <ArrowRight size={18} /></a></div>
+          <p class="mt-5 text-sm text-white/80">Connection · Commercialization · Capital</p>
+        </div>
+      </div>
+    </section>
+
+
+
+    <section class="bg-white px-5 py-20 sm:px-8 lg:px-12 lg:py-24">
+      <div class="mx-auto max-w-7xl">
+        <div class="flex flex-wrap items-end justify-between gap-5">
+          <div><p class="text-sm font-bold uppercase tracking-[0.18em] text-nova-orange">From the NOVA community</p><h2 class="mt-3 font-display text-3xl font-bold sm:text-4xl">Latest stories &amp; updates</h2></div>
+          <a href="/blog" class="inline-flex items-center gap-2 font-semibold text-nova-ink underline decoration-nova-orange decoration-2 underline-offset-4">Visit the blog <ArrowRight size={18} /></a>
+        </div>
+        {latestPosts.length > 0 ? (
+          <div class="mt-10 grid gap-6 md:grid-cols-3">
+            {homeStoryPosts.map((post) => <a href={post.url ?? `/blog/${encodeURIComponent(post.slug)}`} class="group block overflow-hidden rounded-xl border border-nova-ink/10 bg-white shadow-sm transition hover:border-nova-orange hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nova-orange">
+              {post.mediaUrls?.[0] && <img src={post.mediaUrls[0]} alt={post.imageAlt ?? ''} loading="lazy" style={cardImageStyle(post)} class={artworkClass(post.slug, 'h-52 w-full object-cover')} />}
+              <span class="block p-6"><span class="block text-sm text-nova-slate">{dateLabel(post.displayDate ?? post.dateScheduled)}</span><span class="mt-3 block font-display text-xl font-bold leading-snug">{post.title}</span><span class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-nova-ink underline decoration-nova-orange decoration-2 underline-offset-4">Read story <ArrowRight size={16} /></span></span>
+            </a>)}
+          </div>
+        ) : <p class="mt-8 rounded-lg border border-nova-ink/10 bg-white p-6 text-nova-slate">{posts === null ? 'Stories are temporarily unavailable. Please check back soon.' : 'New stories and updates are coming soon.'}</p>}
+      </div>
+    </section>
+
+    <section id="rural-frontier-entrepreneurship" class="scroll-mt-20 relative isolate overflow-hidden bg-nova-ink text-white">
+      <span class="rfe-tone rfe-tone-bg"><img src="/images/rfe-photo-town-courthouse.webp" alt="" width="768" height="512" loading="lazy" /></span>
+      <div class="absolute inset-0 -z-10 bg-gradient-to-r from-nova-ink/90 via-nova-ink/75 to-nova-ink/45"></div>
+      <div class="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+        <div class="max-w-3xl">
+          <p class="text-sm font-bold uppercase tracking-[0.18em] text-orange-300">The model we build on</p>
+          <h2 class="mt-3 font-display text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">Rural Frontier Entrepreneurship (RFE)</h2>
+          <p class="mt-6 max-w-2xl text-lg leading-8 text-white/90">Entrepreneurship sits at the center of a rural community, and frontier technology is what we bring to it: the creation and development of innovative and sustainable enterprises that leverage community assets, experiential educational partnerships, advanced technology, and localized manufacturing to strengthen economic resilience and social well-being in rural areas.</p>
+          <a href="/RFE" class="mt-8 inline-flex items-center gap-3 rounded-md bg-nova-orange px-6 py-3.5 font-semibold text-white transition hover:bg-orange-600">Explore Rural Frontier Entrepreneurship <ArrowRight size={18} /></a>
+        </div>
+        <div class="mt-10 grid gap-4 sm:grid-cols-3">
+          <div class="rounded-xl border border-white/20 bg-nova-ink/85 p-5 text-white backdrop-blur-sm"><p class="font-display text-3xl font-bold text-orange-300">13</p><p class="mt-1 text-sm leading-6 text-white/90">counties of Southern Middle Tennessee served, between Nashville and Huntsville</p></div>
+          <div class="rounded-xl border border-white/20 bg-nova-ink/85 p-5 text-white backdrop-blur-sm"><p class="font-display text-3xl font-bold text-orange-300">51</p><p class="mt-1 text-sm leading-6 text-white/90">startups served and 245 mentoring sessions, as of 23 June 2026</p></div>
+          <div class="rounded-xl border border-white/20 bg-nova-ink/85 p-5 text-white backdrop-blur-sm"><p class="font-display text-3xl font-bold text-orange-300">$800K</p><p class="mt-1 text-sm leading-6 text-white/90">reported committed or funded through September FY27, a combined capital measure</p></div>
+        </div>
+      </div>
+    </section>
+
+
+
+
+    <section id="capital" class="scroll-mt-20 bg-white px-5 py-20 sm:px-8 lg:px-12 lg:py-24">
+      <div class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
+        <div>
+          <p class="text-sm font-bold uppercase tracking-[0.18em] text-nova-orange">A connected path forward</p>
+          <h2 class="mt-3 font-display text-3xl font-bold sm:text-4xl">Three pillars. One local partner.</h2>
+          <p class="mt-5 max-w-xl leading-7 text-nova-slate">From the first conversation to a market-ready venture, NOVA EC brings entrepreneurial resources and high-level partners closer to all thirteen counties of Southern Middle Tennessee.</p>
+          <a href="/about#contact" class="mt-7 inline-flex items-center gap-2 font-semibold text-nova-ink underline decoration-nova-orange decoration-2 underline-offset-4">Talk with our team <ArrowRight size={18} /></a>
+          <div class="mt-9 flex flex-wrap items-center gap-4 border-t border-nova-ink/10 pt-6">
+            <span class="text-xs font-semibold uppercase tracking-[0.14em] text-nova-slate">Funded by</span>
+            <img src="/images/launchtn-logo-hd.webp" alt="Launch Tennessee" width="1613" height="438" loading="lazy" class="h-10 w-auto" />
+          </div>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div class="rounded-xl bg-nova-ink p-6 text-white"><Handshake size={30} class="text-orange-300" /><h3 class="mt-5 text-lg font-bold">Connection</h3><p class="mt-2 text-sm leading-6 text-white/80">Meet mentors, partners and the people who can help.</p></div>
+          <div class="rounded-xl bg-nova-ink p-6 text-white"><Lightbulb size={30} class="text-orange-300" /><h3 class="mt-5 text-lg font-bold">Commercialization</h3><p class="mt-2 text-sm leading-6 text-white/80">Move promising ideas toward market-ready ventures.</p></div>
+          <div class="rounded-xl bg-nova-ink p-6 text-white"><CircleDollarSign size={30} class="text-orange-300" /><h3 class="mt-5 text-lg font-bold">Capital</h3><p class="mt-2 text-sm leading-6 text-white/80">Explore pathways to funding and investment.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Start and Grow Guide" class="bg-nova-ink px-5 py-10 text-white sm:px-8 lg:px-12">
+      <div class="mx-auto flex max-w-7xl flex-col gap-6 rounded-xl border border-white/15 bg-nova-ink p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div class="flex min-w-0 flex-1 items-center gap-5">
+          <img src="/images/start-grow-guide-hero.webp" alt="Illustrated small-town main street with independent shops and a local entrepreneur" width="1536" height="1024" loading="lazy" class="h-24 w-32 shrink-0 rounded-md object-cover sm:h-28 sm:w-44" />
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.16em] text-orange-300">NOVA business resource</p>
+            <h2 class="mt-2 font-display text-2xl font-bold sm:text-3xl">Start &amp; Grow Guide</h2>
+            <p class="mt-2 max-w-2xl leading-7 text-white/75">Practical steps for planning, setting up, funding, and growing your business.</p>
+          </div>
+        </div>
+        <a href="/guides" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-nova-orange px-5 py-3 font-semibold text-white transition hover:bg-orange-600">Explore the guide <ArrowRight size={18} /></a>
+      </div>
+    </section>
+
+    <section id="services" class="scroll-mt-20 bg-nova-cream px-5 py-20 sm:px-8 lg:px-12 lg:py-24">
+      <div class="mx-auto max-w-7xl">
+        <div class="max-w-2xl">
+          <p class="text-sm font-bold uppercase tracking-[0.18em] text-nova-orange">Practical support, close to home</p>
+          <h2 class="mt-3 font-display text-3xl font-bold sm:text-4xl">Built around the people moving our region forward.</h2>
+        </div>
+        <div class="mt-12 grid gap-5 md:grid-cols-3">
+          <article class="overflow-hidden rounded-xl border border-nova-ink/10 bg-white shadow-sm">
+            <img src="/images/service-retail.webp" alt="Historic small-town storefronts representing local retail businesses" width="1600" height="1067" loading="lazy" class="aspect-[4/3] w-full object-cover grayscale" />
+            <div class="p-6 sm:p-7"><h3 class="font-display text-2xl font-bold">SMB &amp; Retail Support</h3>
+            <p class="mt-3 leading-7 text-nova-slate">Hands-on guidance and resources to launch a new venture or help an established local business grow.</p></div>
+          </article>
+          <article class="overflow-hidden rounded-xl border border-nova-ink/10 bg-white shadow-sm">
+            <img src="/images/service-ag.webp" alt="Rows of crops across a Southern Middle Tennessee farm" width="1600" height="1067" loading="lazy" class="aspect-[4/3] w-full object-cover grayscale" />
+            <div class="p-6 sm:p-7"><h3 class="font-display text-2xl font-bold">Ag Business Programs</h3>
+            <p class="mt-3 leading-7 text-nova-slate">Training, mentorship and funding connections for agricultural producers ready to innovate and scale.</p></div>
+          </article>
+          <article class="overflow-hidden rounded-xl border border-nova-ink/10 bg-white shadow-sm">
+            <img src="/images/service-tech.webp" alt="A drone flying above crops, illustrating modern agriculture and technology" width="1600" height="1067" loading="lazy" class="aspect-[4/3] w-full object-cover grayscale" />
+            <div class="p-6 sm:p-7"><h3 class="font-display text-2xl font-bold">Supply Chains &amp; Tech</h3>
+            <p class="mt-3 leading-7 text-nova-slate">Expertise to strengthen operations, streamline manufacturing and adopt emerging technologies.</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="regional-data" aria-labelledby="regional-data-heading" class="bg-nova-cream px-5 py-10 sm:px-8 lg:px-12">
+      <div class="mx-auto max-w-7xl">
+        <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="regional-data-heading" class="font-display text-xl font-bold sm:text-2xl">Regional data</h2>
+          <p class="text-sm text-nova-slate">Southern Middle Tennessee · 13 counties</p>
+        </div>
+        <RegionalDashboardCard compact />
+      </div>
+    </section>
+
+    <section id="about" class="scroll-mt-20 bg-white px-5 py-20 sm:px-8 lg:px-12 lg:py-24">
+      <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2 lg:items-center">
+        <div><p class="text-sm font-bold uppercase tracking-[0.18em] text-nova-orange">Rooted in Southern Middle Tennessee</p><h2 class="mt-3 font-display text-3xl font-bold sm:text-4xl">Local ambition, backed by strong partners.</h2><p class="mt-5 leading-7 text-nova-slate">We bring entrepreneurial support, commercialization resources and advanced technology expertise to rural communities. NOVA EC works in collaboration with UT Southern, UT Research Foundation, UT Space Institute, UT Center for Industrial Services, TCAT Pulaski, Columbia State Community College and Vanderbilt University. Funded by a LaunchTN grant.</p>
+          <a href="/about#contact" class="mt-7 inline-flex items-center gap-3 rounded-md bg-nova-orange px-6 py-3.5 font-semibold text-white transition hover:bg-orange-600">Connect with NOVA <ArrowRight size={18} /></a>
+        </div>
+        <img src="/images/partners.webp" alt="NOVA EC collaborators and students gathered outside a community building" width="1024" height="683" loading="lazy" class="h-full min-h-72 w-full rounded-xl object-cover grayscale" />
+      </div>
+    </section>
+
+
+</main>
+  <footer class="border-t-8 border-nova-ink bg-nova-ink px-5 py-12 text-white sm:px-8 lg:px-12">
+    <div class={`mx-auto mb-8 grid max-w-7xl gap-4 ${nextEvent ? 'lg:grid-cols-2' : ''}`}>
+    {nextEvent && <div>
+      <a href={nextEvent.url} target="_blank" rel="noopener noreferrer" class="group grid h-full min-h-28 overflow-hidden rounded-xl border border-white/15 bg-white text-nova-ink shadow-sm transition hover:border-nova-orange sm:grid-cols-[8rem_1fr]">
+        {nextEvent.image ? <img src={nextEvent.image} alt="" loading="lazy" class="h-full max-h-44 min-h-28 w-full object-cover grayscale sm:max-h-none" /> : <span class="flex min-h-28 items-center justify-center bg-nova-cream"><CalendarDays size={28} class="text-nova-orange" /></span>}
+        <span class="flex flex-col justify-center gap-4 p-5"><span><span class="block text-xs font-bold uppercase tracking-[0.15em] text-nova-orange">Upcoming event · {eventDateLabel(nextEvent.startUtc, nextEvent.timezone)}</span><span class="mt-2 block font-display text-lg font-bold leading-snug group-hover:underline decoration-nova-orange decoration-2 underline-offset-4">{nextEvent.title}</span><span class="mt-2 flex items-center gap-1.5 text-sm text-nova-slate"><MapPin size={14} />{nextEvent.venue}</span></span><span class="inline-flex w-fit items-center gap-2 rounded-md bg-nova-orange px-4 py-3 text-sm font-semibold text-white">Event details &amp; tickets <ArrowRight size={16} /></span></span>
+      </a>
+    </div>}
+    <div>
+      <a href="/guides" class="group grid h-full min-h-36 overflow-hidden rounded-xl border border-white/15 bg-nova-ink text-white shadow-sm transition hover:border-nova-orange sm:grid-cols-[8rem_1fr]">
+        <img src="/images/start-grow-guide-hero.webp" alt="Illustrated small-town main street with an entrepreneur planning a business." width="1536" height="1024" loading="lazy" class="h-full max-h-52 min-h-36 w-full object-cover sm:max-h-none" />
+        <span class="flex flex-col justify-center p-5"><span class="text-xs font-bold uppercase tracking-[0.15em] text-orange-300">Start &amp; Grow Guide</span><span class="mt-2 font-display text-lg font-bold leading-snug group-hover:underline decoration-nova-orange decoration-2 underline-offset-4">Practical steps for starting and growing your business</span><span class="mt-3 inline-flex items-center gap-1 text-sm font-semibold">Explore the guide <ArrowRight size={15} /></span></span>
+      </a>
+    </div>
+    </div>
+    <div class="mx-auto max-w-7xl">
+      <div class="grid gap-8 border-t border-white/15 pt-9 lg:grid-cols-[auto_1fr] lg:items-center lg:gap-14">
+        <a href="/" aria-label="NOVA home" class="inline-block"><img src="/images/nova-logo-brand.webp" alt="NOVA Entrepreneur Center" width="260" height="70" loading="lazy" class="h-14 w-auto" /></a>
+        <div class="flex min-w-0 flex-col gap-5 lg:items-end lg:gap-6">
+          <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white/85 lg:justify-end"><a href="/events" class="transition hover:text-white">Events</a><a href="/mentoring" class="transition hover:text-white">Mentoring</a><a href="/blog" class="transition hover:text-white">Blog</a><a href="/about#contact" class="transition hover:text-white">About</a></nav>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-4 lg:justify-end">
+            <a href="/subscribe/" class="rounded-md bg-nova-orange px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-600">Subscribe to our newsletter</a>
+            <nav aria-label="Social media" class="flex items-center gap-4 text-white/75">
+        <a href="https://www.linkedin.com/company/nova-entrepreneur-center/" target="_blank" rel="noopener noreferrer" aria-label="NOVA on LinkedIn" class="transition hover:text-orange-300"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.45 2H3.55C2.7 2 2 2.67 2 3.5v17c0 .83.7 1.5 1.55 1.5h16.9c.86 0 1.55-.67 1.55-1.5v-17c0-.83-.69-1.5-1.55-1.5ZM8 19H5V9h3v10ZM6.5 7.7a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5ZM19 19h-3v-4.87c0-1.16-.02-2.65-1.62-2.65-1.63 0-1.88 1.27-1.88 2.57V19h-3V9h2.88v1.37h.04c.4-.76 1.38-1.56 2.84-1.56 3.04 0 3.6 2 3.6 4.6V19Z" /></svg></a>
+        <a href="https://x.com/NOVA_EntCenter" target="_blank" rel="noopener noreferrer" aria-label="NOVA on X" class="transition hover:text-orange-300"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.7L18.9 2Zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20Z" /></svg></a>
+        <a href="https://www.facebook.com/NOVAEntrepreneurCenter" target="_blank" rel="noopener noreferrer" aria-label="NOVA on Facebook" class="transition hover:text-orange-300"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.9h3l.45-3.47H13.5V7.4c0-1 .28-1.68 1.72-1.68h1.84V2.62A24.4 24.4 0 0 0 14.37 2c-2.67 0-4.5 1.63-4.5 4.62v3.01H6.85v3.47h3.02V22h3.63Z" /></svg></a>
+        <a href="https://www.instagram.com/NOVA_Entrepreneur_Center/" target="_blank" rel="noopener noreferrer" aria-label="NOVA on Instagram" class="transition hover:text-orange-300"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r=".8" fill="currentColor" stroke="none"/></svg></a>
+      </nav>
+          </div>
+        </div>
+      </div>
+      <div class="mt-8 border-t border-white/10 pt-6">
+        <p class="text-xs text-white/60">© NOVA Entrepreneur Center · <a href="/privacy" class="hover:text-white">Privacy Notice</a> · <a href="/terms" class="hover:text-white">Terms of Use</a></p>
+        <div class="mt-2.5 flex flex-col gap-1.5 text-xs leading-6 text-white/55 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+          <span class="inline-flex items-start gap-2"><MapPin size={14} class="mt-1 shrink-0 text-nova-orange" aria-hidden="true" /><span>Makeshift · 110 N 2nd St, Pulaski, TN 38478</span></span>
+          <a href="mailto:info@novaec.org" class="inline-flex items-center gap-2 transition hover:text-white"><Mail size={14} class="shrink-0 text-nova-orange" aria-hidden="true" />info@novaec.org</a>
+          <a href="tel:+19312406997" class="inline-flex items-center gap-2 transition hover:text-white"><Phone size={14} class="shrink-0 text-nova-orange" aria-hidden="true" />+1 (931) 240-6997</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</Layout>

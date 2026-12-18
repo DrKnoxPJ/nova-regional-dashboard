@@ -1,0 +1,111 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getSiteOrigin } from '../lib/siteOrigin';
+import { pageLd } from '../lib/siteSeo';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { ArrowRight, Handshake, Lightbulb, CircleDollarSign, Mail, MapPin } from '@lucide/astro';
+const origin = getSiteOrigin(Astro.url);
+
+const structuredData = pageLd(origin, '/about', 'About NOVA Entrepreneur Center', 'Meet NOVA Entrepreneur Center: leadership, regional mission and contact details for Southern Middle Tennessee.', 'AboutPage', []);
+
+---
+
+<Layout title="About & Contact NOVA Entrepreneur Center | Pulaski, TN" description="Meet NOVA Entrepreneur Center’s leadership, explore our regional mission, and find contact information, directions and newsletter signup.">
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+  </Fragment>
+  <SiteHeader />
+  <main>
+    <section class="relative isolate overflow-hidden bg-nova-ink px-5 pb-16 pt-32 text-white sm:px-8 lg:px-12 lg:pb-20">
+      <span class="rfe-tone rfe-tone-bg"><img src="/images/rfe-photo-town-courthouse.webp" alt="" width="1431" height="954" loading="lazy" /></span>
+      <div class="absolute inset-0 -z-10 bg-gradient-to-r from-nova-ink/78 via-nova-ink/55 to-nova-ink/30"></div>
+      <div class="relative z-10 mx-auto max-w-7xl">
+        <div class="max-w-3xl"><p class="text-sm font-bold uppercase tracking-[0.18em] text-orange-300">About NOVA</p>
+          <h1 class="mt-4 max-w-4xl font-display text-4xl font-bold leading-tight sm:text-6xl">Local founders. Regional possibility.</h1>
+          <p class="mt-6 max-w-3xl text-lg leading-8 text-white/80">NOVA Entrepreneur Center connects people, ideas and resources to help Southern Middle Tennessee build its next generation of businesses.</p>
+          <a href="/RFE" class="group mt-7 block max-w-3xl rounded-xl border border-nova-orange/50 bg-white/5 p-5 transition hover:border-nova-orange sm:p-6">
+            <span class="block text-xs font-bold uppercase tracking-[0.16em] text-nova-orange">Our rural innovation approach</span>
+            <span class="mt-2 block font-display text-xl font-bold text-white sm:text-2xl">Rural Frontier Entrepreneurship</span>
+            <span class="mt-2 block leading-7 text-white/80">Putting entrepreneurship at the center of rural communities and bringing technology to it.</span>
+            <span class="mt-4 inline-flex items-center gap-2 font-semibold text-white underline decoration-nova-orange decoration-2 underline-offset-4">Explore RFE <ArrowRight size={16} /></span>
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="contact" class="scroll-mt-24 bg-nova-cream px-5 py-10 sm:px-8 lg:px-12">
+      <div class="mx-auto max-w-7xl rounded-xl border border-nova-orange/30 bg-white p-6 shadow-sm sm:p-8 lg:p-9">
+        <div class="grid gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+          <div>
+            <p class="text-sm font-bold uppercase tracking-[0.18em] text-nova-orange">Contact NOVA</p>
+            <h2 class="mt-2 font-display text-3xl font-bold sm:text-4xl">Reach our team.</h2>
+            <p class="mt-3 max-w-xl leading-7 text-nova-slate">Building something in Southern Middle Tennessee? Get in touch with our team or sign up for NOVA updates.</p>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-3">
+            <div class="rounded-lg border border-nova-ink/10 bg-nova-cream p-4">
+              <p class="text-xs font-bold uppercase tracking-[0.14em] text-nova-orange">Email</p>
+              <a href="mailto:info@novaec.org" class="mt-2 inline-flex items-center gap-1 break-all font-semibold text-nova-ink underline decoration-nova-orange decoration-2 underline-offset-4">info@novaec.org <ArrowRight size={15} /></a>
+            </div>
+            <div class="rounded-lg border border-nova-ink/10 bg-nova-cream p-4">
+              <p class="text-xs font-bold uppercase tracking-[0.14em] text-nova-orange">Visit or call</p>
+              <p class="mt-2 text-sm leading-6 text-nova-ink">Makeshift<br />110 N 2nd St, Pulaski, TN 38478</p>
+              <a href="tel:+19312406997" class="mt-2 inline-block text-sm font-semibold text-nova-ink underline decoration-nova-orange decoration-2 underline-offset-4">+1 (931) 240-6997</a>
+            </div>
+            <div class="rounded-lg border border-nova-ink/10 bg-nova-cream p-4">
+              <p class="text-xs font-bold uppercase tracking-[0.14em] text-nova-orange">Stay in the loop</p>
+              <p class="mt-2 text-sm leading-6 text-nova-slate">News and opportunities for entrepreneurs across the region.</p>
+              <a href="/subscribe" class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-nova-ink underline decoration-nova-orange decoration-2 underline-offset-4">Newsletter signup <ArrowRight size={15} /></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="bg-nova-cream px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
+      <div class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_0.9fr] lg:items-center">
+        <div>
+          <p class="text-sm font-bold uppercase tracking-[0.18em] text-nova-orange">A regional home for entrepreneurship</p>
+          <h2 class="mt-3 font-display text-3xl font-bold sm:text-4xl">Built to serve all 13 counties.</h2>
+          <p class="mt-5 leading-7 text-nova-slate">NOVA EC is the Southern Middle Tennessee regional entrepreneur center supported by LaunchTN and hosted by the University of Tennessee Research Foundation. Based at Makeshift in downtown Pulaski, we bring mentorship, business resources and commercialization support closer to local entrepreneurs, students and small businesses.</p>
+          <p class="mt-4 leading-7 text-nova-slate">We work across the region with UT Southern, UT Space Institute, UT Research Foundation, UT Center for Industrial Services, TCAT Pulaski and community partners to help good ideas move forward.</p>
+          <div class="mt-7 flex items-start gap-3 text-sm font-medium text-nova-ink"><MapPin size={20} class="mt-0.5 shrink-0 text-nova-orange" /><span>Makeshift, 110 N 2nd St, Pulaski, Tennessee<br />Serving Bedford, Coffee, Franklin, Giles, Hickman, Lawrence, Lewis, Lincoln, Marshall, Maury, Moore, Perry and Wayne counties.</span></div>
+        </div>
+        <div class="overflow-hidden rounded-xl bg-white shadow-sm"><img src="/images/nova-region-map.webp" alt="Map showing NOVA Entrepreneur Center’s reach across Southern Middle Tennessee" width="1200" height="670" loading="lazy" class="h-full min-h-72 w-full object-cover grayscale" /></div>
+      </div>
+    </section>
+
+    <section class="bg-white px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
+      <div class="mx-auto max-w-7xl">
+        <div class="max-w-2xl"><p class="text-sm font-bold uppercase tracking-[0.18em] text-nova-orange">NOVA’s founding leadership</p><h2 class="mt-3 font-display text-3xl font-bold sm:text-4xl">People who know how to move ideas forward.</h2><p class="mt-4 leading-7 text-nova-slate">NOVA’s founding leadership brought decades of operating experience back to Southern Middle Tennessee to build the support they wanted local founders to have.</p></div>
+        <div class="mt-10 grid gap-6 md:grid-cols-2">
+          <article class="grid grid-cols-1 overflow-hidden rounded-xl border border-nova-ink/10 bg-nova-cream sm:grid-cols-[0.82fr_1.18fr]">
+            <div class="aspect-square w-full bg-white sm:aspect-auto sm:min-h-80"><img src="/images/shelley-sarmiento.webp" alt="Shelley Sarmiento" width="971" height="1024" loading="lazy" class="h-full w-full object-contain sm:object-cover grayscale sm:object-top" /></div>
+            <div class="p-7 sm:p-8"><p class="text-sm font-bold uppercase tracking-[0.16em] text-nova-orange">Director</p><h3 class="mt-2 font-display text-2xl font-bold">Shelley Sarmiento</h3><p class="mt-4 leading-7 text-nova-slate">Shelley has built businesses by spotting what people need and finding a fresh way to serve them. She co-founded White House Black Market, the specialty retailer later acquired by Chico’s, and went on to launch Little White Fashion Truck, a mobile boutique that brought fashion retail on the road. As NOVA’s director, she puts that entrepreneurial experience to work helping founders and established businesses grow across Southern Middle Tennessee.</p></div>
+          </article>
+          <article class="grid grid-cols-1 overflow-hidden rounded-xl border border-nova-ink/10 bg-nova-cream sm:grid-cols-[0.82fr_1.18fr]">
+            <div class="aspect-square w-full bg-white sm:aspect-auto sm:min-h-80"><img src="/images/payson-johnston.webp" alt="Payson Johnston" width="800" height="800" loading="lazy" class="h-full w-full object-contain sm:object-cover grayscale sm:object-top" /></div>
+            <div class="p-7 sm:p-8"><p class="text-sm font-bold uppercase tracking-[0.16em] text-nova-orange">Entrepreneur in Residence</p><h3 class="mt-2 font-display text-2xl font-bold">Payson Johnston</h3><p class="mt-4 leading-7 text-nova-slate">Payson’s path to entrepreneurship began in global supply chain leadership at Cisco, then led him to build and scale fintech ventures. As co-founder and CEO of Crowdz, he helped develop an invoice-financing platform that facilitated more than $95 million for small and midsize businesses. A Techstars mentor and business educator, Payson now brings that operator’s perspective to NOVA, helping regional founders navigate the leap from idea to growth. He is also an Assistant Professor of the Practice of Business Studies at Vanderbilt University.</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-nova-ink px-5 py-16 text-white sm:px-8 lg:px-12 lg:py-20">
+      <div class="mx-auto max-w-7xl">
+        <div class="max-w-2xl"><p class="text-sm font-bold uppercase tracking-[0.18em] text-orange-300">What we build around</p><h2 class="mt-3 font-display text-3xl font-bold sm:text-4xl">Three connected ways to help a venture grow.</h2></div>
+        <div class="mt-10 grid gap-5 md:grid-cols-3">
+          <article class="rounded-xl border border-white/15 bg-white/5 p-7"><Handshake size={34} class="text-orange-300" /><h3 class="mt-5 font-display text-2xl font-bold">Connection</h3><p class="mt-3 leading-7 text-white/75">Build networks across education, industry and community so founders can find mentors and peers.</p></article>
+          <article class="rounded-xl border border-white/15 bg-white/5 p-7"><Lightbulb size={34} class="text-orange-300" /><h3 class="mt-5 font-display text-2xl font-bold">Commercialization</h3><p class="mt-3 leading-7 text-white/75">Help promising ideas move toward customers through practical training, guidance and programs.</p></article>
+          <article class="rounded-xl border border-white/15 bg-white/5 p-7"><CircleDollarSign size={34} class="text-orange-300" /><h3 class="mt-5 font-display text-2xl font-bold">Capital</h3><p class="mt-3 leading-7 text-white/75">Strengthen access to investors, funding resources and the conversations that make growth possible.</p></article>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+
+  <SiteFooter showBlog={false} showGuide showEvent />
+</Layout>

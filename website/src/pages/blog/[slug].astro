@@ -1,0 +1,164 @@
+---
+import { pennyFetch } from '../../lib/penny';
+export const prerender = false;
+import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { pingForPosts } from '../../lib/discoveryPing';
+import { knownPublishDate, resolveDisplayDates, baseSlug, type FeedPost } from '../../lib/blogDates';
+import { isNewsStory, isHubGuidePost } from '../../lib/resourceSeries';
+import { getSiteOrigin, normalizeInternalLinks } from '../../lib/siteOrigin';
+import { newsletterIssueForPost } from '../../lib/newsletterIssues';
+
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
+const siteOrigin = getSiteOrigin(Astro.url);
+let post: any = null;
+let feedFailed = false;
+try {
+  const response = await pennyFetch(`https://ai.marblism.com/api/penny/blog-posts?slug=${encodeURIComponent(Astro.params.slug ?? '')}`, {
+    headers: { 'x-penny-api-key': import.meta.env.PENNY_API_KEY },
+  });
+  if (!response.ok) throw new Error(`Penny feed returned ${response.status}`);
+  const data = await response.json();
+  post = Array.isArray(data.posts) ? data.posts[0] ?? null : null;
+  if (!post) {
+    // Links built from novaec.org carry the plain WordPress slug; the feed appends a short hash.
+    const all = await pennyFetch('https://ai.marblism.com/api/penny/blog-posts', { headers: { 'x-penny-api-key': import.meta.env.PENNY_API_KEY } });
+    const list = all.ok ? await all.json() : null;
+    const wanted = baseSlug(String(Astro.params.slug ?? ''));
+    post = (Array.isArray(list?.posts) ? list.posts : []).find((item: any) => baseSlug(String(item?.slug ?? '')) === wanted) ?? null;
+  }
+  // A Keeping it REAL issue lives on its own designed page: a blog URL for it is
+  // sent there instead of rendering the issue as a blog body.
+  const issue = post ? newsletterIssueForPost(post) : undefined;
+  if (issue) return Astro.redirect(`/newsletter/${issue.slug}`, 301);
+  if (post) pingForPosts([String(post.slug ?? '')], siteOrigin);
+  // A plain WordPress slug (no hash) resolves to the post's real slug, which is the canonical URL.
+  if (post && String(post.slug ?? '') !== String(Astro.params.slug ?? '')) {
+    return Astro.redirect(`/blog/${encodeURIComponent(String(post.slug))}`, 301);
+  }
+} catch (error) {
+  console.warn('NOVA blog post could not load from Penny:', error);
+  feedFailed = true;
+}
+// The footer shows a different story from the one being read.
+let otherPost: { title: string; slug: string; dateScheduled?: string; mediaUrls?: string[] } | null = null;
+if (post) {
+  try {
+    const response = await pennyFetch('https://ai.marblism.com/api/penny/blog-posts', { headers: { 'x-penny-api-key': import.meta.env.PENNY_API_KEY } });
+    if (!response.ok) throw new Error(`Penny feed returned ${response.status}`);
+    const data = await response.json();
+    const reading = baseSlug(String(post.slug ?? ''));
+    const others = (Array.isArray(data.posts) ? data.posts : [])
+      .filter((item: any) => typeof item?.slug === 'string' && item.slug.trim() && isNewsStory(item) && !newsletterIssueForPost(item) && baseSlug(item.slug) !== reading)
+      .map((item: any) => ({ title: String(item.title ?? 'NOVA story'), slug: item.slug, dateScheduled: knownPublishDate(item as FeedPost) ?? item.dateScheduled, mediaUrls: Array.isArray(item.mediaUrls) ? item.mediaUrls : [] }))
+      .sort((a: any, b: any) => new Date(b.dateScheduled ?? 0).valueOf() - new Date(a.dateScheduled ?? 0).valueOf());
+    otherPost = others[0] ?? null;
+  } catch (error) {
+    console.warn('NOVA blog post footer could not load another story:', error instanceof Error ? error.message : 'Unknown error');
+  }
+}
+if (feedFailed) {
+  return new Response('The blog is temporarily unavailable.', { status: 503, headers: { 'Retry-After': '60', 'Cache-Control': 'no-store', 'Content-Type': 'text/plain; charset=utf-8' } });
+}
+if (!post) {
+  const notFoundPage = await fetch(new URL('/404.html', Astro.url)).catch(() => null);
+  return new Response(notFoundPage?.body ?? null, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+// The feed timestamp is the day the post reached the feed, not its publication day.
+// Use the same resolver as the blog list, so a card and the story it opens never disagree.
+const displayDates = await resolveDisplayDates([post as FeedPost]);
+const displayDate = displayDates[String(post.slug ?? '')] || knownPublishDate(post) || post.dateScheduled;
+// Normalize NOVA-owned absolute URLs in Penny's body to the host currently serving this site.
+const postHtml = normalizeInternalLinks(String(post.html ?? '').replace(/\bLegalZoom\b/g, '<a href="https://www.legalzoom.com/" target="_blank" rel="noopener noreferrer">LegalZoom</a>').replace(/\bRocket Lawyer\b/g, '<a href="https://www.rocketlawyer.com/" target="_blank" rel="noopener noreferrer">Rocket Lawyer</a>').replace(/\bQuickBooks\b/g, '<a href="https://quickbooks.intuit.com/" target="_blank" rel="noopener noreferrer">QuickBooks</a>').replace(/\bXero\b/g, '<a href="https://www.xero.com/" target="_blank" rel="noopener noreferrer">Xero</a>'));
+// Visitors never see an update date: strip the "Last updated" line Penny's posts carry in their body.
+const stripLastUpdated = (html: string): string =>
+  html
+    .replace(/<p>\s*<em>\s*Last updated[^<]*<\/em>\s*<\/p>\s*$/i, '')
+    .replace(/<p>\s*Last updated[^<]*<\/p>\s*$/i, '');
+// A metadata label belongs in the page head, never in the visible article body.
+const stripMetaDescription = (html: string): string =>
+  html
+    .replace(/<p>\s*(?:<strong>|<b>|<em>)?\s*Meta description\s*:?\s*(?:<\/strong>|<\/b>|<\/em>)?[\s\S]*?<\/p>\s*/i, '')
+    .replace(/^\s*(?:\*\*)?Meta description\s*:?\s*(?:\*\*)?[^\n]*\n/i, '');
+// Schema and social cards use the hero image the page actually renders, so a replaced
+// image never leaves stale metadata behind in the structured data.
+const bodyHeroImage = (() => {
+  const match = /<img\b[^>]*\bsrc=["']([^"']+)["']/i.exec(postHtml);
+  const candidate = match?.[1] ?? String(post.mediaUrls?.[0] ?? '');
+  if (!candidate) return '';
+  return /^https?:\/\//i.test(candidate) ? candidate : new URL(candidate, siteOrigin).toString();
+})();
+const artworkClasses = `prose-nova mt-10 max-w-none text-base leading-8 text-nova-ink [&_h1:first-child]:hidden [&_h1]:mb-5 [&_h1]:mt-10 [&_h1]:font-display [&_h1]:text-3xl [&_h1]:font-bold [&_h2]:mb-4 [&_h2]:mt-10 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h3]:mb-3 [&_h3]:mt-8 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-bold [&_p]:my-5 [&_a]:font-semibold [&_a]:text-nova-ink [&_a]:underline [&_a]:decoration-nova-orange [&_a]:underline-offset-4 [&_ul]:my-5 [&_ul]:list-disc [&_ul]:pl-7 [&_ol]:my-5 [&_ol]:list-decimal [&_ol]:pl-7 [&_blockquote]:my-7 [&_blockquote]:border-l-4 [&_blockquote]:border-nova-orange [&_blockquote]:pl-5 [&_blockquote]:italic [&_img]:my-8 [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-lg [&_pre]:my-6 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-nova-ink [&_pre]:p-5 [&_pre]:text-white [&_code]:rounded [&_code]:bg-nova-cream [&_code]:px-1 [&_hr]:my-8 [&_hr]:border-nova-ink/20 article-photo`;
+const date = new Date(String(displayDate));
+const dateLabel = Number.isNaN(date.valueOf()) ? '' : date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+const updatedAtDate = new Date(String(post.updatedAt ?? ''));
+const updatedAtLabel = Number.isNaN(updatedAtDate.valueOf()) ? '' : updatedAtDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+const hidePublishedDate = false;
+const isTennesseeGrantsGuide = false;
+const hideGuideDate = false;
+const visibleDateLabel = dateLabel;
+const currentPostBase = baseSlug(String(post.slug ?? ''));
+// Every story ends by offering the guide; a post whose topic has its own chapter goes deeper.
+const promotedGuide: { title: string; href: string; copy: string } =
+  currentPostBase === 'small-business-grants-in-tennessee-where-to-find-funding-in-2026'
+    ? { title: 'Explore the Funding chapter', href: '/guides/funding', copy: 'See NOVA’s step-by-step guide to grants, loans, and investors.' }
+    : currentPostBase === 'branding-how-to-build-your-brand-website-and-social-presence'
+      ? { title: 'Explore the Branding chapter', href: '/guides/branding', copy: 'Open the Start & Grow chapter for a practical branding path.' }
+      : { title: 'Start & Grow Guide', href: '/guides', copy: 'Seven free chapters from idea to first customers: validation, setup, money, funding, branding, growth and scale.' };
+---
+<Layout title={`${post.title} | NOVA Blog`} description={`Read ${post.title} from NOVA Entrepreneur Center.`} canonicalPath={`/blog/${encodeURIComponent(String(post.slug ?? ''))}`}>
+  <Fragment slot="head">
+    
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={post.title} />
+    <meta property="og:description" content={`Read ${post.title} from NOVA Entrepreneur Center.`} />
+    
+    {bodyHeroImage && <meta property="og:image" content={bodyHeroImage} />}
+    <meta name="twitter:card" content={bodyHeroImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={post.title} />
+    <meta name="twitter:description" content={`Read ${post.title} from NOVA Entrepreneur Center.`} />
+    {bodyHeroImage && <meta name="twitter:image" content={bodyHeroImage} />}
+    <script type="application/ld+json" set:html={JSON.stringify([
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: post.title,
+        description: `${post.title} from NOVA Entrepreneur Center.`,
+        url: new URL(`/blog/${encodeURIComponent(String(post.slug ?? ''))}`, siteOrigin).toString(),
+        mainEntityOfPage: { '@type': 'WebPage', '@id': new URL(`/blog/${encodeURIComponent(String(post.slug ?? ''))}`, siteOrigin).toString() },
+        datePublished: displayDate,
+        dateModified: post.updatedAt ?? displayDate,
+        author: { '@type': 'Organization', name: 'NOVA Entrepreneur Center', url: new URL('/about', siteOrigin).toString() },
+        publisher: { '@type': 'Organization', name: 'NOVA Entrepreneur Center', url: new URL('/', siteOrigin).toString() },
+        ...(bodyHeroImage ? { image: bodyHeroImage } : {}),
+        inLanguage: 'en-US',
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', siteOrigin).toString() },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: new URL('/blog', siteOrigin).toString() },
+          { '@type': 'ListItem', position: 3, name: post.title, item: new URL(`/blog/${encodeURIComponent(String(post.slug ?? ''))}`, siteOrigin).toString() },
+        ],
+      },
+    ])} />
+  </Fragment>
+  <SiteHeader />
+  <main class="min-h-screen bg-nova-cream px-5 pb-20 pt-36 sm:px-8">
+    <article class="mx-auto max-w-3xl rounded-xl bg-white px-6 py-10 shadow-sm sm:px-12 sm:py-14">
+      <a href="/blog" class="text-sm font-semibold text-nova-ink underline decoration-nova-orange decoration-2 underline-offset-4">← All stories</a>
+      {!hideGuideDate && <p class="mt-8 text-sm text-nova-slate">{visibleDateLabel}</p>}
+      <h1 class="mt-3 font-display text-3xl font-bold leading-tight sm:text-5xl">{post.title}</h1>
+      <div class={artworkClasses} set:html={stripMetaDescription(stripLastUpdated(postHtml))} />
+      {promotedGuide && <aside class="mt-10 overflow-hidden rounded-xl border border-nova-orange/25 bg-nova-orange text-white shadow-sm">
+        <a href={promotedGuide.href} class="group grid sm:grid-cols-[12rem_1fr]">
+          <img src="/images/start-grow-guide-hero.webp" alt="" loading="lazy" class="h-40 w-full object-cover sm:h-full" />
+          <span class="flex flex-col justify-center p-6"><span class="text-xs font-bold uppercase tracking-[0.16em] text-white/85">Continue with the Start &amp; Grow Guide</span><span class="mt-2 font-display text-2xl font-bold group-hover:underline decoration-white decoration-2 underline-offset-4">{promotedGuide.title}</span><span class="mt-2 leading-7 text-white/90">{promotedGuide.copy}</span><span class="mt-4 inline-flex items-center gap-2 font-semibold">Open the guide <span aria-hidden="true">→</span></span></span>
+        </a>
+      </aside>}
+    </article>
+  </main>
+  <SiteFooter latestPost={otherPost} showGuide showEvent={false} />
+</Layout>

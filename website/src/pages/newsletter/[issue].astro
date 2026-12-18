@@ -1,0 +1,258 @@
+---
+export const prerender = false;
+import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { ArrowRight } from '@lucide/astro';
+import { NEWSLETTER_ISSUES, newsletterIssue } from '../../lib/newsletterIssues';
+import { getSiteOrigin } from '../../lib/siteOrigin';
+
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+const issue = newsletterIssue(String(Astro.params.issue ?? ''));
+if (!issue) {
+  const notFoundPage = await fetch(new URL('/404.html', Astro.url)).catch(() => null);
+  return new Response(notFoundPage?.body ?? null, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+const siteOrigin = getSiteOrigin(Astro.url);
+const canonicalPath = `/newsletter/${issue.slug}`;
+const ratioClass = (ratio?: string) =>
+  ratio === 'portrait' ? 'aspect-[2/3]' : ratio === 'square' ? 'aspect-square' : ratio === 'tall' ? 'aspect-[3/4]' : 'aspect-[3/2]';
+const bandClass = (theme: string, first = false) => {
+  const skin =
+    theme === 'dark'
+      ? 'bg-nova-ink text-white'
+      : theme === 'light'
+        ? 'bg-nova-cream text-nova-ink'
+        : 'bg-white text-nova-ink';
+  // The first band after the masthead gets extra room on top so the seam reads.
+  const space = first ? 'pt-20 pb-12 lg:pt-24 lg:pb-16' : 'py-12 lg:py-16';
+  return `${skin} px-5 ${space} sm:px-8 lg:px-12`;
+};
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: issue.title,
+  description: issue.description,
+  datePublished: issue.publishedAt,
+  image: new URL(issue.image, siteOrigin).toString(),
+  author: { '@type': 'Organization', name: 'NOVA Entrepreneur Center', url: new URL('/about', siteOrigin).toString() },
+  publisher: { '@type': 'Organization', name: 'NOVA Entrepreneur Center', url: new URL('/', siteOrigin).toString() },
+  about: { '@type': 'Thing', name: 'Rural entrepreneurship in Southern Middle Tennessee' },
+};
+---
+
+<Layout title={`${issue.title} | NOVA Entrepreneur Center`} description={issue.description} canonicalPath={canonicalPath}>
+  <Fragment slot="head">
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={issue.title} />
+    <meta property="og:description" content={issue.description} />
+    <meta property="og:image" content={new URL(issue.image, siteOrigin).toString()} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+  </Fragment>
+  <SiteHeader />
+
+  <main class="bg-white">
+    <!-- Masthead: the issue's own cover photograph behind the two-line title -->
+    <section class="relative isolate flex min-h-[260px] items-end overflow-hidden bg-nova-ink px-5 pb-7 pt-24 text-white sm:min-h-[380px] sm:px-8 sm:pb-12 sm:pt-32 lg:min-h-[440px] lg:px-12 lg:pb-14 lg:pt-32">
+      <img
+        src={issue.mastheadImage ?? issue.image}
+        alt={issue.mastheadImageAlt ?? ''}
+        width="2400"
+        height="1090"
+        class="absolute inset-0 -z-10 h-full w-full object-cover object-center grayscale"
+        fetchpriority="high"
+      />
+      {/* The cover already carries a graduated scrim: full strength under the left
+          38% where the title sits, easing to nothing by 62% so the picture stays
+          readable on the right. Small screens wrap the title, so the ink sits a
+          little heavier there and the photograph still shows through. */}
+      <div aria-hidden="true" class="absolute inset-0 -z-10 bg-nova-ink/72 lg:hidden"></div>
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 hidden lg:block"
+        style="background-image: linear-gradient(90deg, rgba(17,17,17,0.94) 0%, rgba(17,17,17,0.92) 38%, rgba(17,17,17,0.45) 52%, rgba(17,17,17,0) 62%);"
+      ></div>
+      <div aria-hidden="true" class="absolute inset-x-0 bottom-0 -z-10 h-16 bg-gradient-to-t from-nova-ink/55 to-transparent"></div>
+
+      <div class="mx-auto w-full max-w-7xl">
+        <div class="max-w-3xl">
+          <p class="mt-4 text-[11px] font-bold uppercase tracking-[0.18em] text-white/70 sm:mt-5 sm:text-xs">{issue.preheader}</p>
+          <p class="mt-2.5 text-[0.8125rem] font-semibold leading-5 text-white/90 sm:mt-3 sm:text-lg sm:leading-7">{issue.standfirst}</p>
+          <h1 class="mt-2 font-display text-[1.375rem] font-bold leading-tight drop-shadow sm:text-4xl lg:text-5xl">{issue.masthead}</h1>
+          <span aria-hidden="true" class="mt-5 block h-1 w-14 rounded-full bg-nova-orange sm:mt-6 sm:w-16"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seam: the masthead ends here and the issue's own front matter begins.
+         A light band against the dark cover gives the break a hard edge, and the
+         issue line sits on it instead of floating over the photograph. -->
+    <div class="border-y border-nova-ink/10 bg-white px-5 sm:px-8 lg:px-12">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 py-7 sm:py-8">
+        <p class="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.18em] text-nova-slate">
+          <span aria-hidden="true" class="block h-1.5 w-1.5 rounded-full bg-nova-orange"></span>
+          {issue.issueLabel} · {issue.issueDate}
+        </p>
+        <span aria-hidden="true" class="hidden h-px w-12 bg-nova-ink/15 sm:block"></span>
+        <a href="#the-hype" class="text-xs font-semibold uppercase tracking-[0.18em] text-nova-orange transition hover:text-orange-600">In this issue <span aria-hidden="true">&darr;</span></a>
+      </div>
+    </div>
+
+    <!-- The issue, band by band, in the email's own order -->
+    {issue.sections.map((section, index) => {
+      const medias = section.images ?? (section.image ? [{ src: section.image, alt: section.imageAlt ?? '' }] : []);
+      const stacked = Boolean(section.images);
+      const imageFirst = section.imageSide === 'left';
+      return (
+        <section id={index === 0 ? 'the-hype' : undefined} class={bandClass(section.theme, index === 0)}>
+          <div class="mx-auto max-w-6xl">
+            {(section.title || section.eyebrow || section.subhead) && (
+              <div class={section.bullets ? 'max-w-4xl' : section.eventCards ? 'max-w-3xl' : 'max-w-3xl' + (medias.length && !stacked ? ' lg:max-w-none' : '')}>
+                <div class={medias.length && !stacked ? 'grid gap-10 lg:grid-cols-[1fr_0.85fr] lg:items-center' : ''}>
+                  <div class={medias.length && !stacked && imageFirst ? 'lg:order-2' : ''}>
+                    {section.eyebrow && (
+                      <p class={section.theme === 'dark' ? 'text-sm font-bold uppercase tracking-[0.18em] text-orange-300' : 'text-sm font-bold uppercase tracking-[0.18em] text-nova-orange'}>
+                        {section.eyebrow}
+                      </p>
+                    )}
+                    <h2 class="mt-3 font-display text-2xl font-bold leading-tight sm:text-3xl lg:text-4xl">{section.title}</h2>
+                    {section.subhead && (
+                      <p class={section.theme === 'dark' ? 'mt-3 text-lg font-semibold text-white/80' : 'mt-3 text-lg font-semibold text-nova-slate'}>{section.subhead}</p>
+                    )}
+                    {section.paragraphs.map((paragraph) => (
+                      <p class={section.theme === 'dark' ? 'mt-4 leading-8 text-white/85' : 'mt-4 leading-8 text-nova-slate'}>{paragraph}</p>
+                    ))}
+                    {section.links && section.links.length > 0 && (
+                      <ul class="mt-6 space-y-2">
+                        {section.links.map((link) => (
+                          <li>
+                            <a href={link.href} target="_blank" rel="noopener noreferrer" class="font-semibold underline decoration-2 underline-offset-4 decoration-nova-orange hover:text-nova-orange">
+                              {link.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {section.cta && (
+                      <a href={section.cta.href} class="mt-7 inline-flex items-center gap-2 rounded-md bg-nova-orange px-5 py-3 font-semibold text-white transition hover:bg-orange-600">
+                        {section.cta.label} <ArrowRight size={16} />
+                      </a>
+                    )}
+                  </div>
+                  {medias.length > 0 && !stacked && !section.bullets && (
+                    <span class={`block w-full overflow-hidden rounded-xl bg-nova-ink ${ratioClass(section.imageRatio)} ${section.imageSide ? '' : ''} ${section.imageRatio === 'portrait' ? 'lg:mx-auto lg:max-w-sm' : ''}`}>
+                      <img
+                        src={medias[0].src}
+                        alt={medias[0].alt}
+                        class="h-full w-full object-cover grayscale"
+                        style={section.imagePosition ? `object-position:${section.imagePosition}` : undefined}
+                        loading="lazy"
+                      />
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {stacked && (
+              <div class="mt-10 space-y-6">
+                {medias.map((media) => (
+                  <figure class="mx-auto w-fit max-w-full overflow-hidden rounded-xl border border-nova-ink/10 bg-white p-3 sm:p-4">
+                    {/* A graphic sits at its own pixel width, never stretched and never scaled past its cap. */}
+                    <img
+                      src={media.src}
+                      alt={media.alt}
+                      style={media.maxWidth ? `max-width:min(${media.maxWidth}px, 100%)` : undefined}
+                      class={`mx-auto block h-auto w-auto max-w-full object-contain ${media.color ? '' : 'grayscale'}`}
+                      loading="lazy"
+                    />
+                  </figure>
+                ))}
+              </div>
+            )}
+
+            {section.bullets && (
+              <div class="mt-8">
+                <ul class="max-w-3xl space-y-3 border-l-2 border-nova-orange/60 pl-5">
+                  {section.bullets.map((item) => (
+                    <li class="leading-7 text-white/90">
+                      <span class="font-bold text-nova-orange">{item.date} :</span> {item.text}
+                    </li>
+                  ))}
+                </ul>
+                {medias.length > 0 && (
+                  <figure class="mt-10 max-w-2xl">
+                    <span class={`block w-full overflow-hidden rounded-xl bg-white/5 ${ratioClass(section.imageRatio ?? 'square')}`}>
+                      <img
+                        src={medias[0].src}
+                        alt={medias[0].alt}
+                        class="h-full w-full object-cover grayscale"
+                        style={section.imagePosition ? `object-position:${section.imagePosition}` : undefined}
+                        loading="lazy"
+                      />
+                    </span>
+                  </figure>
+                )}
+              </div>
+            )}
+
+            {section.eventCards && (
+              <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {section.eventCards.map((card) => (
+                  <article class="flex flex-col overflow-hidden rounded-xl border border-nova-ink/10 bg-white">
+                    {/* Event flyers carry their own text, so they are shown whole, never cropped. */}
+                    <span class="flex aspect-[16/9] w-full items-center justify-center overflow-hidden bg-nova-cream p-2">
+                      <img src={card.image} alt={card.imageAlt} class="h-full w-full object-contain grayscale" loading="lazy" />
+                    </span>
+                    <div class="flex flex-1 flex-col p-5">
+                      <h3 class="font-display text-lg font-bold leading-snug text-nova-ink">{card.title}</h3>
+                      <p class="mt-2 text-sm italic text-nova-slate">{card.when} {card.where}</p>
+                      <p class="mt-3 flex-1 text-sm leading-6 text-nova-slate">{card.description}</p>
+                      <a href={card.href} target="_blank" rel="noopener noreferrer" class="mt-5 inline-flex items-center justify-center gap-2 rounded-md bg-nova-ink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-nova-orange">
+                        More Info <ArrowRight size={14} />
+                      </a>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      );
+    })}
+
+    <!-- Partners -->
+    <section class="bg-nova-ink px-5 py-12 text-white sm:px-8 lg:px-12 lg:py-16">
+      <div class="mx-auto max-w-6xl text-center">
+        <h2 class="font-display text-2xl font-bold sm:text-3xl">{issue.partnersHeading}</h2>
+        <ul class="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-3">
+          {issue.partners.map((partner) => (
+            <li>
+              <a href={partner.href} target="_blank" rel="noopener noreferrer" class="flex h-28 items-center justify-center rounded-xl bg-white p-5 transition hover:ring-2 hover:ring-nova-orange">
+                <img src={partner.logo} alt={partner.name} class="max-h-full w-auto max-w-full object-contain" loading="lazy" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Newsletter footer: the email's own sign-off -->
+    <section class="bg-nova-ink px-5 py-12 text-white sm:px-8 lg:px-12">
+      <div class="mx-auto max-w-4xl text-center">
+        <p class="leading-7 text-white/85">{issue.footerAddress}</p>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-5 text-sm font-semibold">
+          <a href="mailto:info@novaec.org?subject=Unsubscribe" class="hover:text-orange-300">Unsubscribe</a>
+          <a href="https://www.facebook.com/NOVAEntrepreneurCenter" target="_blank" rel="noopener noreferrer" class="hover:text-orange-300">Facebook</a>
+          <a href="https://www.linkedin.com/company/nova-entrepreneur-center/" target="_blank" rel="noopener noreferrer" class="hover:text-orange-300">LinkedIn</a>
+          <a href="https://x.com/NOVA_EntCenter" target="_blank" rel="noopener noreferrer" class="hover:text-orange-300">X</a>
+          <a href="https://www.instagram.com/NOVA_Entrepreneur_Center/" target="_blank" rel="noopener noreferrer" class="hover:text-orange-300">Instagram</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  {/* A newsletter signs off like an email: no blog, event or guide cards here. */}
+  <SiteFooter showBlog={false} showEvent={false} showGuide={false} />
+</Layout>
