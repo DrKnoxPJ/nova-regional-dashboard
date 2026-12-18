@@ -132,3 +132,4 @@ a.smtn-fn-back.smtn-jump-link{display:inline;padding:0;border:0;background:none;
 .is-tile-link{cursor:pointer;transition:box-shadow .15s,transform .15s}
 .is-tile-link:hover{box-shadow:0 4px 14px rgba(0,0,0,.12);transform:translateY(-1px)}
 .is-tile-link:focus-visible{outline:2px solid #FF8200;outline-offset:2px}
+.is-tile-link a.smtn-tile-link{display:none}
