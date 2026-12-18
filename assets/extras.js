@@ -77,7 +77,8 @@
     const color = good ? 'var(--nova-green)' : 'var(--nova-orange)';
     svg.append('path').datum(pts).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 1.8).attr('d', d3.line().x((d, i) => x(i)).y((d) => y(d.v)).curve(d3.curveMonotoneX));
     const dot = svg.append('circle').attr('r', 2.8).attr('fill', color).attr('cx', x(pts.length - 1)).attr('cy', y(last.v));
-    const cap = el('div', 'smtn-spark-cap', `${first.label}: ${fmt(kind, first.v)}  →  ${fmt(kind, last.v)}`);
+    const capText = () => box.dataset.cap === 'years' ? `(${first.label}) ${fmt(kind, first.v)}  →  ${fmt(kind, last.v)} (${last.label})` : `${first.label}: ${fmt(kind, first.v)}  →  ${fmt(kind, last.v)}`;
+    const cap = el('div', 'smtn-spark-cap', capText());
     svg.on('mousemove', (ev) => {
       const [mx] = d3.pointer(ev);
       const i = Math.max(0, Math.min(pts.length - 1, Math.round(x.invert(mx))));
@@ -85,7 +86,7 @@
       cap.textContent = `${pts[i].label}: ${fmt(kind, pts[i].v)}`;
     }).on('mouseleave', () => {
       dot.attr('cx', x(pts.length - 1)).attr('cy', y(last.v));
-      cap.textContent = `${first.label}: ${fmt(kind, first.v)}  →  ${fmt(kind, last.v)}`;
+      cap.textContent = capText();
     });
     box.replaceChildren(svg.node(), cap);
   });
