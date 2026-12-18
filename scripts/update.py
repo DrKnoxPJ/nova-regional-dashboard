@@ -643,6 +643,16 @@ def main():
         except Exception as e:
             errors.append(f"Broadband: {scrub(e)}")
 
+    # Census ACS work from home: workers 16+, worked from home, its margin of error, percent
+    if acs_year:
+        try:
+            v = "NAME,DP03_0018E,DP03_0024E,DP03_0024M,DP03_0024PE"
+            write("remote_work", {"year": acs_year, "counties": acs(acs_year, v),
+                                  "state": acs(acs_year, v, geo={"for": "state:" + STATE}),
+                                  "us": acs(acs_year, v, geo={"for": "us:1"})})
+        except Exception as e:
+            errors.append(f"Remote work: {scrub(e)}")
+
     # BLS LAUS: unemployment rate (03), unemployed (04), labor force (06)
     laus = [f"LAUCN{STATE}{c}00000000{m}" for m in ("03", "04", "06") for c in COUNTIES]
     try:

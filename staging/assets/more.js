@@ -418,6 +418,35 @@
     bars(box, B.rows.slice().sort((a, b) => b.bb / b.hh - a.bb / a.hh).map((r) => ({label: r.county, value: r.bb / r.hh * 100, text: f('pct', r.bb / r.hh * 100), fips: r.fips})), 'var(--nova-orange)');
   });
 
+  /* ---------- 9. Remote workers (Census ACS DP03) ---------- */
+  const rw = () => {
+    const d = get('remote_work'); if (!d) return null;
+    const rows = d.counties.slice(1).map((r) => ({fips: r[6], county: (r[0] || '').replace(' County, Tennessee', ''), w: +r[1], h: +r[2], moe: +r[3]}));
+    const one = (t) => (t && t[1] ? {w: +t[1][1], h: +t[1][2]} : null);
+    return {year: d.year, rows, tn: one(d.state), us: one(d.us)};
+  };
+  dash.draw('rw-kpis', (box) => {
+    const D = rw(); if (!D) return empty(box, 'remote_work');
+    const R = mine(D.rows), w = sum(R, 'w'), h = sum(R, 'h');
+    const p1 = pick() ? R[0] : null;
+    kpis(box, [
+      ['Work from home', f('pct', w ? h / w * 100 : null), 'Tennessee ' + f('pct', D.tn ? D.tn.h / D.tn.w * 100 : null) + ', U.S. ' + f('pct', D.us ? D.us.h / D.us.w * 100 : null)],
+      ['Remote workers', f('int', h), p1 ? 'Margin of error ±' + f('int', p1.moe) : 'Sum of the 13 county estimates'],
+      ['All workers 16 and older', f('int', w), 'Living in ' + (pick() ? 'the county' : 'the region')],
+      ['Survey years', (D.year - 4) + '–' + D.year, 'Census ACS five-year estimates']
+    ]);
+  });
+  dash.draw('rw-bars', (box) => {
+    const D = rw(); if (!D) return empty(box, 'remote_work');
+    bars(box, D.rows.slice().sort((a, b) => b.h / b.w - a.h / a.w).map((r) => ({label: r.county, value: r.h / r.w * 100, text: f('pct', r.h / r.w * 100) + ' (' + f('int', r.h) + ')', fips: r.fips})), 'var(--nova-orange)');
+  });
+  dash.draw('rw-rows', (tb) => {
+    const D = rw(); if (!D) return;
+    const rows = D.rows.slice().sort((a, b) => a.county.localeCompare(b.county));
+    const T = {county: '13-county region', w: sum(rows, 'w'), h: sum(rows, 'h'), moe: null};
+    rowsTable(tb, rows, (r) => [r.county, f('int', r.w), f('int', r.h), r.moe ? '±' + f('int', r.moe) : '—', f('pct', r.w ? r.h / r.w * 100 : null)], T);
+  });
+
   /* Names for county lists, from the population estimates file. */
   dash.onData(() => {
     const d = get('popest');

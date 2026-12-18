@@ -29,7 +29,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="assets/d3.v7.9.2.min.js"></script>
-<link rel="stylesheet" href="assets/extras.css?v=20261218p">
+<link rel="stylesheet" href="assets/extras.css?v=20261218q">
 <style>
 :root{--color-fg:#1a1a1a;--color-fg-muted:#5d5d5d;--color-bg:#fafaf7;--color-panel:#ffffff;--color-border-line:#e4e2da;
 --font-anthropic-sans:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
@@ -502,6 +502,16 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     <div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Working residents</th><th>Jobs located here</th><th>Work in home county</th><th>Commute out</th><th>Commute in</th><th>Net daily commuters</th></tr></thead><tbody data-draw="commute-rows"></tbody></table></div>
   </section>
 
+  <section class="smtn-sec smtn-card" id="remote-work" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><rect x="8" y="13" width="8" height="5" rx="1"/></svg>Remote workers<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
+    <p class="smtn-note">Workers 16 and older who usually worked from home, from Census ACS five-year estimates (table DP03), for each county. These are survey estimates, so small counties have wide margins of error; the county table shows each one.</p>
+    <div class="smtn-grid smtn-dyn-kpis" data-draw="rw-kpis"></div>
+    <h3 class="smtn-h3">Share of workers who work from home, by county</h3>
+    <div class="smtn-bars" data-draw="rw-bars"></div>
+    <h3 class="smtn-h3">By county</h3>
+    <div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Workers</th><th>Work from home</th><th>Margin of error</th><th>Percent</th></tr></thead><tbody data-draw="rw-rows"></tbody></table></div>
+  </section>
+
   <section class="smtn-sec smtn-card" id="pop-change" data-embeddable>
     <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Population growth<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
     <p class="smtn-note">Yearly population estimates as of July 1, from the Census Bureau's Population Estimates Program. Net change is the difference between one year's estimate and the year before. 2020 is the starting point.</p>
@@ -572,6 +582,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
       <li>New homes come from the Census Building Permits Survey county annual files, plus the latest year-to-date file for the current year.</li>
       <li>Farm figures come from the USDA NASS 2022 Census of Agriculture bulk file. "(D)" values withheld by USDA are left out of the totals.</li>
       <li>Home internet comes from Census ACS table DP02 (households with a computer and with a broadband subscription).</li>
+      <li>Remote workers come from Census ACS table DP03 (workers 16 and older who usually worked from home the week before the survey). Each county figure is the county's own estimate, with its 90% margin of error.</li>
       <li>Not yet included: venture deals (PitchBook), job postings and skills (Lightcast).</li>
       <li>New business applications come from the Census Bureau's Business Formation Statistics, county file released June 2026. Census adds small random noise to county figures to protect privacy, so the smallest counties' yearly numbers can be off by a few.</li>
       <li>Top employers and the county business climate table come from TNECD county profiles (tnecd.com/counties), copied in December 2026. Employer headcounts are TNECD's estimates and include public employers. These figures are updated by hand when TNECD revises its profiles. Some counties list fewer than 10 employers.</li>
@@ -1322,7 +1333,8 @@ dash.draw('asof-list', (el) => {
     ['Population change', 'Census estimates, yearly', (() => { const d = dash.data('popest'); return d.status === 'ok' ? 'July ' + d.data.vintage : null; })()],
     ['New homes', 'Census building permits, monthly', (() => { const d = dash.data('permits'); if (d.status !== 'ok') return null; const r = d.data.rows[d.data.rows.length - 1]; return r.period === 'year' ? String(r.year) : r.year + ', ' + r.period; })()],
     ['Farms', 'USDA Census of Agriculture, every five years', (() => { const d = dash.data('farms'); return d.status === 'ok' ? String(d.data.year) : null; })()],
-    ['Home internet', 'Census ACS, yearly', (() => { const d = dash.data('broadband'); return d.status === 'ok' ? (d.data.year - 4) + ' to ' + d.data.year : null; })()]
+    ['Home internet', 'Census ACS, yearly', (() => { const d = dash.data('broadband'); return d.status === 'ok' ? (d.data.year - 4) + ' to ' + d.data.year : null; })()],
+    ['Remote workers', 'Census ACS, yearly', (() => { const d = dash.data('remote_work'); return d.status === 'ok' ? (d.data.year - 4) + ' to ' + d.data.year : null; })()]
   ];
   el.replaceChildren(...items.map(([what, src, when]) => {
     const li = document.createElement('li');
@@ -1386,10 +1398,10 @@ dash.draw('appchart', (el) => {
   el.replaceChildren(svg.node(), tip);
 });
 </script>
-<script src="assets/extras.js?v=20261218p"></script>
-<script src="assets/more.js?v=20261218p"></script>
+<script src="assets/extras.js?v=20261218q"></script>
+<script src="assets/more.js?v=20261218q"></script>
 <script>
-dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bfs_apps', 'manifest', 'laus_history', 'qcew_history', 'bfs_tn_types', 'bfs_us_industry', 'nes', 'sba_loans', 'bea', 'commuting', 'popest', 'permits', 'farms', 'broadband', 'qcew_gov_1', 'qcew_gov_2', 'qcew_gov_3']);
+dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bfs_apps', 'manifest', 'laus_history', 'qcew_history', 'bfs_tn_types', 'bfs_us_industry', 'nes', 'sba_loans', 'bea', 'commuting', 'popest', 'permits', 'farms', 'broadband', 'remote_work', 'qcew_gov_1', 'qcew_gov_2', 'qcew_gov_3']);
 </script>
 </body>
 </html>

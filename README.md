@@ -48,6 +48,7 @@ You can also embed the page inside a WordPress page with an iframe.
 - Building permits (Census Building Permits Survey): monthly year-to-date, final yearly
 - Farms (USDA Census of Agriculture): every five years; only downloaded when a new census is published
 - Home internet (Census ACS): yearly
+- Remote workers (Census ACS DP03 worked from home): yearly
 - Top employers and county business climate (TNECD county profiles): copied by hand in December 2026. To refresh, edit `data/tnecd_employers.json` and `data/tnecd_facts.json` from https://tnecd.com/county-profiles/
 
 If a source fails during an update, the previous file is kept and the failure is listed in `data/manifest.json`.
