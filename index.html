@@ -29,7 +29,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="assets/d3.v7.9.2.min.js"></script>
-<link rel="stylesheet" href="assets/extras.css?v=20261218t">
+<link rel="stylesheet" href="assets/extras.css?v=20261218u">
 <style>
 :root{--color-fg:#1a1a1a;--color-fg-muted:#5d5d5d;--color-bg:#fafaf7;--color-panel:#ffffff;--color-border-line:#e4e2da;
 --font-anthropic-sans:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
@@ -125,7 +125,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   const DATA = /\/staging\//.test(location.pathname) ? '../data/' : 'data/';
   D.__boot = async function (ids) {
     const hm = /county=(\d{3})/.exec(location.hash || '');
-    if (hm) params.county = hm[1];
+    // Only accept the 13 NOVA counties; anything else falls back to the whole region.
+    if (hm && ['003','031','051','055','081','099','101','103','117','119','127','135','181'].includes(hm[1])) params.county = hm[1];
     runAll();
     await Promise.all(ids.map(async (id) => {
       try {
@@ -154,7 +155,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   <div class="site-head-in">
     <a href="https://novaec.org/" target="_top" aria-label="NOVA Entrepreneur Center home" class="site-head-logo"><img src="assets/nova-logo-brand.webp" alt="NOVA Entrepreneur Center" width="260" height="70"></a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="https://novaec.org/events" target="_top">Events</a><a href="https://novaec.org/mentoring" target="_top">Mentoring</a><a class="is-accent" href="https://novaec.org/guides" target="_top">Start &amp; Grow Guide</a><a class="is-current" href="./" aria-current="page">Regional data</a><a href="https://novaec.org/blog" target="_top">Blog</a><a href="https://novaec.org/about" target="_top">About</a>
+      <a href="https://novaec.org/events" target="_top">Events</a><a href="https://novaec.org/mentoring" target="_top">Mentoring</a><a class="is-accent" href="https://novaec.org/guides" target="_top">Start &amp; Grow Guide</a><a class="is-current" href="./" aria-current="page">Data</a><a href="https://novaec.org/blog" target="_top">Blog</a><a href="https://novaec.org/about" target="_top">About</a>
     </nav>
   </div>
 </header>
@@ -292,7 +293,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 
   <div class="smtn-where-line">Headline numbers for <span class="smtn-where" data-draw="where" data-mode="filter"></span></div>
   <section id="headline" class="smtn-grid">
-    <div class="smtn-card" id="k-pop"><div class="smtn-k-label">Population</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="population" data-row="0" data-fmt="int"></div><div class="smtn-k-sub">Census ACS, 2020 to 2024</div></div>
+    <div class="smtn-card" id="k-pop"><div class="smtn-k-label">Population</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="population" data-row="0" data-fmt="int"></div><div class="smtn-k-sub">Census estimate, July 1</div></div>
     <div class="smtn-card" id="k-lf"><div class="smtn-k-label">Labor force</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="labor_force" data-row="0" data-fmt="int"></div><div class="smtn-k-sub">BLS, <span data-draw="kpi" data-source="region" data-field="period" data-row="0" data-fmt="text">&mdash;</span> (preliminary)</div><div class="smtn-spark" data-draw="spark" data-series="lf" data-fmt="int"></div></div>
     <div class="smtn-card" id="k-ur"><div class="smtn-k-label">Unemployment rate</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="unemployment_rate" data-row="0" data-fmt="pct"></div><div class="smtn-k-sub">Not seasonally adjusted</div><div class="smtn-spark" data-draw="spark" data-series="ur" data-fmt="pct" data-lower-better="1"></div></div>
     <div class="smtn-card" id="k-pci"><div class="smtn-k-label">Income per capita</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="per_capita_income" data-row="0" data-fmt="usd"></div><div class="smtn-k-sub">Census ACS, 2024 dollars</div></div>
@@ -560,9 +561,9 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   <!-- SUMMARY:START -->
   <section id="key-facts" class="smtn-sec smtn-card smtn-facts">
     <h2>Key facts for Southern Middle Tennessee</h2>
-    <p>The 13 Southern Middle Tennessee counties served by the NOVA Entrepreneur Center are home to 481,695 residents (Census ACS 2020 to 2024) and 10,559 private businesses with employees (BLS, 2nd Quarter 2026). The regional unemployment rate was 3.9% in October 2026 (BLS, not seasonally adjusted). In 2025, residents filed 5,426 applications to start a new business (Census Business Formation Statistics).</p>
+    <p>The 13 Southern Middle Tennessee counties served by the NOVA Entrepreneur Center are home to 506,841 residents (Census estimate, July 2025) and 10,559 private businesses with employees (BLS, 2nd Quarter 2026). The regional unemployment rate was 3.9% in October 2026 (BLS, not seasonally adjusted). In 2025, residents filed 5,426 applications to start a new business (Census Business Formation Statistics).</p>
     <details><summary>County-by-county figures (data checked 2026-12-18)</summary>
-    <div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Population</th><th>Labor force</th><th>Unemployment rate</th><th>Median household income</th><th>Private businesses</th><th>Private jobs</th><th>New business applications 2025</th><th>Largest employers (TNECD)</th></tr></thead><tbody><tr><td>Bedford County</td><td>52,237</td><td>25,090</td><td>3.4%</td><td>$67,225</td><td>1,014</td><td>14,480</td><td>553</td><td>Tyson Foods, Inc. (1,600); Bedford County Schools (1,066); Marelli North America, Inc. (1,000)</td></tr><tr><td>Coffee County</td><td>59,710</td><td>27,269</td><td>3.6%</td><td>$61,505</td><td>1,502</td><td>22,737</td><td>628</td><td>Arnold Engineering Development Complex (2,900); Kasai North America, Inc. (610); Coffee County School District (600)</td></tr><tr><td>Franklin County</td><td>43,990</td><td>18,329</td><td>3.9%</td><td>$63,494</td><td>909</td><td>9,787</td><td>390</td><td>Nissan (2,100); Beyond New Horizons (1,800); Franklin County Schools (973)</td></tr><tr><td>Giles County</td><td>30,620</td><td>12,927</td><td>4.5%</td><td>$62,307</td><td>664</td><td>8,158</td><td>300</td><td>Giles County Board of Education (650); Frito-Lay, Inc. (585); Marelli Automotive Lighting (400)</td></tr><tr><td>Hickman County</td><td>25,436</td><td>11,952</td><td>3.4%</td><td>$68,247</td><td>382</td><td>2,829</td><td>252</td><td>Hickman County Schools (757); Hickman County Government (600); Turney Center (230)</td></tr><tr><td>Lawrence County</td><td>45,385</td><td>19,440</td><td>4.1%</td><td>$54,706</td><td>892</td><td>9,626</td><td>458</td><td>Lawrence County Board of Education (1,100); Lawrence County Government (900); Crockett Hospital (400)</td></tr><tr><td>Lewis County</td><td>12,992</td><td>6,177</td><td>4.4%</td><td>$56,285</td><td>255</td><td>2,659</td><td>147</td><td>Lewis County School System (350); Summertown Metals, LLC (254); Walmart Stores, Inc. (170)</td></tr><tr><td>Lincoln County</td><td>35,946</td><td>16,856</td><td>3.8%</td><td>$64,667</td><td>744</td><td>7,616</td><td>353</td><td>Frito-Lay North America, Inc. (1,008); Lincoln County Schools (575); Copperweld Bimetallics, LLC (543)</td></tr><tr><td>Marshall County</td><td>36,049</td><td>17,402</td><td>4.0%</td><td>$71,049</td><td>689</td><td>7,810</td><td>419</td><td>Marelli North America, Inc. Lewisburg Plant (650); Marshall County Board of Education (600); United Telephone Company (385)</td></tr><tr><td>Maury County</td><td>107,791</td><td>62,248</td><td>4.2%</td><td>$76,130</td><td>3,028</td><td>35,035</td><td>1,624</td><td>General Motors (3,747); Maury Regional Hospital (2,000); Maury County Public Schools (1,600)</td></tr><tr><td>Moore County</td><td>6,674</td><td>3,029</td><td>3.5%</td><td>$66,469</td><td>77</td><td>1,558</td><td>67</td><td>Jack Daniel Distillery (667); Brown-Forman Corporation (638); Motlow State Community College (500)</td></tr><tr><td>Perry County</td><td>8,697</td><td>2,767</td><td>5.2%</td><td>$55,972</td><td>149</td><td>1,310</td><td>87</td><td>NYX Linden LLC (299); Perry County School District (250); Perry County Government (150)</td></tr><tr><td>Wayne County</td><td>16,168</td><td>6,788</td><td>3.9%</td><td>$52,294</td><td>254</td><td>3,009</td><td>148</td><td>Wayne Halfway Home, Inc. (550); Wayne County Board of Education (400); FPMCM, LLC (300)</td></tr></tbody></table></div>
+    <div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Population</th><th>Labor force</th><th>Unemployment rate</th><th>Median household income</th><th>Private businesses</th><th>Private jobs</th><th>New business applications 2025</th><th>Largest employers (TNECD)</th></tr></thead><tbody><tr><td>Bedford County</td><td>55,273</td><td>25,090</td><td>3.4%</td><td>$67,225</td><td>1,014</td><td>14,480</td><td>553</td><td>Tyson Foods, Inc. (1,600); Bedford County Schools (1,066); Marelli North America, Inc. (1,000)</td></tr><tr><td>Coffee County</td><td>62,419</td><td>27,269</td><td>3.6%</td><td>$61,505</td><td>1,502</td><td>22,737</td><td>628</td><td>Arnold Engineering Development Complex (2,900); Kasai North America, Inc. (610); Coffee County School District (600)</td></tr><tr><td>Franklin County</td><td>45,579</td><td>18,329</td><td>3.9%</td><td>$63,494</td><td>909</td><td>9,787</td><td>390</td><td>Nissan (2,100); Beyond New Horizons (1,800); Franklin County Schools (973)</td></tr><tr><td>Giles County</td><td>31,433</td><td>12,927</td><td>4.5%</td><td>$62,307</td><td>664</td><td>8,158</td><td>300</td><td>Giles County Board of Education (650); Frito-Lay, Inc. (585); Marelli Automotive Lighting (400)</td></tr><tr><td>Hickman County</td><td>26,219</td><td>11,952</td><td>3.4%</td><td>$68,247</td><td>382</td><td>2,829</td><td>252</td><td>Hickman County Schools (757); Hickman County Government (600); Turney Center (230)</td></tr><tr><td>Lawrence County</td><td>46,914</td><td>19,440</td><td>4.1%</td><td>$54,706</td><td>892</td><td>9,626</td><td>458</td><td>Lawrence County Board of Education (1,100); Lawrence County Government (900); Crockett Hospital (400)</td></tr><tr><td>Lewis County</td><td>13,487</td><td>6,177</td><td>4.4%</td><td>$56,285</td><td>255</td><td>2,659</td><td>147</td><td>Lewis County School System (350); Summertown Metals, LLC (254); Walmart Stores, Inc. (170)</td></tr><tr><td>Lincoln County</td><td>36,853</td><td>16,856</td><td>3.8%</td><td>$64,667</td><td>744</td><td>7,616</td><td>353</td><td>Frito-Lay North America, Inc. (1,008); Lincoln County Schools (575); Copperweld Bimetallics, LLC (543)</td></tr><tr><td>Marshall County</td><td>38,071</td><td>17,402</td><td>4.0%</td><td>$71,049</td><td>689</td><td>7,810</td><td>419</td><td>Marelli North America, Inc. Lewisburg Plant (650); Marshall County Board of Education (600); United Telephone Company (385)</td></tr><tr><td>Maury County</td><td>118,131</td><td>62,248</td><td>4.2%</td><td>$76,130</td><td>3,028</td><td>35,035</td><td>1,624</td><td>General Motors (3,747); Maury Regional Hospital (2,000); Maury County Public Schools (1,600)</td></tr><tr><td>Moore County</td><td>6,920</td><td>3,029</td><td>3.5%</td><td>$66,469</td><td>77</td><td>1,558</td><td>67</td><td>Jack Daniel Distillery (667); Brown-Forman Corporation (638); Motlow State Community College (500)</td></tr><tr><td>Perry County</td><td>9,126</td><td>2,767</td><td>5.2%</td><td>$55,972</td><td>149</td><td>1,310</td><td>87</td><td>NYX Linden LLC (299); Perry County School District (250); Perry County Government (150)</td></tr><tr><td>Wayne County</td><td>16,416</td><td>6,788</td><td>3.9%</td><td>$52,294</td><td>254</td><td>3,009</td><td>148</td><td>Wayne Halfway Home, Inc. (550); Wayne County Board of Education (400); FPMCM, LLC (300)</td></tr></tbody></table></div>
     <p class="smtn-note">Download: <a href="data/counties.csv">counties.csv</a> · <a href="summary.md">summary.md</a> · <a href="llms.txt">llms.txt</a></p>
     </details>
   </section>
@@ -580,7 +581,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
       <li>Businesses, jobs and wages come from the BLS Quarterly Census of Employment and Wages (QCEW), private ownership only, latest quarter, preliminary. A business here is an establishment with payroll: one location of a company. Owners with no employees are not counted.</li>
       <li>BLS hides some small county figures to protect individual employers. Hidden cells are left out of the totals, so some sector job and wage totals are lower bounds. Average yearly wage is the latest quarter's wages divided by that quarter's last month of jobs, times four, using only counties where both are shown. It is an annualized estimate from one quarter, not a full calendar year, and runs a few percent off the BLS published figure, which uses the quarter's average jobs.</li>
       <li>Net new businesses compares the latest quarter with the same quarter a year earlier. It is openings minus closings, not a count of startups.</li>
-      <li>Census figures are 5-year American Community Survey estimates (2020 to 2024) and carry margins of error, which are widest in the smallest counties.</li>
+      <li>Census figures are 5-year American Community Survey estimates (2020 to 2024) and carry margins of error, which are widest in the smallest counties. Population totals and per-resident rates use the Census Bureau's newer July 1 population estimates instead, so every population figure on the page matches.</li>
       <li>Regional median household income and median home value are weighted averages of county medians, not true regional medians. Total personal income is income per capita times population.</li>
       <li>Government jobs on the Businesses by industry table come from the same BLS QCEW file (federal, state and local ownership), latest quarter.</li>
       <li>Self-employed businesses come from Census Nonemployer Statistics (county files, 2018 to latest), built from IRS tax returns. Receipts are in dollars. They run about two years behind the payroll business counts: the BLS figures come from employers' quarterly unemployment-insurance filings, which self-employed owners with no employees don't file, so BLS has no count of them, while tax returns take about two years to process. 2024 is the latest year; 2025 is added automatically when Census publishes it. New business applications (through 2025) are the most recent signal of new self-employed activity, but they count applications, not businesses.</li>
@@ -696,7 +697,13 @@ const smtnQcewLoader = ({answer}) => {
 };
 ['qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'qcew_gov_1', 'qcew_gov_2', 'qcew_gov_3'].forEach((id) => dash.loader(id, {description: 'Turns the BLS series list into one row per county, measure (employees, establishments or wages), industry sector and period. BLS reports wages in thousands of dollars, so wages are multiplied by 1,000 to give dollars. Values BLS does not disclose become empty.', fn: smtnQcewLoader}));
 
-dash.calc('region', {inputs: ['acs_profile', 'laus'], title: 'Selected area totals', description: 'Sums the selected counties. Medians are weighted averages of county medians; unemployment rate is total unemployed over total labor force.', fn: (profile, laus) => {
+dash.calc('profile', {inputs: ['acs_profile', 'popest'], title: 'County profile with current population', description: 'Census ACS county rows, with population replaced by the latest July 1 Census population estimate (the ACS figure is kept as acs_population).', fn: (acs, pe) => {
+  const P = {};
+  if (pe && pe.rows) pe.rows.filter((r) => r.year === pe.vintage).forEach((r) => { P[r.fips] = r.population; });
+  return acs.map((r) => (P[r.fips] ? {...r, acs_population: r.population, population: P[r.fips], pop_year: pe.vintage} : r));
+}});
+
+dash.calc('region', {inputs: ['profile', 'laus'], title: 'Selected area totals', description: 'Sums the selected counties. Medians are weighted averages of county medians; unemployment rate is total unemployed over total labor force.', fn: (profile, laus) => {
   const pick = (dash.params().county || '');
   const P = profile.filter((r) => !pick || r.fips === pick);
   const L = laus.filter((r) => !pick || r.fips === pick);
@@ -727,7 +734,7 @@ dash.calc('region', {inputs: ['acs_profile', 'laus'], title: 'Selected area tota
   }];
 }});
 
-dash.calc('business', {inputs: ['qcew_trend', 'acs_profile', 'nes'], title: 'Business and startup figures, selected area', description: 'Private establishments and jobs summed over the selected counties for the latest period and the same period a year earlier; density per 1,000 residents; self-employed businesses with no payroll from Census Nonemployer Statistics, latest year.', fn: (qcew, profile, nes) => {
+dash.calc('business', {inputs: ['qcew_trend', 'profile', 'nes'], title: 'Business and startup figures, selected area', description: 'Private establishments and jobs summed over the selected counties for the latest period and the same period a year earlier; density per 1,000 residents; self-employed businesses with no payroll from Census Nonemployer Statistics, latest year.', fn: (qcew, profile, nes) => {
   const pick = (dash.params().county || '');
   const Q = qcew.filter((r) => r.sector === 'total' && (!pick || r.fips === pick));
   const P = profile.filter((r) => !pick || r.fips === pick);
@@ -847,7 +854,7 @@ dash.calc('industries', {inputs: ['acs_industry'], title: 'Residents by industry
   }).sort((a, b) => b.workers - a.workers);
 }});
 
-dash.calc('counties', {inputs: ['acs_profile', 'laus'], title: 'County table', description: 'One row per county joining Census population and income with the latest BLS labor force, largest county first.', fn: (profile, laus) => {
+dash.calc('counties', {inputs: ['profile', 'laus'], title: 'County table', description: 'One row per county joining Census population and income with the latest BLS labor force, largest county first.', fn: (profile, laus) => {
   const byFips = {};
   laus.forEach((r) => { byFips[r.fips] = r; });
   return profile.map((p) => {
@@ -908,7 +915,7 @@ window.smtnMetrics = {
   ind_information: {label: 'Share working in information', fmt: 'pct', group: 'Where residents work'}
 };
 
-dash.calc('county_metrics', {inputs: ['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_3', 'qcew_ind_6', 'nes'], title: 'County metrics for the map', description: 'One row per county with every measure the map can show. Education shares are of adults 25 and over; industry shares are of employed residents; business figures are private establishments and jobs from BLS, latest period against the same period a year earlier.', fn: (profile, industry, laus, qcew, ind4, ind5, ind3, ind6, nes) => {
+dash.calc('county_metrics', {inputs: ['profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_3', 'qcew_ind_6', 'nes'], title: 'County metrics for the map', description: 'One row per county with every measure the map can show. Education shares are of adults 25 and over; industry shares are of employed residents; business figures are private establishments and jobs from BLS, latest period against the same period a year earlier.', fn: (profile, industry, laus, qcew, ind4, ind5, ind3, ind6, nes) => {
   const L = {}, I = {};
   const nesTot = nes.filter((r) => r.naics === '00'), nesYear = d3.max(nesTot, (r) => r.year);
   const nesOf = (fips) => { const r = nesTot.find((x) => x.fips === fips && x.year === nesYear); return r ? r.businesses : null; };
@@ -1407,8 +1414,8 @@ dash.draw('appchart', (el) => {
   el.replaceChildren(svg.node(), tip);
 });
 </script>
-<script src="assets/extras.js?v=20261218t"></script>
-<script src="assets/more.js?v=20261218t"></script>
+<script src="assets/extras.js?v=20261218u"></script>
+<script src="assets/more.js?v=20261218u"></script>
 <script>
 dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bfs_apps', 'manifest', 'laus_history', 'qcew_history', 'bfs_tn_types', 'bfs_us_industry', 'nes', 'sba_loans', 'bea', 'commuting', 'popest', 'permits', 'farms', 'broadband', 'remote_work', 'qcew_gov_1', 'qcew_gov_2', 'qcew_gov_3']);
 </script>
