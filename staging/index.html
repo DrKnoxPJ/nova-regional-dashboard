@@ -374,17 +374,6 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     <h3 class="smtn-h3">Most active lenders, past five fiscal years</h3><div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>Lender</th><th>Program</th><th>Loans</th><th>Loan dollars</th></tr></thead><tbody data-draw="sba-lenders"></tbody></table></div>
   </section>
 
-  <section class="smtn-sec smtn-card" id="county-climate" data-embeddable>
-    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>County business climate<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
-    <p class="smtn-note">Taxes, wages, schools and access for each county, from TNECD's county profiles. Property tax is the county rate per $100 of assessed value. Click a row to select that county.</p>
-    <div class="smtn-tablewrap">
-      <table class="smtn-table" data-source="tnecd_facts" data-row-key="county">
-        <thead><tr><th data-field="county">County</th><th data-field="property_tax_rate">Property tax</th><th data-field="sales_tax_rate">County sales tax</th><th data-field="median_hourly_wage">Median wage, hourly</th><th data-field="hs_grad_rate">HS graduation</th><th data-field="avg_act">Avg. ACT</th><th data-field="bachelors_25_64">Bachelor's or higher, 25 to 64</th><th data-field="commute_minutes">Commute, minutes</th><th data-field="interstate">Interstate</th><th data-field="nearest_airport">Nearest airport</th><th data-field="airport_miles">Airport, miles</th><th data-field="doctors">Doctors</th></tr></thead>
-        <tbody data-draw="climaterows"></tbody>
-      </table>
-    </div>
-  </section>
-
   <section class="smtn-sec smtn-card" id="biz-apps" data-embeddable>
     <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 18v-6M9 15h6"/></svg>New business applications by year<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
     <p class="smtn-note">Applications for a new federal employer ID number (EIN) that signal a new business, from the Census Bureau's Business Formation Statistics. <b>They include both kinds of business:</b> ones that will run a payroll and self-employed owners with no employees, as long as the owner applied for an EIN. A sole owner who never applies for an EIN is not counted. The latest year is 2025.</p>
@@ -419,6 +408,17 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     </div>
     <h3 class="smtn-h3">By county, latest year</h3>
     <div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Self-employed businesses</th><th>Total sales</th><th>Average sales</th><th>Per 1,000 residents</th><th>Change since 2018</th></tr></thead><tbody data-draw="nes-rows"></tbody></table></div>
+  </section>
+
+  <section class="smtn-sec smtn-card" id="county-climate" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>County business climate<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
+    <p class="smtn-note">Taxes, wages, schools and access for each county, from TNECD's county profiles. Property tax is the county rate per $100 of assessed value. Click a row to select that county.</p>
+    <div class="smtn-tablewrap">
+      <table class="smtn-table" data-source="tnecd_facts" data-row-key="county">
+        <thead><tr><th data-field="county">County</th><th data-field="property_tax_rate">Property tax</th><th data-field="sales_tax_rate">County sales tax</th><th data-field="median_hourly_wage">Median wage, hourly</th><th data-field="hs_grad_rate">HS graduation</th><th data-field="avg_act">Avg. ACT</th><th data-field="bachelors_25_64">Bachelor's or higher, 25 to 64</th><th data-field="commute_minutes">Commute, minutes</th><th data-field="interstate">Interstate</th><th data-field="nearest_airport">Nearest airport</th><th data-field="airport_miles">Airport, miles</th><th data-field="doctors">Doctors</th></tr></thead>
+        <tbody data-draw="climaterows"></tbody>
+      </table>
+    </div>
   </section>
 
   <section class="smtn-sec smtn-card" id="economy" data-embeddable>
