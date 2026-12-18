@@ -129,3 +129,6 @@ a.smtn-tile-link.smtn-jump-link{margin-top:auto;padding:8px 0 0;border:0;backgro
 .smtn-footnotes li p{margin:0}
 .smtn-fn-back{white-space:nowrap;font-weight:600;color:var(--nova-deep)}
 a.smtn-fn-back.smtn-jump-link{display:inline;padding:0;border:0;background:none;box-shadow:none;min-height:0;font-size:inherit}
+.is-tile-link{cursor:pointer;transition:box-shadow .15s,transform .15s}
+.is-tile-link:hover{box-shadow:0 4px 14px rgba(0,0,0,.12);transform:translateY(-1px)}
+.is-tile-link:focus-visible{outline:2px solid #FF8200;outline-offset:2px}
