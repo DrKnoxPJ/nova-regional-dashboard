@@ -125,7 +125,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   const DATA = /\/staging\//.test(location.pathname) ? '../data/' : 'data/';
   D.__boot = async function (ids) {
     const hm = /county=(\d{3})/.exec(location.hash || '');
-    if (hm) params.county = hm[1];
+    // Only accept the 13 NOVA counties; anything else falls back to the whole region.
+    if (hm && ['003','031','051','055','081','099','101','103','117','119','127','135','181'].includes(hm[1])) params.county = hm[1];
     runAll();
     await Promise.all(ids.map(async (id) => {
       try {
