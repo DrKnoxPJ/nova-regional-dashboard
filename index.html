@@ -21,6 +21,20 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .dash-select{font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid var(--color-border-line);background:#fff;color:#1a1a1a}
 .site-foot{max-width:1200px;margin:0 auto;padding:0 24px 32px;font-size:12.5px;color:var(--color-fg-muted)}
 .site-foot a{color:inherit}
+.smtn-where{display:inline-block;margin-left:auto;padding:2px 10px;border-radius:999px;background:rgba(31,122,61,.1);color:#145233;font-size:12.5px;font-weight:600;white-space:nowrap}
+.smtn-where.is-pick{background:#FF8200;color:#fff}
+.smtn-sec h2{flex-wrap:wrap}
+.smtn-where-line{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--color-fg-muted);margin-bottom:-12px}
+.smtn-where-line .smtn-where{margin-left:0}
+.smtn-selbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#FF8200;color:#fff;border-radius:10px;padding:8px 14px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.smtn-selbar[hidden]{display:none}
+.smtn-selbar button{font:inherit;font-size:13px;font-weight:600;background:#fff;color:#050505;border:0;border-radius:6px;padding:5px 10px;cursor:pointer}
+.smtn-asof{background:var(--color-panel);border:1px solid var(--color-border-line);border-left:4px solid #FF8200;border-radius:10px;padding:12px 16px;font-size:12.5px}
+.smtn-asof-head b{font-size:15px}
+.smtn-asof-head [data-draw]{font-size:15px;font-weight:600;color:#145233}
+.smtn-asof-sub{display:block;color:var(--color-fg-muted);margin-top:2px}
+.smtn-asof-list{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px 16px}
+.smtn-asof-list li span{color:var(--color-fg-muted)}
 </style>
 <script>
 /* Small runtime that stands in for the Claude dashboard host: loads data/*.json,
@@ -194,10 +208,17 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     </svg>
   </header>
 
+  <div class="smtn-selbar" data-draw="selbar" hidden></div>
+
+  <section id="asof" class="smtn-asof" aria-label="When the data was last updated">
+    <div class="smtn-asof-head"><b>Data last checked</b> <span data-draw="asof-checked">&mdash;</span><span class="smtn-asof-sub">The site checks every source for new numbers each Monday. Each source publishes on its own schedule:</span></div>
+    <ul class="smtn-asof-list" data-draw="asof-list"></ul>
+  </section>
+
   <section class="smtn-sec smtn-card" id="map">
     <div class="smtn-maphead">
       <div>
-        <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>County map</h2>
+        <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>County map<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
         <p class="smtn-note">Darker orange means higher. Click any number, education level, industry or business sector on this page to map it by county. Click a county to focus the whole page on it, and click it again to go back to the region.</p>
       </div>
       <label class="smtn-controls" style="margin-top:0"><span>Color by</span>
@@ -207,6 +228,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     <div class="smtn-map dash-skeleton" data-draw="map" data-source="geo county_metrics"></div>
   </section>
 
+  <div class="smtn-where-line">Headline numbers for <span class="smtn-where" data-draw="where" data-mode="filter"></span></div>
   <section id="headline" class="smtn-grid">
     <div class="smtn-card" id="k-pop"><div class="smtn-k-label">Population</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="population" data-row="0" data-fmt="int"></div><div class="smtn-k-sub">Census ACS, 2020 to 2024</div></div>
     <div class="smtn-card" id="k-lf"><div class="smtn-k-label">Labor force</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="labor_force" data-row="0" data-fmt="int"></div><div class="smtn-k-sub">BLS, <span data-draw="kpi" data-source="region" data-field="period" data-row="0" data-fmt="text">&mdash;</span> (preliminary)</div></div>
@@ -218,7 +240,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 
   <section id="startups" class="smtn-sec">
     <div class="smtn-band">
-      <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0"/><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg>Startups and small business</h2>
+      <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0"/><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg>Startups and small business<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
       <p class="smtn-note">Private-sector businesses (establishments) and jobs from the BLS Quarterly Census of Employment and Wages, compared with the same period a year earlier. Self-employment from Census ACS.</p>
     </div>
     <div class="smtn-grid">
@@ -231,7 +253,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   </section>
 
   <section class="smtn-sec smtn-card" id="biz-dynamics" data-embeddable>
-    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Business openings and closings by year</h2>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Business openings and closings by year<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
     <p class="smtn-note">Business locations with employees that opened or closed each year in the selected area, from the Census Bureau's Business Dynamics Statistics. The latest year published is 2023. Point at a year for its numbers.</p>
     <div class="smtn-grid smtn-dyn-kpis">
       <div class="smtn-card" id="k-opened"><div class="smtn-k-label">Opened in <span data-draw="kpi" data-source="biz_dyn_latest" data-field="year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="biz_dyn_latest" data-field="opened" data-row="0" data-fmt="int"></div><div class="smtn-k-sub">New business locations</div></div>
@@ -258,7 +280,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   </section>
 
   <section class="smtn-sec smtn-card" id="biz-industries">
-    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Businesses by industry</h2>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Businesses by industry<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
     <p class="smtn-note">Private-sector businesses, jobs and wages located in the selected area, latest quarter from BLS. Click a row to map that sector's business count by county. Government employers are not included.</p>
     <div class="smtn-tablewrap">
       <table class="smtn-table" data-source="biz_industries" data-row-key="industry">
@@ -269,7 +291,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   </section>
 
   <section class="smtn-sec smtn-card" id="top-employers" data-embeddable>
-    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/><path d="M9 10h1M14 10h1M9 13.5h1M14 13.5h1"/></svg>Top employers</h2>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/><path d="M9 10h1M14 10h1M9 13.5h1M14 13.5h1"/></svg>Top employers<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
     <p class="smtn-note">The largest employers in the selected area and their estimated headcount, from the Tennessee Department of Economic and Community Development (TNECD) county profiles. Across all 13 counties it lists the 15 largest. Schools, hospitals and county governments are included. Pick a county above or on the map to see its own list.</p>
     <div class="smtn-tablewrap">
       <table class="smtn-table" data-source="top_employers" data-row-key="key">
@@ -280,7 +302,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   </section>
 
   <section class="smtn-sec smtn-card" id="county-climate" data-embeddable>
-    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>County business climate</h2>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>County business climate<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
     <p class="smtn-note">Taxes, wages, schools and access for each county, from TNECD's county profiles. Property tax is the county rate per $100 of assessed value. Click a row to select that county.</p>
     <div class="smtn-tablewrap">
       <table class="smtn-table" data-source="tnecd_facts" data-row-key="county">
@@ -292,12 +314,12 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 
   <div class="smtn-two">
     <section class="smtn-sec smtn-card" id="biz-county">
-      <h2>Businesses by county</h2>
+      <h2>Businesses by county<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
       <p class="smtn-note">Private establishments in each county, latest quarter.</p>
       <div class="smtn-bars dash-skeleton" data-draw="hbar" data-source="county_metrics" data-label="county" data-value="establishments" data-fmt="int" data-hl="fips" data-sort="desc"></div>
     </section>
     <section class="smtn-sec smtn-card" id="population">
-      <h2>Population by county</h2>
+      <h2>Population by county<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
       <p class="smtn-note">Residents in each of the 13 counties.</p>
       <div class="smtn-bars dash-skeleton" data-draw="hbar" data-source="counties" data-label="county" data-value="population" data-fmt="int" data-hl="fips"></div>
     </section>
@@ -305,12 +327,12 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 
   <div class="smtn-two">
     <section class="smtn-sec smtn-card" id="education">
-      <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Local education</h2>
+      <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Local education<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
       <p class="smtn-note">Adults 25 and over by highest level completed.</p>
       <div class="smtn-bars dash-skeleton" data-draw="hbar" data-source="education" data-label="level" data-value="people" data-fmt="int" data-metric-prefix="edu_"></div>
     </section>
     <section class="smtn-sec smtn-card" id="industries">
-      <h2>Where residents work</h2>
+      <h2>Where residents work<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
       <p class="smtn-note">Employed residents 16 and over by industry of their job. This counts where people live, not where the businesses are.</p>
       <div class="smtn-bars dash-skeleton" data-draw="hbar" data-source="industries" data-label="industry" data-value="workers" data-fmt="int" data-share="share" data-metric-prefix="ind_"></div>
     </section>
@@ -318,7 +340,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 
   <div class="smtn-two">
     <section class="smtn-sec smtn-card" id="housing">
-      <h2>Households and housing</h2>
+      <h2>Households and housing<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
       <div class="smtn-grid">
         <div><div class="smtn-k-label">Total households</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="households" data-row="0" data-fmt="int"></div></div>
         <div><div class="smtn-k-label">Total housing units</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="housing_units" data-row="0" data-fmt="int"></div></div>
@@ -327,7 +349,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
       </div>
     </section>
     <section class="smtn-sec smtn-card" id="income">
-      <h2>Personal income</h2>
+      <h2>Personal income<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
       <div class="smtn-grid">
         <div><div class="smtn-k-label">Total personal income</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="total_personal_income" data-row="0" data-fmt="usdShort"></div></div>
         <div><div class="smtn-k-label">Income per capita</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="per_capita_income" data-row="0" data-fmt="usd"></div></div>
@@ -338,7 +360,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   </div>
 
   <section class="smtn-sec smtn-card" id="labor">
-    <h2>Local labor force by county</h2>
+    <h2>Local labor force by county<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
     <p class="smtn-note">Latest month from BLS, not seasonally adjusted. Income from Census ACS.</p>
     <div class="smtn-tablewrap">
       <table class="smtn-table" data-source="counties" data-row-key="county">
@@ -1092,7 +1114,58 @@ dash.draw('dynchart', (el) => {
   This product uses the Census Bureau Data API and BLS Public Data API but is not endorsed or certified by either agency.
 </footer>
 <script>
-dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bds_entry_exit']);
+window.smtnCountyName = function (fips) {
+  const g = dash.data('acs_profile');
+  const r = g.status === 'ok' && Array.isArray(g.data) ? g.data.find((x) => x.fips === fips) : null;
+  return r ? r.county + ' County' : 'Selected county';
+};
+dash.draw('where', (el) => {
+  const pick = dash.params().county || '';
+  const name = pick ? window.smtnCountyName(pick) : 'All 13 counties';
+  el.textContent = pick && el.dataset.mode === 'compare' ? name + ' highlighted' : name;
+  el.classList.toggle('is-pick', !!pick);
+});
+dash.draw('selbar', (el) => {
+  const pick = dash.params().county || '';
+  el.hidden = !pick;
+  if (!pick) { el.replaceChildren(); return; }
+  const t = document.createElement('span');
+  t.textContent = 'Showing ' + window.smtnCountyName(pick);
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = 'Show all 13 counties';
+  b.onclick = () => dash.setParams({county: null});
+  el.replaceChildren(t, b);
+});
+dash.draw('asof-checked', (el) => {
+  const m = dash.data('manifest');
+  const u = m.status === 'ok' && m.data && m.data.updated ? new Date(m.data.updated) : null;
+  el.textContent = u ? u.toLocaleString('en-US', {month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago', timeZoneName: 'short'}) : '—';
+});
+dash.draw('asof-list', (el) => {
+  const one = (id, f) => { const d = dash.data(id); return d.status === 'ok' && Array.isArray(d.data) && d.data[0] ? d.data[0][f] : null; };
+  const m = dash.data('manifest');
+  const acs = m.status === 'ok' && m.data && m.data.acs_year ? Number(m.data.acs_year) : null;
+  const b = dash.data('bds_entry_exit');
+  const bdsYear = b.status === 'ok' && Array.isArray(b.data) && b.data.length ? d3.max(b.data, (r) => Number(r.year)) : null;
+  const items = [
+    ['Unemployment and labor force', 'BLS, monthly', one('region', 'period')],
+    ['Businesses, jobs and wages', 'BLS, quarterly', one('business', 'est_period')],
+    ['Population, income and education', 'Census ACS, yearly', acs ? (acs - 4) + ' to ' + acs : null],
+    ['Business openings and closings', 'Census BDS, yearly', bdsYear ? String(bdsYear) : null],
+    ['Top employers and county climate', 'TNECD county profiles', 'December 2026']
+  ];
+  el.replaceChildren(...items.map(([what, src, when]) => {
+    const li = document.createElement('li');
+    const w = document.createElement('b'); w.textContent = what + ': ';
+    const s2 = document.createElement('span'); s2.textContent = ' (' + src + ')';
+    li.append(w, document.createTextNode(when || '—'), s2);
+    return li;
+  }));
+});
+</script>
+<script>
+dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bds_entry_exit', 'manifest']);
 </script>
 </body>
 </html>
