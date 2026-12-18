@@ -301,8 +301,8 @@
     const d = get('popest'); if (!d) return empty(box, 'popest');
     const R = mine(d.rows), rows = [];
     const at = (y) => sum(R.filter((r) => r.year === y), 'population');
-    for (let y = 2021; y <= d.vintage; y++) rows.push({year: y, net: at(y) - at(y - 1)});
-    yearBars(box, rows, [{k: 'net', label: 'Net population change', color: 'var(--nova-orange)'}], 'signed', 'Net population change by year');
+    for (let y = 2020; y <= d.vintage; y++) rows.push({year: y, pop: at(y), note: y > 2020 ? 'Change from ' + (y - 1) + ': ' + f('signed', at(y) - at(y - 1)) : 'Starting point'});
+    yearBars(box, rows, [{k: 'pop', label: 'Population', color: 'var(--nova-orange)'}], 'int', 'Total population by year');
   });
   dash.draw('pop-rows', (tb) => {
     const d = get('popest'); if (!d) return;
