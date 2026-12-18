@@ -158,46 +158,68 @@
     ht.append(btns);
     head.append(img, ht);
 
-    const grid = el('div', 'smtn-profile-grid');
-    METRICS.forEach((m) => {
-      const card = el('div', 'smtn-profile-stat');
-      card.append(el('div', 'smtn-k-label', m.label + (m.k.startsWith('apps') && m.k !== 'apps_growth' ? ` (${r.apps_year})` : '')));
-      card.append(el('div', 'smtn-profile-val', fmt(m.fmt, r[m.k])));
-      const rk = r['rank_' + m.k];
-      if (rk) {
-        const rib = el('span', 'smtn-rank' + (rk <= 3 ? ' is-top' : ''), `#${rk} of 13`);
-        rib.title = m.low ? 'Rank among the 13 counties (1 = lowest)' : 'Rank among the 13 counties (1 = highest)';
-        card.append(rib);
-      }
-      grid.append(card);
+    const byKey = Object.fromEntries(METRICS.map((m) => [m.k, m]));
+    const GROUPS = [
+      ['People and income', 'is-orange', ['population', 'unemployment_rate', 'median_hh_income', 'per_capita_income', 'bachelors', 'median_home_value']],
+      ['Businesses and jobs', 'is-green', ['establishments', 'est_per_1k', 'est_change_pct', 'private_jobs']],
+      ['New business applications, ' + r.apps_year, 'is-green', ['apps', 'apps_per_1k', 'apps_growth']]
+    ];
+    const groups = GROUPS.map(([title, tone, keys]) => {
+      const wrap = el('div', 'smtn-profile-group');
+      wrap.append(el('h3', 'smtn-h3', title));
+      const grid = el('div', 'smtn-profile-grid');
+      keys.forEach((k) => {
+        const m = byKey[k];
+        const card = el('div', 'smtn-card smtn-profile-stat ' + tone);
+        card.append(el('div', 'smtn-k-label', m.label));
+        card.append(el('div', 'smtn-k-val', fmt(m.fmt, r[m.k])));
+        const rk = r['rank_' + m.k];
+        if (rk) {
+          const sub = el('div', 'smtn-k-sub smtn-rank-line' + (rk <= 3 ? ' is-top' : ''), `Ranks #${rk} of 13 counties`);
+          sub.title = m.low ? 'Rank among the 13 counties (1 = lowest)' : 'Rank among the 13 counties (1 = highest)';
+          card.append(sub);
+        }
+        grid.append(card);
+      });
+      wrap.append(grid);
+      return wrap;
     });
 
-    const cols = el('div', 'smtn-profile-cols');
-    const emp = el('div', 'smtn-profile-list');
-    emp.append(el('h4', null, 'Largest employers'));
-    const ol = el('ol');
+    const cols = el('div', 'smtn-two smtn-profile-cols');
+    const emp = el('div', 'smtn-card');
+    emp.append(el('h3', 'smtn-h3', 'Largest employers'));
+    const et = el('table', 'smtn-table');
+    const eh = el('tr'); eh.append(el('th', null, 'Employer'), el('th', null, 'Est. employees')); et.append(el('thead')); et.firstChild.append(eh);
+    const eb = el('tbody');
     (ok('tnecd_employers') || []).filter((e) => e.fips === pick).sort((a, b) => b.employees - a.employees).slice(0, 6)
-      .forEach((e) => { const li = el('li'); li.append(el('span', null, e.employer), el('b', null, fmt('int', e.employees))); ol.append(li); });
-    emp.append(ol, el('div', 'smtn-k-sub', 'Estimated employees, TNECD'));
-    const fac = el('div', 'smtn-profile-list');
-    fac.append(el('h4', null, 'Business climate'));
+      .forEach((e) => { const tr = el('tr'); tr.append(el('td', null, e.employer), el('td', null, fmt('int', e.employees))); eb.append(tr); });
+    et.append(eb);
+    emp.append(et, el('p', 'smtn-k-sub smtn-profile-src', 'Source: TNECD county profile'));
+    const fac = el('div', 'smtn-card');
+    fac.append(el('h3', 'smtn-h3', 'Business climate'));
     const f = (ok('tnecd_facts') || []).find((x) => x.fips === pick) || {};
-    const dl = el('dl');
+    const ft = el('table', 'smtn-table');
+    const fb = el('tbody');
     [['Property tax (per $100)', f.property_tax_rate != null ? '$' + Number(f.property_tax_rate).toFixed(2) : '—'],
      ['County sales tax', f.sales_tax_rate != null ? Number(f.sales_tax_rate).toFixed(2) + '%' : '—'],
      ['Median hourly wage', f.median_hourly_wage != null ? '$' + Number(f.median_hourly_wage).toFixed(2) : '—'],
      ['High school graduation', f.hs_grad_rate != null ? Number(f.hs_grad_rate).toFixed(1) + '%' : '—'],
      ['Interstate access', f.interstate || '—'],
      ['Nearest airport', f.nearest_airport ? `${f.nearest_airport} (${f.airport_miles} mi)` : '—'],
-     ['Average commute', f.commute_minutes != null ? f.commute_minutes + ' minutes' : '—']].forEach(([k, v]) => { dl.append(el('dt', null, k), el('dd', null, v)); });
-    fac.append(dl, el('div', 'smtn-k-sub', 'TNECD county profile'));
+     ['Average commute', f.commute_minutes != null ? f.commute_minutes + ' minutes' : '—']].forEach(([k, v]) => { const tr = el('tr'); tr.append(el('td', null, k), el('td', null, v)); fb.append(tr); });
+    ft.append(fb);
+    fac.append(ft, el('p', 'smtn-k-sub smtn-profile-src', 'Source: TNECD county profile'));
     cols.append(emp, fac);
-    const cta = el('p', 'smtn-profile-cta');
-    const a = el('a', null, 'Talk to a NOVA mentor about starting or growing a business in ' + name);
+    const cta = el('aside', 'smtn-cta smtn-profile-cta');
+    const msg = el('div');
+    msg.append(el('b', null, 'Starting or growing a business in ' + name + '? '), document.createTextNode('NOVA offers free one-on-one mentoring.'));
+    const links = el('div', 'smtn-cta-links');
+    const a = el('a', 'smtn-cta-btn', 'Get free mentoring');
     a.href = 'https://novaec.org/mentoring/';
     a.target = '_top';
-    cta.append(a);
-    box.replaceChildren(head, grid, cols, cta);
+    links.append(a);
+    cta.append(msg, links);
+    box.replaceChildren(head, ...groups, cols, cta);
   });
   window.addEventListener('afterprint', () => document.body.classList.remove('print-profile'));
 
