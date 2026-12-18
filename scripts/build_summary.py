@@ -133,11 +133,19 @@ def main():
             ("top_employers", "Largest employers (TNECD)", None)]
 
     # CSV
+    def cell(v):
+        # Whole numbers without a trailing ".0" (52237, not 52237.0).
+        if v is None:
+            return ""
+        if isinstance(v, float) and v.is_integer():
+            return int(v)
+        return v
+
     with open(os.path.join(DATA, "counties.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["fips"] + [k for k, _, _ in cols])
         for r in rows:
-            w.writerow(["47" + r["fips"]] + ["" if r.get(k) is None else r.get(k) for k, _, _ in cols])
+            w.writerow(["47" + r["fips"]] + [cell(r.get(k)) for k, _, _ in cols])
 
     # Markdown
     md = [f"# Southern Middle Tennessee Regional Dashboard: key facts", "",
