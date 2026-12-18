@@ -23,7 +23,7 @@
   dash.loader('qcew_history', {fn: blsRows});
 
   /* ---------- Trends for the selected area ---------- */
-  dash.calc('trends', {inputs: ['laus_history', 'qcew_history', 'bfs_apps', 'nes'], fn: (laus, qcew, apps, nes) => {
+  dash.calc('trends', {inputs: ['laus_history', 'qcew_history', 'bfs_apps', 'nes', 'popest', 'acs_history'], fn: (laus, qcew, apps, nes, popest, acsH) => {
     const pick = dash.params().county || '';
     const sum = (rows, test) => {
       const by = {};
@@ -47,7 +47,26 @@
     const nb = {};
     (nes || []).forEach((r) => { if (r.naics === '00' && r.fips !== '000' && (!pick || r.fips === pick) && r.businesses !== null) nb[r.year] = (nb[r.year] || 0) + Number(r.businesses); });
     const nesSeries = Object.keys(nb).map(Number).sort().map((y) => ({t: y, label: String(y), v: nb[y]}));
-    return {ur, lf: lf.map((d) => ({t: d.t, label: d.label, v: d.v})), est, jobs, apps: ap, nes: nesSeries};
+    // Population (Census July 1 estimates), summed over the selected counties
+    const pb = {};
+    ((popest && popest.rows) || []).forEach((r) => { if (r.fips !== '000' && r.fips !== '999' && r.fips.length === 3 && (!pick || r.fips === pick) && r.population != null) { pb[r.year] = pb[r.year] || {v: 0, n: 0}; pb[r.year].v += Number(r.population); pb[r.year].n++; } });
+    const pn = d3.max(Object.values(pb), (d) => d.n) || 0;
+    const pop = Object.keys(pb).map(Number).sort().filter((y) => pb[y].n === pn).map((y) => ({t: y, label: String(y), v: pb[y].v}));
+    // ACS 5-year history, combined the same way as the headline: income per person weighted by population,
+    // home value by occupied homes, age by population. Label is the last year of each 5-year period.
+    const pci = [], mhv = [], age = [];
+    Object.keys((acsH && acsH.years) || {}).map(Number).sort().forEach((y) => {
+      const t = acsH.years[String(y)]; if (!Array.isArray(t) || t.length < 2) return;
+      const h = t[0], ix = (k) => h.indexOf(k);
+      const rows = t.slice(1).filter((r) => !pick || r[ix('county')] === pick);
+      let P = 0, I = 0, O = 0, V = 0, A = 0;
+      rows.forEach((r) => { const p = +r[ix('B01003_001E')], o = +r[ix('B25003_001E')]; P += p; I += p * +r[ix('B19301_001E')]; O += o; V += o * +r[ix('B25077_001E')]; A += p * +r[ix('B01002_001E')]; });
+      if (!rows.length || !P) return;
+      pci.push({t: y, label: String(y), v: Math.round(I / P)});
+      if (O) mhv.push({t: y, label: String(y), v: Math.round(V / O)});
+      age.push({t: y, label: String(y), v: Math.round(A / P * 10) / 10});
+    });
+    return {ur, lf: lf.map((d) => ({t: d.t, label: d.label, v: d.v})), est, jobs, apps: ap, nes: nesSeries, pop, pci, mhv, age};
   }});
 
   // Percent change over the last N years for a trend series (annual t = year; quarterly/monthly t = year*100 + period)
@@ -78,7 +97,7 @@
     const first = pts[0], last = pts[pts.length - 1];
     svg.attr('aria-label', `${first.label}: ${fmt(kind, first.v)}, ${last.label}: ${fmt(kind, last.v)}`);
     const up = last.v >= first.v, good = box.dataset.lowerBetter ? !up : up;
-    const color = good ? 'var(--nova-green)' : 'var(--nova-orange)';
+    const color = box.dataset.neutral ? 'var(--nova-deep)' : good ? 'var(--nova-green)' : 'var(--nova-orange)';
     svg.append('path').datum(pts).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 1.8).attr('d', d3.line().x((d, i) => x(i)).y((d) => y(d.v)).curve(d3.curveMonotoneX));
     const dot = svg.append('circle').attr('r', 2.8).attr('fill', color).attr('cx', x(pts.length - 1)).attr('cy', y(last.v));
     // Short period names: "2nd Quarter 2021" -> "Q2 2021", "June 2021" -> "Jun 2021"
