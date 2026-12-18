@@ -276,7 +276,7 @@
   window.smtnAppYear = null;
   window.smtnAppMode = 'per1k';
   dash.draw('appmap', (box) => {
-    const g = ok('geo'), apps = ok('bfs_apps'), prof = ok('acs_profile');
+    const g = ok('geo'), apps = ok('bfs_apps'), prof = ok('profile');
     if (!g || !apps || !prof) { box.replaceChildren(el('div', 'smtn-note', '—')); return; }
     const years = Array.from(new Set(apps.map((r) => r.year))).sort();
     const yr = window.smtnAppYear || years[years.length - 1];

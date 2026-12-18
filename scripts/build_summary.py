@@ -64,6 +64,13 @@ def collect():
                 c[f]["median_household_income"] = num(r.get("DP03_0062E"))
                 c[f]["per_capita_income"] = num(r.get("DP03_0088E"))
                 c[f]["median_home_value"] = num(r.get("DP04_0089E"))
+    # Population: use the latest July 1 Census population estimate, so the summary matches the page.
+    pe = load("popest")
+    if pe and pe.get("rows"):
+        for r in pe["rows"]:
+            if r.get("year") == pe.get("vintage") and r.get("fips") in c:
+                c[r["fips"]]["population"] = r["population"]
+        meta["pop_year"] = pe.get("vintage")
     man = load("manifest") or {}
     meta["acs_year"] = man.get("acs_year")
     meta["checked"] = man.get("updated")
@@ -120,7 +127,7 @@ def main():
     acs_span = f"{acs - 4} to {acs}" if acs else "latest"
     checked = (meta.get("checked") or datetime.datetime.now(datetime.timezone.utc).isoformat())[:10]
     lead = (f"The 13 Southern Middle Tennessee counties served by the NOVA Entrepreneur Center are home to "
-            f"{fmt(t['population'])} residents (Census ACS {acs_span}) and {fmt(t['private_businesses'])} private "
+            f"{fmt(t['population'])} residents (Census estimate, July {meta.get('pop_year', 'latest')}) and {fmt(t['private_businesses'])} private "
             f"businesses with employees (BLS, {meta.get('qcew_period', 'latest quarter')}). The regional unemployment "
             f"rate was {fmt(t['unemployment_rate'], 'pct')} in {meta.get('laus_period', 'the latest month')} (BLS, not "
             f"seasonally adjusted). In {meta.get('bfs_year', 'the latest year')}, "
@@ -179,7 +186,7 @@ def main():
              f'</tbody></table></div>\n'
              f'    <p class="smtn-note">Download: <a href="data/counties.csv">counties.csv</a> · <a href="summary.md">summary.md</a> · <a href="llms.txt">llms.txt</a></p>\n'
              f'    </details>\n  </section>')
-    p = os.path.join(ROOT, "index.html")
+    p = os.path.join(ROOT, os.environ.get("SUMMARY_PAGE", "index.html"))
     s = open(p).read()
     a, b = "<!-- SUMMARY:START -->", "<!-- SUMMARY:END -->"
     if a in s and b in s:
