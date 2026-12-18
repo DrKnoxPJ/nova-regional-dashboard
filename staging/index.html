@@ -271,7 +271,6 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 
   <div class="smtn-selbar" data-draw="selbar" hidden></div>
 
-
   <section class="smtn-sec smtn-card" id="map">
     <div class="smtn-maphead">
       <div>
@@ -315,6 +314,17 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
       <div class="smtn-card" id="k-self"><div class="smtn-k-label">Self-employed businesses, no payroll</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="business" data-field="nes_businesses" data-row="0" data-fmt="int"></div><div class="smtn-k-sub">Census, <span data-draw="kpi" data-source="business" data-field="nes_year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-spark" data-draw="spark" data-series="nes" data-fmt="int"></div></div>
       <div class="smtn-card" id="k-self-new"><div class="smtn-k-label">Net new self-employed businesses</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="business" data-field="nes_change" data-row="0" data-fmt="signed"></div><div class="smtn-k-sub"><span data-draw="kpi" data-source="business" data-field="nes_prev_year" data-row="0" data-fmt="text">&mdash;</span> to <span data-draw="kpi" data-source="business" data-field="nes_year" data-row="0" data-fmt="text">&mdash;</span>, Census</div></div>
     </div>
+  </section>
+
+  <section class="smtn-sec smtn-card" id="biz-apps" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0"/><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg>New business applications by year<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
+    <p class="smtn-note">Applications for a new federal employer ID number (EIN) that signal a new business, from the Census Bureau's Business Formation Statistics. <b>They include both kinds of business:</b> ones that will run a payroll and self-employed owners with no employees, as long as the owner applied for an EIN. A sole owner who never applies for an EIN is not counted. The latest year is 2025.</p>
+    <div class="smtn-grid smtn-dyn-kpis">
+      <div class="smtn-card" id="k-apps"><div class="smtn-k-label">Applications in <span data-draw="kpi" data-source="bfs_latest" data-field="year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="applications" data-row="0" data-fmt="int"></div><div class="smtn-k-sub"><span data-draw="kpi" data-source="bfs_latest" data-field="change_pct" data-row="0" data-fmt="spct">&mdash;</span> vs. the year before</div><div class="smtn-spark" data-draw="spark" data-series="apps" data-fmt="int"></div></div>
+      <div class="smtn-card" id="k-apps-1k"><div class="smtn-k-label">Applications per 1,000 residents</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="per_1k" data-row="0" data-fmt="dec1"></div><div class="smtn-k-sub">Startup activity rate</div></div>
+      <div class="smtn-card" id="k-apps-5y"><div class="smtn-k-label">Change since <span data-draw="kpi" data-source="bfs_latest" data-field="base_year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="change_5y_pct" data-row="0" data-fmt="spct"></div><div class="smtn-k-sub">Five years earlier</div></div>
+    </div>
+    <div class="smtn-dyn-chart" data-draw="appchart" data-source="bfs_by_year"></div>
   </section>
 
   <section id="focus" class="smtn-focus" aria-label="NOVA focus sectors">
@@ -375,17 +385,6 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     </div>
     <h3 class="smtn-h3">By county, past five fiscal years</h3><div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Loans</th><th>Loan dollars</th><th>Average loan</th><th>Jobs supported</th><th>Loans per 10,000 residents</th></tr></thead><tbody data-draw="sba-rows"></tbody></table></div>
     <h3 class="smtn-h3">Most active lenders, past five fiscal years</h3><div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>Lender</th><th>Program</th><th>Loans</th><th>Loan dollars</th></tr></thead><tbody data-draw="sba-lenders"></tbody></table></div>
-  </section>
-
-  <section class="smtn-sec smtn-card" id="biz-apps" data-embeddable>
-    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0"/><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg>New business applications by year<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
-    <p class="smtn-note">Applications for a new federal employer ID number (EIN) that signal a new business, from the Census Bureau's Business Formation Statistics. <b>They include both kinds of business:</b> ones that will run a payroll and self-employed owners with no employees, as long as the owner applied for an EIN. A sole owner who never applies for an EIN is not counted. The latest year is 2025.</p>
-    <div class="smtn-grid smtn-dyn-kpis">
-      <div class="smtn-card" id="k-apps"><div class="smtn-k-label">Applications in <span data-draw="kpi" data-source="bfs_latest" data-field="year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="applications" data-row="0" data-fmt="int"></div><div class="smtn-k-sub"><span data-draw="kpi" data-source="bfs_latest" data-field="change_pct" data-row="0" data-fmt="spct">&mdash;</span> vs. the year before</div><div class="smtn-spark" data-draw="spark" data-series="apps" data-fmt="int"></div></div>
-      <div class="smtn-card" id="k-apps-1k"><div class="smtn-k-label">Applications per 1,000 residents</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="per_1k" data-row="0" data-fmt="dec1"></div><div class="smtn-k-sub">Startup activity rate</div></div>
-      <div class="smtn-card" id="k-apps-5y"><div class="smtn-k-label">Change since <span data-draw="kpi" data-source="bfs_latest" data-field="base_year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="change_5y_pct" data-row="0" data-fmt="spct"></div><div class="smtn-k-sub">Five years earlier</div></div>
-    </div>
-    <div class="smtn-dyn-chart" data-draw="appchart" data-source="bfs_by_year"></div>
   </section>
 
   <section class="smtn-sec smtn-card" id="startup-map" data-embeddable>
