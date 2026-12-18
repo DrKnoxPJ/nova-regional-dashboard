@@ -416,7 +416,7 @@
     perry: ['Perry County Courthouse, Linden', 'SBaker43', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/', 'File:TN-PE-County_Courthouse-IMG_1279.jpg'],
     wayne: ['Wayne County Courthouse, Waynesboro', 'Brian Stansberry', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'File:Wayne-County-Courthouse-E-tn1.jpg']
   };
-  const REGION = ['Farm fields near Cowan, Franklin County', 'Brian Stansberry', 'CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/', 'File:Franklin-County-fields-tn2.jpg'];
+  const REGION = ['Farm near Wartrace, Bedford County', 'Brian Stansberry', 'CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/', 'File:Bedford-County-farm-fields-tn1.jpg'];
   const NAME = {'003': 'bedford', '031': 'coffee', '051': 'franklin', '055': 'giles', '081': 'hickman', '099': 'lawrence', '101': 'lewis', '103': 'lincoln', '117': 'marshall', '119': 'maury', '127': 'moore', '135': 'perry', '181': 'wayne'};
   window.smtnPhotoCredit = (fips) => C[NAME[fips]];
   const credit = (c) => {
@@ -465,4 +465,61 @@
     parts.push(document.createTextNode('.'));
     box.replaceChildren(...parts);
   });
+})();
+
+/* ---------- Sortable table columns (click a header: high to low, click again: low to high) ---------- */
+(function () {
+  const parse = (t) => {
+    t = (t || '').trim();
+    if (!t || t === '—' || /not disclosed/i.test(t)) return null;
+    const m = t.replace(/[$,*%+]/g, '').match(/^(-?\d+(?:\.\d+)?)\s*([KMB])?/i);
+    if (!m) return t.toLowerCase();
+    const mult = {k: 1e3, m: 1e6, b: 1e9}[(m[2] || '').toLowerCase()] || 1;
+    return Number(m[1]) * mult;
+  };
+  const apply = (table) => {
+    const st = table._sort;
+    const tb = table.tBodies[0];
+    if (!st || !tb) return;
+    const rows = Array.from(tb.rows);
+    const pinned = rows.filter((r) => r.classList.contains('is-total'));
+    const rest = rows.filter((r) => !r.classList.contains('is-total'));
+    rest.sort((a, b) => {
+      const x = parse(a.cells[st.col] && a.cells[st.col].textContent), y = parse(b.cells[st.col] && b.cells[st.col].textContent);
+      if (x === null && y === null) return 0;
+      if (x === null) return 1;
+      if (y === null) return -1;
+      const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y));
+      return st.dir === 'desc' ? -c : c;
+    });
+    tb.append(...pinned, ...rest);
+    if (table._obs) table._obs.takeRecords();
+  };
+  const setup = (table) => {
+    if (table._sortable || !table.tHead) return;
+    table._sortable = true;
+    const ths = Array.from(table.tHead.rows[0].cells);
+    ths.forEach((th, i) => {
+      th.classList.add('smtn-sortable');
+      th.tabIndex = 0;
+      th.setAttribute('role', 'button');
+      th.title = 'Sort by ' + th.textContent.trim();
+      const go = () => {
+        const cur = table._sort;
+        const isText = i === 0 || /county|employer|city|industry|interstate|airport/i.test(th.textContent) && !/miles|minutes|rate|tax/i.test(th.textContent);
+        const dir = cur && cur.col === i ? (cur.dir === 'desc' ? 'asc' : 'desc') : (isText ? 'asc' : 'desc');
+        table._sort = {col: i, dir};
+        ths.forEach((h) => { h.removeAttribute('aria-sort'); h.classList.remove('is-asc', 'is-desc'); });
+        th.setAttribute('aria-sort', dir === 'desc' ? 'descending' : 'ascending');
+        th.classList.add(dir === 'desc' ? 'is-desc' : 'is-asc');
+        apply(table);
+      };
+      th.addEventListener('click', go);
+      th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+    if (table.tBodies[0]) { table._obs = new MutationObserver(() => apply(table)); table._obs.observe(table.tBodies[0], {childList: true}); }
+  };
+  const all = () => document.querySelectorAll('main .smtn-table').forEach(setup);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', all); else all();
+  setTimeout(all, 1500);
 })();
