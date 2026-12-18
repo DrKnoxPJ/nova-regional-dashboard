@@ -209,6 +209,19 @@ def main():
     except Exception as e:
         errors.append(f"QCEW trend: {scrub(e)}")
 
+    # Five-year history for the trend lines: unemployed (04) and labor force (06), monthly
+    hist = [f"LAUCN{STATE}{c}00000000{m}" for m in ("04", "06") for c in COUNTIES]
+    try:
+        write("laus_history", bls(hist, year - 5, year, latest_only=False))
+    except Exception as e:
+        errors.append(f"LAUS history: {scrub(e)}")
+
+    # Five-year history of private businesses (2) and jobs (1), quarterly
+    try:
+        write("qcew_history", bls(trend, year - 5, year, latest_only=False))
+    except Exception as e:
+        errors.append(f"QCEW history: {scrub(e)}")
+
     # BLS QCEW by sector, latest: employees (1), establishments (2), total wages in thousands (3)
     ind = [f"ENU{STATE}{c}{t}05{s}" for t in ("1", "2", "3") for s in SECTORS for c in COUNTIES]
     for i in range(0, len(ind), 50):
@@ -228,7 +241,7 @@ def main():
                        "acs_year": acs_year, "errors": errors})
     if errors:
         print("Some datasets failed and kept their previous file:", *errors, sep="\n  ")
-        sys.exit(1 if len(errors) >= 13 else 0)
+        sys.exit(1 if len(errors) >= 15 else 0)
 
 
 if __name__ == "__main__":
