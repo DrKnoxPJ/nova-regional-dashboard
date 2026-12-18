@@ -37,7 +37,7 @@ You can also embed the page inside a WordPress page with an iframe.
 
 - Unemployment and labor force (BLS LAUS): monthly
 - Businesses, jobs and wages (BLS QCEW): quarterly, about five to six months after each quarter
-- Population, income, education, self-employment (Census ACS 5-year): yearly, usually in December
+- Population, income, education (Census ACS 5-year): yearly, usually in December
 - New business applications (Census Business Formation Statistics): yearly; the latest release covers 2025
 - Government jobs (BLS QCEW, federal, state and local): quarterly
 - Self-employed businesses (Census Nonemployer Statistics): yearly, about two years behind
