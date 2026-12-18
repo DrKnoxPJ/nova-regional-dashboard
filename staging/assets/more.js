@@ -479,19 +479,33 @@
   ]);
   dash.draw('focus-ag', (box) => card(box, 'Agriculture and agtech', agFact()));
 
+  /* Icons for the third focus card, one per kind of fact (64x64, same style as the other cards). */
+  const ICONS = {
+    employers: '<rect width="64" height="64" rx="12" fill="#145233"/><path d="M14 52V16h22v36z" fill="#FCFBF0"/><path d="M36 52V28h14v24z" fill="#FCFBF0" opacity=".8"/><g fill="#145233"><rect x="18" y="20" width="5" height="5"/><rect x="27" y="20" width="5" height="5"/><rect x="18" y="29" width="5" height="5"/><rect x="27" y="29" width="5" height="5"/><rect x="18" y="38" width="5" height="5"/><rect x="27" y="38" width="5" height="5"/><rect x="40" y="32" width="6" height="4"/><rect x="40" y="40" width="6" height="4"/></g><rect x="22" y="45" width="6" height="7" fill="#FF8200"/><rect x="10" y="52" width="44" height="3" fill="#FCFBF0"/>',
+    people: '<rect width="64" height="64" rx="12" fill="#1F7A3D"/><circle cx="20" cy="24" r="6" fill="#FCFBF0" opacity=".8"/><path d="M9 46c0-7 5-12 11-12s11 5 11 12z" fill="#FCFBF0" opacity=".8"/><circle cx="44" cy="24" r="6" fill="#FCFBF0" opacity=".8"/><path d="M33 46c0-7 5-12 11-12s11 5 11 12z" fill="#FCFBF0" opacity=".8"/><circle cx="32" cy="22" r="7" fill="#FCFBF0"/><path d="M19 50c0-8 6-14 13-14s13 6 13 14z" fill="#FCFBF0"/><path d="M48 12l6 6h-4v6h-4v-6h-4z" fill="#FF8200"/>',
+    loans: '<rect width="64" height="64" rx="12" fill="#145233"/><path d="M32 10l22 11H10z" fill="#FCFBF0"/><rect x="10" y="21" width="44" height="3" fill="#FCFBF0"/><g fill="#FCFBF0"><rect x="14" y="26" width="5" height="18"/><rect x="24" y="26" width="5" height="18"/><rect x="35" y="26" width="5" height="18"/><rect x="45" y="26" width="5" height="18"/></g><rect x="10" y="45" width="44" height="4" fill="#FCFBF0"/><circle cx="46" cy="48" r="9" fill="#FF8200"/><text x="46" y="52.5" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#145233">$</text>',
+  };
+  const setIcon = (box, key) => {
+    const svg = box.parentElement && box.parentElement.querySelector('svg'); if (!svg) return;
+    if (!svg.dataset.space) svg.dataset.space = svg.innerHTML;
+    const want = key && ICONS[key] ? key : 'space';
+    if (svg.dataset.icon === want) return;
+    svg.innerHTML = want === 'space' ? svg.dataset.space : ICONS[want];
+    svg.dataset.icon = want;
+  };
   const thirdFact = rotate([
     () => { const p = pick(); if (p && !SPACE.includes(p)) return null;
       return {title: 'Space and aerospace', parts: [T(p ? 'Arnold Air Force Base (AEDC) sits in ' + (p === '031' ? 'Coffee and Franklin counties, next to Tullahoma' : 'Franklin and Coffee counties, next to Tullahoma') + ', with the UT Space Institute nearby'
         : 'Home to Arnold Air Force Base (AEDC) and the UT Space Institute in the Tullahoma area')]}; },
     () => { const E = mine(get('tnecd_employers') || []).sort((a, b) => (pick() ? a.rank - b.rank : b.employees - a.employees)).slice(0, 2);
       if (!E.length) return null;
-      return {title: 'Largest employers', parts: [...E.flatMap((e, i) => [T(i ? ' and ' : ''), B(e.employer), T(' (' + f('int', e.employees) + (pick() ? '' : ', ' + e.county) + ')')]), T(', from TNECD')]}; },
+      return {title: 'Largest employers', icon: 'employers', parts: [...E.flatMap((e, i) => [T(i ? ' and ' : ''), B(e.employer), T(' (' + f('int', e.employees) + (pick() ? '' : ', ' + e.county) + ')')]), T(', from TNECD')]}; },
     () => { const d = get('popest'); if (!d) return null; const R = mine(d.rows), first = Math.min(...R.map((r) => r.year));
       const now = sum(R.filter((r) => r.year === d.vintage), 'population'), then = sum(R.filter((r) => r.year === first), 'population');
       if (!now || !then || first === d.vintage) return null;
-      return {title: 'A growing place', parts: [B(f('int', now)), T(' residents in ' + d.vintage + ', '), B(f('signed', now - then)), T(' since ' + first + ' (Census estimates)')]}; },
+      return {title: 'A growing place', icon: 'people', parts: [B(f('int', now)), T(' residents in ' + d.vintage + ', '), B(f('signed', now - then)), T(' since ' + first + ' (Census estimates)')]}; },
     () => { const L = sbaRows(), fy = lastFY(); if (!L || !fy) return null; const five = L.filter((r) => r.fy > fy - 5); if (!five.length) return null;
-      return {title: 'SBA-backed lending', parts: [B(f('int', five.length)), T(' SBA 7(a) and 504 loans worth '), B(f('usdShort', sum(five, 'amount'))), T(' in fiscal ' + (fy - 4) + ' to ' + fy)]}; },
+      return {title: 'SBA-backed lending', icon: 'loans', parts: [B(f('int', five.length)), T(' SBA 7(a) and 504 loans worth '), B(f('usdShort', sum(five, 'amount'))), T(' in fiscal ' + (fy - 4) + ' to ' + fy)]}; },
   ]);
-  dash.draw('focus-third', (box) => card(box, 'Space and aerospace', thirdFact()));
+  dash.draw('focus-third', (box) => { const x = thirdFact(); setIcon(box, x && x.icon); card(box, 'Space and aerospace', x); });
 })();
