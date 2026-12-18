@@ -67,3 +67,7 @@ If a source fails during an update, the previous file is kept and the failure is
 - The "Key facts" section near the bottom is plain HTML, rewritten each week, so crawlers and AI tools that don't run JavaScript still see the current numbers.
 - `llms.txt`, `summary.md` and `data/counties.csv` give AI assistants and researchers the figures directly.
 - After you set up a custom domain, change `SITE_URL` in the workflow (or the default in `scripts/build_summary.py`) and the canonical and og: links at the top of `index.html`, then add the site to Google Search Console and submit `sitemap.xml`. Search engines only read `robots.txt` at the root of a domain, so it takes effect once the site has its own domain.
+
+## Staging (review before going live)
+
+Changes go to `staging/` first and are reviewed at https://drknoxpj.github.io/nova-regional-dashboard/staging/ (orange "Staging preview" bar, hidden from search engines, same data as the live page). After review, `python scripts/stage.py promote` copies staging to the live page. `python scripts/stage.py stage` refreshes staging from the working copy.
