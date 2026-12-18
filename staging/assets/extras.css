@@ -116,3 +116,7 @@ label.smtn-controls{max-width:100%;min-width:0}
 .smtn-tile-link:hover,.smtn-tile-link:focus-visible{text-decoration:underline}
 #headline .smtn-grid>.smtn-card,#startups .smtn-grid>.smtn-card{display:flex;flex-direction:column}
 a.smtn-tile-link.smtn-jump-link{margin-top:auto;padding:8px 0 0;border:0;background:none;box-shadow:none;align-self:flex-start;min-height:0}
+#nova-cta.smtn-cta-guide{display:grid;grid-template-columns:minmax(180px,300px) 1fr;gap:20px;align-items:center;padding:14px}
+.smtn-cta-guide .smtn-cta-img img{display:block;width:100%;height:auto;border-radius:8px}
+.smtn-cta-guide .smtn-cta-body{display:flex;flex-direction:column;gap:12px}
+@media (max-width:640px){#nova-cta.smtn-cta-guide{grid-template-columns:1fr}}
