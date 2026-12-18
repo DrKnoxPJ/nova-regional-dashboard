@@ -52,12 +52,18 @@
 #county-climate .smtn-table td:nth-last-child(-n+3),#county-climate .smtn-table th:nth-last-child(-n+3){white-space:normal}
 @media (max-width:560px){.smtn-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.smtn-profile-grid .smtn-card{padding:var(--cds-pad-md)}}
 
-.smtn-hero-photo{position:absolute;inset:0;background-size:cover;background-position:center 35%;opacity:0;transition:opacity .4s;pointer-events:none}
+.smtn-hero-photo{position:absolute;inset:0;background-size:cover;background-position:right 35%;opacity:0;transition:opacity .4s;pointer-events:none}
 .smtn-hero.has-photo .smtn-hero-photo{opacity:1}
-.smtn-hero.has-photo .smtn-hero-photo::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,5,.92) 0%,rgba(5,5,5,.78) 45%,rgba(5,5,5,.35) 100%)}
+.smtn-hero.has-photo .smtn-hero-photo::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,5,.85) 0%,rgba(5,5,5,.55) 40%,rgba(5,5,5,.05) 75%,rgba(5,5,5,.25) 100%)}
 .smtn-hero > *:not(.smtn-hero-photo){position:relative;z-index:1}
 .smtn-hero-credit{position:absolute;right:14px;top:10px;z-index:2;font-size:11px;color:rgba(252,251,240,.8);pointer-events:auto;text-shadow:0 1px 2px #000}
 .smtn-hero-credit a{color:inherit}
 .smtn-hero.has-photo .smtn-hills{opacity:.9}
 .smtn-profile-fig{margin:0}.smtn-profile-fig figcaption{margin-top:4px;font-size:11px}.smtn-profile-fig figcaption a{color:inherit}
 @media (max-width:560px){.smtn-hero-credit{top:auto;bottom:6px;left:12px;right:12px;font-size:10px}}
+
+.smtn-hero-county{position:absolute;right:28px;top:50%;transform:translateY(-60%);z-index:2;text-align:right;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 2px #000;display:flex;flex-direction:column;gap:2px;max-width:45%}
+.smtn-hero-county b{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:800;font-size:clamp(28px,4.2vw,52px);line-height:1.05;letter-spacing:-.01em}
+.smtn-hero-county span{font-size:15px;color:#FF8200;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.smtn-hero.has-photo{min-height:430px}
+@media (max-width:760px){.smtn-hero-county{top:14px;left:16px;right:16px;transform:none;max-width:none;text-align:left;flex-direction:row;align-items:baseline;gap:8px;flex-wrap:wrap}.smtn-hero-county b{font-size:24px}.smtn-hero-county span{font-size:11px}.smtn-hero.has-photo{min-height:0;padding-top:84px}.smtn-hero.has-photo .smtn-hero-photo::before{background:linear-gradient(180deg,rgba(5,5,5,.55),rgba(5,5,5,.8))}}

@@ -437,6 +437,14 @@
     if (!key) { box.style.backgroundImage = ''; hero && hero.classList.remove('has-photo'); return; }
     box.style.backgroundImage = `url("assets/counties/${key}.jpg")`;
     hero && hero.classList.add('has-photo');
+    const tag = document.createElement('div');
+    tag.className = 'smtn-hero-county';
+    const nm = document.createElement('b');
+    nm.textContent = key.charAt(0).toUpperCase() + key.slice(1) + ' County';
+    const sub = document.createElement('span');
+    sub.textContent = C[key][0].split(', ')[1] + ', Tennessee';
+    tag.append(nm, sub);
+    box.append(tag);
     const cap = document.createElement('div');
     cap.className = 'smtn-hero-credit';
     cap.append(document.createTextNode('Photo: '), credit(C[key]));
