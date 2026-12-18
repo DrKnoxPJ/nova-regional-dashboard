@@ -69,12 +69,12 @@ def write(name, obj):
 KEY_PROBLEMS = []
 
 
-def acs(year, variables, use_key=True, geo=None):
+def acs(year, variables, use_key=True, geo=None, table="profile"):
     params = {"get": variables, **(geo or {"for": "county:" + ",".join(COUNTIES), "in": "state:" + STATE})}
     key = os.environ.get("CENSUS_API_KEY", "").strip()
     if key and use_key:
         params["key"] = key
-    url = f"https://api.census.gov/data/{year}/acs/acs5/profile?" + urllib.parse.urlencode(params, safe=",:")
+    url = f"https://api.census.gov/data/{year}/acs/acs5" + (f"/{table}" if table else "") + "?" + urllib.parse.urlencode(params, safe=",:")
     req = urllib.request.Request(url, headers={"User-Agent": "nova-regional-dashboard/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
@@ -86,7 +86,7 @@ def acs(year, variables, use_key=True, geo=None):
         # Fall back to a keyless request (allowed at low volume) and flag the key in the manifest.
         if "Census key rejected as invalid; ran without it" not in KEY_PROBLEMS:
             KEY_PROBLEMS.append("Census key rejected as invalid; ran without it")
-        return acs(year, variables, use_key=False, geo=geo)
+        return acs(year, variables, use_key=False, geo=geo, table=table)
     try:
         return json.loads(text)
     except ValueError:
@@ -652,6 +652,24 @@ def main():
                                   "us": acs(acs_year, v, geo={"for": "us:1"})})
         except Exception as e:
             errors.append(f"Remote work: {scrub(e)}")
+
+    # Census ACS history for headline trend lines (detailed tables, whose codes do not change between years):
+    # population, per capita income, median home value, occupied housing units, median age.
+    # These are the same estimates as the profile values the page shows for the latest year.
+    if acs_year:
+        try:
+            v = "NAME,B01003_001E,B19301_001E,B25077_001E,B25003_001E,B01002_001E"
+            hist = {}
+            for y in range(acs_year - 5, acs_year + 1):
+                try:
+                    hist[str(y)] = acs(y, v, table="")
+                except Exception as e:
+                    if y == acs_year:
+                        raise
+            write("acs_history", {"years": hist, "_citation": {"public_url": "https://data.census.gov/table?q=B19301,B25077,B01002",
+                                                             "publisher": "U.S. Census Bureau"}})
+        except Exception as e:
+            errors.append(f"ACS history: {scrub(e)}")
 
     # BLS LAUS: unemployment rate (03), unemployed (04), labor force (06)
     laus = [f"LAUCN{STATE}{c}00000000{m}" for m in ("03", "04", "06") for c in COUNTIES]
