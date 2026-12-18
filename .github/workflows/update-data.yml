@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: update-data
@@ -32,6 +33,33 @@ jobs:
 
       - name: Write plain-text summary, CSV, llms.txt and sitemap
         run: python scripts/build_summary.py
+
+      - name: Check the new data for errors
+        id: check
+        run: |
+          set +e
+          python scripts/check_data.py
+          echo "status=$(cat check_status.txt)" >> "$GITHUB_OUTPUT"
+          cat check_report.md >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+      - name: Alert by GitHub issue (emails the repo owner)
+        if: steps.check.outputs.status == 'error' || steps.check.outputs.status == 'warning' || steps.check.outputs.status == 'new'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${{ steps.check.outputs.status }}" in
+            error) title="Data check FAILED $(date -u +%Y-%m-%d): new data not published" ;;
+            warning) title="Data check warning $(date -u +%Y-%m-%d): please review" ;;
+            *) title="New data arrived $(date -u +%Y-%m-%d)" ;;
+          esac
+          gh issue create --title "$title" --body-file check_report.md
+
+      - name: Stop if the new data is broken (keeps last week's data live)
+        if: steps.check.outputs.status == 'error'
+        run: |
+          echo "::error::Data check failed. See the issue and the job summary."
+          exit 1
 
       - name: Commit new data
         run: |
