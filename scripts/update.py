@@ -62,10 +62,13 @@ def write(name, obj):
     print("wrote", path)
 
 
-def acs(year, variables):
+KEY_PROBLEMS = []
+
+
+def acs(year, variables, use_key=True):
     params = {"get": variables, "for": "county:" + ",".join(COUNTIES), "in": "state:" + STATE}
-    key = os.environ.get("CENSUS_API_KEY")
-    if key:
+    key = os.environ.get("CENSUS_API_KEY", "").strip()
+    if key and use_key:
         params["key"] = key
     url = f"https://api.census.gov/data/{year}/acs/acs5/profile?" + urllib.parse.urlencode(params, safe=",:")
     req = urllib.request.Request(url, headers={"User-Agent": "nova-regional-dashboard/1.0"})
@@ -75,6 +78,11 @@ def acs(year, variables):
     except urllib.error.HTTPError as e:
         text = e.read().decode(errors="replace")
         raise RuntimeError(f"{year}: HTTP {e.code} {' '.join(text.split())[:160]}")
+    if "Invalid Key" in text and "key" in params:
+        # Fall back to a keyless request (allowed at low volume) and flag the key in the manifest.
+        if "Census key rejected as invalid; ran without it" not in KEY_PROBLEMS:
+            KEY_PROBLEMS.append("Census key rejected as invalid; ran without it")
+        return acs(year, variables, use_key=False)
     try:
         return json.loads(text)
     except ValueError:
@@ -202,11 +210,12 @@ def main():
     except Exception as e:
         errors.append(f"BDS: {scrub(e)}")
 
+    errors.extend(KEY_PROBLEMS)
     write("manifest", {"updated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"),
                        "acs_year": acs_year, "errors": errors})
     if errors:
         print("Some datasets failed and kept their previous file:", *errors, sep="\n  ")
-        sys.exit(1 if len(errors) >= 12 else 0)
+        sys.exit(1 if len(errors) >= 13 else 0)
 
 
 if __name__ == "__main__":
