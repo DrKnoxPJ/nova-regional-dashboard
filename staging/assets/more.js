@@ -290,36 +290,30 @@
     const v = d.vintage, R = mine(d.rows);
     const at = (y) => R.filter((r) => r.year === y);
     const p = sum(at(v), 'population'), p1 = sum(at(v - 1), 'population'), p0 = sum(at(2020), 'population');
-    const later = R.filter((r) => r.year > 2020);
-    const moved = sum(later, 'domestic_moves') + sum(later, 'international_moves');
-    const nat = sum(later, 'births') - sum(later, 'deaths');
     kpis(box, [
-      ['Population, July ' + v, f('int', p), f('signed', p - p1) + ' in the past year'],
-      ['Growth since 2020', f('spct', pct(p, p0)), f('signed', p - p0) + ' residents'],
-      ['Net people moving in', f('signed', moved), 'July 2020 to July ' + v],
-      ['Births minus deaths', f('signed', nat), 'July 2020 to July ' + v]
+      ['Population, July ' + v, f('int', p), 'Census estimate'],
+      ['Net change, past year', f('signed', p - p1), 'July ' + (v - 1) + ' to July ' + v],
+      ['Net change since 2020', f('signed', p - p0), 'July 2020 to July ' + v],
+      ['Growth since 2020', f('spct', pct(p, p0)), 'Percent change']
     ]);
   });
   dash.draw('pop-chart', (box) => {
     const d = get('popest'); if (!d) return empty(box, 'popest');
     const R = mine(d.rows), rows = [];
-    for (let y = 2021; y <= d.vintage; y++) {
-      const a = R.filter((r) => r.year === y);
-      rows.push({year: y, moves: sum(a, 'domestic_moves') + sum(a, 'international_moves'), natural: sum(a, 'births') - sum(a, 'deaths'), note: 'Total change: ' + f('signed', sum(a, 'change'))});
-    }
-    yearBars(box, rows, [{k: 'moves', label: 'Net moving in', color: 'var(--nova-orange)'}, {k: 'natural', label: 'Births minus deaths', color: 'var(--nova-deep)'}], 'signed', 'Population change by year and cause');
+    const at = (y) => sum(R.filter((r) => r.year === y), 'population');
+    for (let y = 2021; y <= d.vintage; y++) rows.push({year: y, net: at(y) - at(y - 1)});
+    yearBars(box, rows, [{k: 'net', label: 'Net population change', color: 'var(--nova-orange)'}], 'signed', 'Net population change by year');
   });
   dash.draw('pop-rows', (tb) => {
     const d = get('popest'); if (!d) return;
     const v = d.vintage;
     const row = (fips, county, R) => {
       const at = (y) => sum(R.filter((r) => r.year === y), 'population');
-      const later = R.filter((r) => r.year > 2020);
-      return {fips, county, p0: at(2020), p: at(v), mv: sum(later, 'domestic_moves') + sum(later, 'international_moves'), nat: sum(later, 'births') - sum(later, 'deaths')};
+      return {fips, county, p0: at(2020), p1: at(v - 1), p: at(v)};
     };
     const rows = NAMES.map(([fips, county]) => row(fips, county, d.rows.filter((r) => r.fips === fips)));
     const T = row(null, '13-county region', d.rows.filter((r) => r.fips !== '000'));
-    rowsTable(tb, rows, (r) => [r.county, f('int', r.p0), f('int', r.p), f('signed', r.p - r.p0), f('spct', pct(r.p, r.p0)), f('signed', r.mv), f('signed', r.nat)], T);
+    rowsTable(tb, rows, (r) => [r.county, f('int', r.p0), f('int', r.p), f('signed', r.p - r.p1), f('signed', r.p - r.p0), f('spct', pct(r.p, r.p0))], T);
   });
 
   /* ---------- 6. New homes (building permits) ---------- */
