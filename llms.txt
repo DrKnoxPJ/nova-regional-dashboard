@@ -1,0 +1,29 @@
+# Southern Middle Tennessee Regional Dashboard
+
+> Economic dashboard for the 13 rural Tennessee counties served by the NOVA Entrepreneur Center (https://novaec.org/): Bedford, Coffee, Franklin, Giles, Hickman, Lawrence, Lewis, Lincoln, Marshall, Maury, Moore, Perry and Wayne. Covers population, workforce, unemployment, income, education, businesses by industry, business openings and closings, and top employers. Refreshed weekly from public government data. Data last checked 2026-12-18.
+
+The 13 Southern Middle Tennessee counties served by the NOVA Entrepreneur Center are home to 481,695 residents (Census ACS 2020 to 2024) and 10,559 private businesses with employees (BLS, 2nd Quarter 2026). The regional unemployment rate was 3.9% in October 2026 (BLS, not seasonally adjusted). In 2023, 819 business locations opened and 609 closed (Census Business Dynamics Statistics).
+
+## Key pages
+- [Interactive dashboard](https://drknoxpj.github.io/nova-regional-dashboard/): charts, county map and tables; pick a county to filter every section
+- [Key facts in Markdown](https://drknoxpj.github.io/nova-regional-dashboard/summary.md): the current numbers for the region and each county
+- [County data (CSV)](https://drknoxpj.github.io/nova-regional-dashboard/data/counties.csv): one row per county
+
+## Raw data (JSON, updated weekly)
+- [Census ACS county profiles](https://drknoxpj.github.io/nova-regional-dashboard/data/acs_profile.json)
+- [BLS unemployment (LAUS)](https://drknoxpj.github.io/nova-regional-dashboard/data/laus.json)
+- [BLS businesses and jobs (QCEW)](https://drknoxpj.github.io/nova-regional-dashboard/data/qcew_trend.json)
+- [Census business openings and closings (BDS)](https://drknoxpj.github.io/nova-regional-dashboard/data/bds_entry_exit.json)
+- [TNECD top employers](https://drknoxpj.github.io/nova-regional-dashboard/data/tnecd_employers.json)
+- [TNECD county business climate](https://drknoxpj.github.io/nova-regional-dashboard/data/tnecd_facts.json)
+
+## About NOVA Entrepreneur Center
+- [NOVA Entrepreneur Center](https://novaec.org/): free mentoring, funding guidance and business support for founders, farmers and small business owners in Southern Middle Tennessee
+- [Mentoring](https://novaec.org/mentoring/)
+- [Events](https://novaec.org/events/)
+- [About](https://novaec.org/about/)
+
+## Notes
+- Businesses count private establishments with paid employees (BLS QCEW, Census BDS); owners with no employees are not included.
+- Census ACS figures are 5-year estimates with margins of error.
+- Please cite "NOVA Entrepreneur Center, Southern Middle Tennessee Regional Dashboard" and the original agency.

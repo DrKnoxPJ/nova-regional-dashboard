@@ -3,8 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Southern Middle Tennessee Regional Dashboard | NOVA Entrepreneur Center</title>
-<meta name="description" content="Population, workforce, income, education, startups and businesses across the 13 counties served by the NOVA Entrepreneur Center.">
+<title>Southern Middle Tennessee Economic Dashboard: Jobs, Businesses and Startups by County | NOVA Entrepreneur Center</title>
+<meta name="description" content="Free economic dashboard for the 13 Southern Middle Tennessee counties served by NOVA Entrepreneur Center: population, jobs, unemployment, income, businesses by industry, business openings and closings, and top employers. Updated weekly.">
+<link rel="canonical" href="https://drknoxpj.github.io/nova-regional-dashboard/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#050505">
+<meta name="author" content="NOVA Entrepreneur Center">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="alternate" type="text/markdown" href="summary.md" title="Key facts (Markdown)">
+<link rel="alternate" type="text/csv" href="data/counties.csv" title="County data (CSV)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NOVA Entrepreneur Center">
+<meta property="og:title" content="Southern Middle Tennessee Regional Economic Dashboard">
+<meta property="og:description" content="Free economic dashboard for the 13 Southern Middle Tennessee counties served by NOVA Entrepreneur Center: population, jobs, unemployment, income, businesses by industry, business openings and closings, and top employers. Updated weekly.">
+<meta property="og:url" content="https://drknoxpj.github.io/nova-regional-dashboard/">
+<meta property="og:image" content="https://drknoxpj.github.io/nova-regional-dashboard/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@NOVA_EntCenter">
+<meta name="twitter:title" content="Southern Middle Tennessee Regional Economic Dashboard">
+<meta name="twitter:description" content="Free economic dashboard for the 13 Southern Middle Tennessee counties served by NOVA Entrepreneur Center: population, jobs, unemployment, income, businesses by industry, business openings and closings, and top employers. Updated weekly.">
+<meta name="twitter:image" content="https://drknoxpj.github.io/nova-regional-dashboard/assets/og-image.png">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"Dataset","name":"Southern Middle Tennessee Regional Economic Dashboard","description":"Free economic dashboard for the 13 Southern Middle Tennessee counties served by NOVA Entrepreneur Center: population, jobs, unemployment, income, businesses by industry, business openings and closings, and top employers. Updated weekly.","url":"https://drknoxpj.github.io/nova-regional-dashboard/","keywords":["Southern Middle Tennessee","rural entrepreneurship","economic development","unemployment","small business","business formation","top employers","Giles County","Maury County","Lawrence County"],"isAccessibleForFree":true,"license":"https://creativecommons.org/publicdomain/zero/1.0/","spatialCoverage":{"@type":"Place","name":"Bedford, Coffee, Franklin, Giles, Hickman, Lawrence, Lewis, Lincoln, Marshall, Maury, Moore, Perry and Wayne counties, Tennessee"},"temporalCoverage":"2004/..","creator":{"@id":"https://novaec.org/#org"},"publisher":{"@id":"https://novaec.org/#org"},"isBasedOn":["https://www.census.gov/programs-surveys/acs","https://www.bls.gov/lau/","https://www.bls.gov/cew/","https://www.census.gov/programs-surveys/bds.html","https://tnecd.com/county-profiles/"],"distribution":[{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://drknoxpj.github.io/nova-regional-dashboard/data/counties.csv"},{"@type":"DataDownload","encodingFormat":"text/markdown","contentUrl":"https://drknoxpj.github.io/nova-regional-dashboard/summary.md"}]},{"@context":"https://schema.org","@type":"NGO","@id":"https://novaec.org/#org","name":"NOVA Entrepreneur Center","url":"https://novaec.org/","logo":"https://drknoxpj.github.io/nova-regional-dashboard/assets/nova-logo-white.png","description":"Free mentoring, funding guidance and business support for founders, farmers and small business owners across 13 counties of Southern Middle Tennessee.","telephone":"+1-931-240-6997","address":{"@type":"PostalAddress","streetAddress":"110 N 2nd St","addressLocality":"Pulaski","addressRegion":"TN","postalCode":"38478","addressCountry":"US"},"areaServed":"Southern Middle Tennessee","sameAs":["https://www.linkedin.com/company/nova-entrepreneur-center/","https://x.com/NOVA_EntCenter","https://www.facebook.com/NOVAEntrepreneurCenter","https://www.instagram.com/NOVA_Entrepreneur_Center"]}]</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="assets/d3.v7.9.2.min.js"></script>
@@ -35,6 +56,18 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .smtn-asof-sub{display:block;color:var(--color-fg-muted);margin-top:2px}
 .smtn-asof-list{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px 16px}
 .smtn-asof-list li span{color:var(--color-fg-muted)}
+.site-nav{max-width:1200px;margin:0 auto;padding:12px 24px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;font-size:13px}
+.site-nav a{color:var(--color-fg);text-decoration:none;font-weight:600}
+.site-nav a:hover{color:#FF8200;text-decoration:underline}
+.site-nav-links{display:flex;flex-wrap:wrap;gap:4px 16px}
+.smtn-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#050505;color:#FCFBF0;border-radius:10px;padding:16px 20px;font-size:15px;line-height:1.5}
+.smtn-cta b{color:#FF8200}
+.smtn-cta-links{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.smtn-cta a{color:#FCFBF0;font-weight:600}
+.smtn-cta .smtn-cta-btn{background:#FF8200;color:#050505;text-decoration:none;border-radius:6px;padding:8px 14px}
+.smtn-facts p{font-size:15px;line-height:1.55;max-width:90ch}
+.smtn-facts details summary{cursor:pointer;font-weight:600;font-size:13px;margin:4px 0 8px}
+.site-foot p{margin:4px 0}
 </style>
 <script>
 /* Small runtime that stands in for the Claude dashboard host: loads data/*.json,
@@ -106,7 +139,11 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 </script>
 </head>
 <body>
-<div class="page">
+<nav class="site-nav" aria-label="NOVA Entrepreneur Center">
+  <a class="site-nav-home" href="https://novaec.org/" target="_top">&larr; NOVA Entrepreneur Center</a>
+  <span class="site-nav-links"><a href="https://novaec.org/mentoring/" target="_top">Free mentoring</a><a href="https://novaec.org/events/" target="_top">Events</a><a href="https://novaec.org/the-blog/" target="_top">Blog</a><a href="https://novaec.org/subscribe/" target="_top">Subscribe</a><a href="https://novaec.org/about/" target="_top">About</a></span>
+</nav>
+<main class="page">
 <style>
 .smtn{--nova-orange:#FF8200;--nova-green:#1F7A3D;--nova-deep:#145233;--nova-black:#050505;--nova-cream:#FCFBF0;display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 .smtn h1,.smtn h2,.smtn-k-label{font-family:"Helvetica Neue",Helvetica,-apple-system,Roboto,Arial,sans-serif}
@@ -191,7 +228,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 <div class="smtn">
   <header id="overview" class="smtn-hero">
     <div class="smtn-hero-top">
-      <img class="smtn-logo" src="assets/nova-logo-white.png" alt="NOVA Entrepreneur Center">
+      <a href="https://novaec.org/" target="_top" aria-label="NOVA Entrepreneur Center home"><img class="smtn-logo" src="assets/nova-logo-white.png" alt="NOVA Entrepreneur Center" width="176" height="44"></a>
     </div>
     <div class="smtn-eyebrow">Rural Frontier Entrepreneurship &middot; Regional profile</div>
     <h1 class="smtn-title">Southern Middle Tennessee</h1>
@@ -278,6 +315,11 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
       <div><h3>Space and aerospace</h3><p>Home to Arnold Air Force Base (AEDC) and the UT Space Institute in the Tullahoma area</p></div>
     </div>
   </section>
+
+  <aside class="smtn-cta" id="nova-cta">
+    <div><b>Starting or growing a business in Southern Middle Tennessee?</b> NOVA Entrepreneur Center offers free one-on-one mentoring, funding guidance and connections across all 13 counties.</div>
+    <div class="smtn-cta-links"><a class="smtn-cta-btn" href="https://novaec.org/mentoring/" target="_top">Get free mentoring</a><a href="https://novaec.org/events/" target="_top">See upcoming events</a></div>
+  </aside>
 
   <section class="smtn-sec smtn-card" id="biz-industries">
     <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Businesses by industry<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
@@ -369,6 +411,17 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
       </table>
     </div>
   </section>
+
+  <!-- SUMMARY:START -->
+  <section id="key-facts" class="smtn-sec smtn-card smtn-facts">
+    <h2>Key facts for Southern Middle Tennessee</h2>
+    <p>The 13 Southern Middle Tennessee counties served by the NOVA Entrepreneur Center are home to 481,695 residents (Census ACS 2020 to 2024) and 10,559 private businesses with employees (BLS, 2nd Quarter 2026). The regional unemployment rate was 3.9% in October 2026 (BLS, not seasonally adjusted). In 2023, 819 business locations opened and 609 closed (Census Business Dynamics Statistics).</p>
+    <details><summary>County-by-county figures (data checked 2026-12-18)</summary>
+    <div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Population</th><th>Labor force</th><th>Unemployment rate</th><th>Median household income</th><th>Private businesses</th><th>Private jobs</th><th>Businesses opened 2023</th><th>Businesses closed 2023</th><th>Largest employers (TNECD)</th></tr></thead><tbody><tr><td>Bedford County</td><td>52,237</td><td>25,090</td><td>3.4%</td><td>$67,225</td><td>1,014</td><td>14,480</td><td>88</td><td>64</td><td>Tyson Foods, Inc. (1,600); Bedford County Schools (1,066); Marelli North America, Inc. (1,000)</td></tr><tr><td>Coffee County</td><td>59,710</td><td>27,269</td><td>3.6%</td><td>$61,505</td><td>1,502</td><td>22,737</td><td>112</td><td>101</td><td>Arnold Engineering Development Complex (2,900); Kasai North America, Inc. (610); Coffee County School District (600)</td></tr><tr><td>Franklin County</td><td>43,990</td><td>18,329</td><td>3.9%</td><td>$63,494</td><td>909</td><td>9,787</td><td>74</td><td>57</td><td>Nissan (2,100); Beyond New Horizons (1,800); Franklin County Schools (973)</td></tr><tr><td>Giles County</td><td>30,620</td><td>12,927</td><td>4.5%</td><td>$62,307</td><td>664</td><td>8,158</td><td>45</td><td>44</td><td>Giles County Board of Education (650); Frito-Lay, Inc. (585); Marelli Automotive Lighting (400)</td></tr><tr><td>Hickman County</td><td>25,436</td><td>11,952</td><td>3.4%</td><td>$68,247</td><td>382</td><td>2,829</td><td>40</td><td>26</td><td>Hickman County Schools (757); Hickman County Government (600); Turney Center (230)</td></tr><tr><td>Lawrence County</td><td>45,385</td><td>19,440</td><td>4.1%</td><td>$54,706</td><td>892</td><td>9,626</td><td>63</td><td>64</td><td>Lawrence County Board of Education (1,100); Lawrence County Government (900); Crockett Hospital (400)</td></tr><tr><td>Lewis County</td><td>12,992</td><td>6,177</td><td>4.4%</td><td>$56,285</td><td>255</td><td>2,659</td><td>26</td><td>19</td><td>Lewis County School System (350); Summertown Metals, LLC (254); Walmart Stores, Inc. (170)</td></tr><tr><td>Lincoln County</td><td>35,946</td><td>16,856</td><td>3.8%</td><td>$64,667</td><td>744</td><td>7,616</td><td>62</td><td>29</td><td>Frito-Lay North America, Inc. (1,008); Lincoln County Schools (575); Copperweld Bimetallics, LLC (543)</td></tr><tr><td>Marshall County</td><td>36,049</td><td>17,402</td><td>4.0%</td><td>$71,049</td><td>689</td><td>7,810</td><td>62</td><td>39</td><td>Marelli North America, Inc. Lewisburg Plant (650); Marshall County Board of Education (600); United Telephone Company (385)</td></tr><tr><td>Maury County</td><td>107,791</td><td>62,248</td><td>4.2%</td><td>$76,130</td><td>3,028</td><td>35,035</td><td>208</td><td>129</td><td>General Motors (3,747); Maury Regional Hospital (2,000); Maury County Public Schools (1,600)</td></tr><tr><td>Moore County</td><td>6,674</td><td>3,029</td><td>3.5%</td><td>$66,469</td><td>77</td><td>1,558</td><td>6</td><td>4</td><td>Jack Daniel Distillery (667); Brown-Forman Corporation (638); Motlow State Community College (500)</td></tr><tr><td>Perry County</td><td>8,697</td><td>2,767</td><td>5.2%</td><td>$55,972</td><td>149</td><td>1,310</td><td>13</td><td>14</td><td>NYX Linden LLC (299); Perry County School District (250); Perry County Government (150)</td></tr><tr><td>Wayne County</td><td>16,168</td><td>6,788</td><td>3.9%</td><td>$52,294</td><td>254</td><td>3,009</td><td>20</td><td>19</td><td>Wayne Halfway Home, Inc. (550); Wayne County Board of Education (400); FPMCM, LLC (300)</td></tr></tbody></table></div>
+    <p class="smtn-note">Download: <a href="data/counties.csv">counties.csv</a> · <a href="summary.md">summary.md</a> · <a href="llms.txt">llms.txt</a></p>
+    </details>
+  </section>
+  <!-- SUMMARY:END -->
 
   <details class="smtn-details" id="notes">
     <summary>About these numbers, and what comes next</summary>
@@ -1108,10 +1161,11 @@ dash.draw('dynchart', (el) => {
   el.replaceChildren(svg.node(), tip);
 });
 </script>
-</div>
+</main>
 <footer class="site-foot">
-  Data from the U.S. Census Bureau, the U.S. Bureau of Labor Statistics and the Tennessee Department of Economic and Community Development. Last updated <span id="site-updated">&mdash;</span>.
-  This product uses the Census Bureau Data API and BLS Public Data API but is not endorsed or certified by either agency.
+  <p><b><a href="https://novaec.org/" target="_top">NOVA Entrepreneur Center</a></b> · 110 N 2nd St, Pulaski, TN 38478 · <a href="tel:+19312406997">(931) 240-6997</a> · <a href="https://www.linkedin.com/company/nova-entrepreneur-center/" rel="noopener" target="_blank">LinkedIn</a> · <a href="https://www.facebook.com/NOVAEntrepreneurCenter" rel="noopener" target="_blank">Facebook</a> · <a href="https://x.com/NOVA_EntCenter" rel="noopener" target="_blank">X</a> · <a href="https://www.instagram.com/NOVA_Entrepreneur_Center" rel="noopener" target="_blank">Instagram</a></p>
+  <p>Data from the U.S. Census Bureau, the U.S. Bureau of Labor Statistics and the Tennessee Department of Economic and Community Development. Last updated <span id="site-updated">&mdash;</span>. Download the <a href="data/counties.csv">county data (CSV)</a> or the <a href="summary.md">key facts</a>.
+  This product uses the Census Bureau Data API and BLS Public Data API but is not endorsed or certified by either agency.</p>
 </footer>
 <script>
 window.smtnCountyName = function (fips) {

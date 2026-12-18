@@ -9,6 +9,7 @@ A public dashboard for the 13 counties served by the NOVA Entrepreneur Center: p
 | `index.html` | The dashboard page |
 | `assets/` | NOVA logo |
 | `data/` | Data files the page reads. `geo.json` holds the county outlines and the two `tnecd_*.json` files hold TNECD's top employers and county facts; the rest are written by the update script |
+| `scripts/build_summary.py` | Writes the plain-text key facts into the page, plus `summary.md`, `data/counties.csv`, `llms.txt` and `sitemap.xml`, so search engines and AI assistants can read the numbers |
 | `scripts/update.py` | Pulls the latest Census and BLS data, including business openings and closings (Python standard library only) |
 | `.github/workflows/update-data.yml` | Runs the update script every Monday and commits the new data |
 
@@ -50,3 +51,10 @@ If a source fails during an update, the previous file is kept and the failure is
 - BLS reports wages in thousands of dollars; the page converts them to dollars.
 - Business openings and closings count locations with paid employees, not new business registrations. Census withholds a few small-county cells (Moore County in 2014, 2018 and 2021).
 - TNECD employer headcounts are TNECD's estimates and include public employers such as schools and county government.
+
+## Search engines and AI assistants
+
+- The page carries a title, description, social-media preview image and structured data (schema.org Dataset and Organization), and links back to novaec.org throughout.
+- The "Key facts" section near the bottom is plain HTML, rewritten each week, so crawlers and AI tools that don't run JavaScript still see the current numbers.
+- `llms.txt`, `summary.md` and `data/counties.csv` give AI assistants and researchers the figures directly.
+- After you set up a custom domain, change `SITE_URL` in the workflow (or the default in `scripts/build_summary.py`) and the canonical and og: links at the top of `index.html`, then add the site to Google Search Console and submit `sitemap.xml`. Search engines only read `robots.txt` at the root of a domain, so it takes effect once the site has its own domain.

@@ -30,11 +30,14 @@ jobs:
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
         run: python scripts/update.py
 
+      - name: Write plain-text summary, CSV, llms.txt and sitemap
+        run: python scripts/build_summary.py
+
       - name: Commit new data
         run: |
           git config user.name "dashboard-bot"
           git config user.email "dashboard-bot@users.noreply.github.com"
-          git add data
+          git add data index.html summary.md llms.txt sitemap.xml
           if git diff --cached --quiet; then
             echo "No changes"
           else
