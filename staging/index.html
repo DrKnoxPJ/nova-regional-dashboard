@@ -29,7 +29,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="assets/d3.v7.9.2.min.js"></script>
-<link rel="stylesheet" href="assets/extras.css?v=20261218l">
+<link rel="stylesheet" href="assets/extras.css?v=20261218m">
 <style>
 :root{--color-fg:#1a1a1a;--color-fg-muted:#5d5d5d;--color-bg:#fafaf7;--color-panel:#ffffff;--color-border-line:#e4e2da;
 --font-anthropic-sans:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
@@ -310,11 +310,11 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   <section id="focus" class="smtn-focus" aria-label="NOVA focus sectors">
     <div class="smtn-focus-card" id="focus-mfg">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#145233"/><path d="M10 50V30l12 8v-8l12 8v-8l12 8V18h8v32z" fill="#FCFBF0"/><rect x="46" y="12" width="8" height="6" fill="#FF8200"/><rect x="15" y="42" width="5" height="5" fill="#145233"/><rect x="27" y="42" width="5" height="5" fill="#145233"/><rect x="39" y="42" width="5" height="5" fill="#145233"/></svg>
-      <div><h3>Advanced manufacturing</h3><p><b data-draw="kpi" data-source="biz_industries" data-field="establishments" data-where="key=manufacturing" data-fmt="int">&mdash;</b> manufacturers employing at least <b data-draw="kpi" data-source="biz_industries" data-field="employees" data-where="key=manufacturing" data-fmt="int">&mdash;</b> people</p></div>
+      <div data-draw="focus-mfg"><h3>Advanced manufacturing</h3><p>&mdash;</p></div>
     </div>
     <div class="smtn-focus-card" id="focus-ag">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1F7A3D"/><path d="M8 46c8-6 16-6 24 0s16 6 24 0v10H8z" fill="#145233"/><path d="M32 44V22" stroke="#FCFBF0" stroke-width="3" stroke-linecap="round"/><path d="M32 30c-8 0-12-5-12-11 7 0 12 4 12 11zM32 26c0-7 5-11 12-11 0 6-4 11-12 11z" fill="#FCFBF0"/><circle cx="50" cy="14" r="5" fill="#FF8200"/></svg>
-      <div><h3>Agriculture and agtech</h3><p><b data-draw="kpi" data-source="biz_industries" data-field="establishments" data-where="key=natural_resources" data-fmt="int">&mdash;</b> farm, forestry and mining businesses with payroll<span data-draw="focus-farms"></span></p></div>
+      <div data-draw="focus-ag"><h3>Agriculture and agtech</h3><p>&mdash;</p></div>
     </div>
     <div class="smtn-focus-card" id="focus-space">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#050505"/><circle cx="14" cy="14" r="1.5" fill="#FCFBF0"/><circle cx="50" cy="22" r="1.2" fill="#FCFBF0"/><circle cx="20" cy="48" r="1.2" fill="#FCFBF0"/><path d="M40 12c6 0 12 6 12 12L34 42l-12-12z" fill="#FCFBF0"/><circle cx="42" cy="22" r="4" fill="#050505"/><path d="M22 30l-8 2 6 6zM34 42l-2 8-6-6z" fill="#FF8200"/><path d="M24 40c-4 2-6 8-6 8s6-2 8-6z" fill="#FF8200"/></svg>
@@ -1387,8 +1387,8 @@ dash.draw('appchart', (el) => {
   el.replaceChildren(svg.node(), tip);
 });
 </script>
-<script src="assets/extras.js?v=20261218l"></script>
-<script src="assets/more.js?v=20261218l"></script>
+<script src="assets/extras.js?v=20261218m"></script>
+<script src="assets/more.js?v=20261218m"></script>
 <script>
 dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bfs_apps', 'manifest', 'laus_history', 'qcew_history', 'bfs_tn_types', 'bfs_us_industry', 'nes', 'sba_loans', 'bea', 'commuting', 'popest', 'permits', 'farms', 'broadband', 'qcew_gov_1', 'qcew_gov_2', 'qcew_gov_3']);
 </script>

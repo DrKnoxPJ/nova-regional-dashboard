@@ -430,29 +430,68 @@
     if (d && !NAMES.length) d.rows.filter((r) => r.fips !== '000' && r.year === d.vintage).sort((a, b) => a.county.localeCompare(b.county)).forEach((r) => NAMES.push([r.fips, r.county]));
   });
 
-  /* ---------- Focus cards that follow the county picker ---------- */
+  /* ---------- Focus cards: follow the county picker, and show a different
+     fact on each page load. Each card picks a random starting fact once per
+     load; a fact with no data for the selected area falls through to the next. ---------- */
   const SPACE = ['031', '051'];
-  dash.draw('focus-third', (box) => {
-    const p = pick();
+  const T = (x) => document.createTextNode(x);
+  const B = (x) => el('b', null, x);
+  const rotate = (facts) => {
+    const start = Math.floor(Math.random() * facts.length);
+    return () => { for (let i = 0; i < facts.length; i++) { const r = facts[(start + i) % facts.length](); if (r) return r; } return null; };
+  };
+  const card = (box, fallbackTitle, fact) => {
     const h = el('h3'), t = el('p');
-    if (!p || SPACE.includes(p)) {
-      h.textContent = 'Space and aerospace';
-      t.textContent = p ? 'Arnold Air Force Base (AEDC) sits in ' + (p === '031' ? 'Coffee and Franklin counties, next to Tullahoma' : 'Franklin and Coffee counties, next to Tullahoma') + ', with the UT Space Institute nearby'
-        : 'Home to Arnold Air Force Base (AEDC) and the UT Space Institute in the Tullahoma area';
-    } else {
-      const E = (get('tnecd_employers') || []).filter((r) => r.fips === p).sort((a, b) => a.rank - b.rank).slice(0, 2);
-      h.textContent = 'Largest employers';
-      if (E.length) {
-        t.append(...E.flatMap((e, i) => [i ? document.createTextNode(' and ') : document.createTextNode(''), el('b', null, e.employer), document.createTextNode(' (' + f('int', e.employees) + ')')]));
-        t.append(document.createTextNode(', from TNECD'));
-      } else t.textContent = '—';
-    }
+    h.textContent = (fact && fact.title) || fallbackTitle;
+    if (fact) t.append(...fact.parts); else t.textContent = '—';
     box.replaceChildren(h, t);
-  });
-  dash.draw('focus-farms', (box) => {
-    const d = get('farms');
-    if (!d) { box.textContent = ''; return; }
-    const n = farmVal(mine(d.rows), 'farms');
-    box.textContent = n ? ', plus ' + f('int', n) + ' farms in the ' + d.year + ' Census of Agriculture' : '';
-  });
+  };
+  const ind = (key) => { const d = get('biz_industries'); return d ? d.find((r) => r.key === key) || null : null; };
+  const beaShare = (sector) => {
+    const d = get('bea'); if (!d) return null;
+    const y = d.latest_year, R = mine(d.gdp_by_industry.filter((r) => r.year === y));
+    const S = R.filter((r) => r.sector === sector), A = R.filter((r) => r.sector === 'All industries');
+    if (!S.length || !A.length) return null;
+    const ok = S.filter((r) => r.gdp !== null);
+    if (!ok.length) return null;
+    return {year: y, gdp: sum(ok, 'gdp'), all: sum(A, 'gdp'), partial: ok.length < S.length};
+  };
+  const farmFacts = () => { const d = get('farms'); return d ? {year: d.year, R: mine(d.rows)} : null; };
+
+  const mfgFact = rotate([
+    () => { const r = ind('manufacturing'); if (!r || !r.establishments) return null; return {parts: [B(f('int', r.establishments)), ...(r.employees ? [T(' manufacturers employing at least '), B(f('int', r.employees)), T(' people')] : [T(' manufacturers with payroll (BLS does not disclose their job count here)')])]}; },
+    () => { const r = ind('manufacturing'); return r && r.avg_yearly_wage ? {parts: [T('Manufacturing jobs pay an average of '), B(f('usd', r.avg_yearly_wage)), T(' a year, per BLS payroll data')]} : null; },
+    () => { const r = ind('manufacturing'), a = ind('all'); return r && a && r.employees && a.employees ? {parts: [B(f('pct', r.employees / a.employees * 100)), T(' of private-sector jobs are in manufacturing, '), B(f('int', r.employees)), T(' in all')]} : null; },
+    () => { const g = beaShare('Manufacturing'); return g ? {parts: [T('Manufacturing added ' + (g.partial ? 'at least ' : '')), B(f('usdShort', g.gdp)), T(' to the economy in ' + g.year + ', ' + (g.partial ? 'at least ' : '')), B(f('pct', g.gdp / g.all * 100)), T(' of GDP (BEA)')]} : null; },
+  ]);
+  dash.draw('focus-mfg', (box) => card(box, 'Advanced manufacturing', mfgFact()));
+
+  const agFact = rotate([
+    () => { const r = ind('natural_resources'), F = farmFacts(); if (!r || !r.establishments) return null; const n = F ? farmVal(F.R, 'farms') : 0;
+      return {parts: [B(f('int', r.establishments)), T(' farm, forestry and mining businesses with payroll'), ...(n ? [T(', plus '), B(f('int', n)), T(' farms in the ' + F.year + ' Census of Agriculture')] : [])]}; },
+    () => { const F = farmFacts(); if (!F) return null; const n = farmVal(F.R, 'farms'), a = farmVal(F.R, 'acres');
+      return n && a ? {parts: [B(f('int', n)), T(' farms cover '), B(f('int', a)), T(' acres, per the ' + F.year + ' Census of Agriculture')]} : null; },
+    () => { const F = farmFacts(); if (!F) return null; const s = farmVal(F.R, 'sales'), n = farmVal(F.R, 'farms');
+      return s ? {parts: [T('Farms sold '), B(f('usdShort', s)), T(' of crops and livestock in ' + F.year + (n ? ', about ' : '')), ...(n ? [B(f('usd', s / n)), T(' per farm')] : [])]} : null; },
+    () => { const F = farmFacts(); if (!F) return null; const prod = F.R.filter((r) => r.item === 'producers'); let s = 0, w = 0;
+      F.R.filter((r) => r.item === 'producer_age').forEach((a) => { const p = prod.find((q) => q.fips === a.fips); if (a.value !== null && p && p.value) { s += a.value * p.value; w += p.value; } });
+      return w ? {parts: [B(f('int', w)), T(' farm producers with an average age of '), B(f('dec1', s / w)), T(', per the ' + F.year + ' Census of Agriculture')]} : null; },
+  ]);
+  dash.draw('focus-ag', (box) => card(box, 'Agriculture and agtech', agFact()));
+
+  const thirdFact = rotate([
+    () => { const p = pick(); if (p && !SPACE.includes(p)) return null;
+      return {title: 'Space and aerospace', parts: [T(p ? 'Arnold Air Force Base (AEDC) sits in ' + (p === '031' ? 'Coffee and Franklin counties, next to Tullahoma' : 'Franklin and Coffee counties, next to Tullahoma') + ', with the UT Space Institute nearby'
+        : 'Home to Arnold Air Force Base (AEDC) and the UT Space Institute in the Tullahoma area')]}; },
+    () => { const E = mine(get('tnecd_employers') || []).sort((a, b) => (pick() ? a.rank - b.rank : b.employees - a.employees)).slice(0, 2);
+      if (!E.length) return null;
+      return {title: 'Largest employers', parts: [...E.flatMap((e, i) => [T(i ? ' and ' : ''), B(e.employer), T(' (' + f('int', e.employees) + (pick() ? '' : ', ' + e.county) + ')')]), T(', from TNECD')]}; },
+    () => { const d = get('popest'); if (!d) return null; const R = mine(d.rows), first = Math.min(...R.map((r) => r.year));
+      const now = sum(R.filter((r) => r.year === d.vintage), 'population'), then = sum(R.filter((r) => r.year === first), 'population');
+      if (!now || !then || first === d.vintage) return null;
+      return {title: 'A growing place', parts: [B(f('int', now)), T(' residents in ' + d.vintage + ', '), B(f('signed', now - then)), T(' since ' + first + ' (Census estimates)')]}; },
+    () => { const L = sbaRows(), fy = lastFY(); if (!L || !fy) return null; const five = L.filter((r) => r.fy > fy - 5); if (!five.length) return null;
+      return {title: 'SBA-backed lending', parts: [B(f('int', five.length)), T(' SBA 7(a) and 504 loans worth '), B(f('usdShort', sum(five, 'amount'))), T(' in fiscal ' + (fy - 4) + ' to ' + fy)]}; },
+  ]);
+  dash.draw('focus-third', (box) => card(box, 'Space and aerospace', thirdFact()));
 })();
