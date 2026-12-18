@@ -304,54 +304,6 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     </div>
   </section>
 
-  <section class="smtn-sec smtn-card" id="biz-apps" data-embeddable>
-    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 18v-6M9 15h6"/></svg>New business applications by year<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
-    <p class="smtn-note">Applications for a new federal employer ID number (EIN) that signal a new business, from the Census Bureau's Business Formation Statistics. <b>They include both kinds of business:</b> ones that will run a payroll and self-employed owners with no employees, as long as the owner applied for an EIN. A sole owner who never applies for an EIN is not counted. The latest year is 2025.</p>
-    <div class="smtn-grid smtn-dyn-kpis">
-      <div class="smtn-card" id="k-apps"><div class="smtn-k-label">Applications in <span data-draw="kpi" data-source="bfs_latest" data-field="year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="applications" data-row="0" data-fmt="int"></div><div class="smtn-k-sub"><span data-draw="kpi" data-source="bfs_latest" data-field="change_pct" data-row="0" data-fmt="spct">&mdash;</span> vs. the year before</div><div class="smtn-spark" data-draw="spark" data-series="apps" data-fmt="int"></div></div>
-      <div class="smtn-card" id="k-apps-1k"><div class="smtn-k-label">Applications per 1,000 residents</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="per_1k" data-row="0" data-fmt="dec1"></div><div class="smtn-k-sub">Startup activity rate</div></div>
-      <div class="smtn-card" id="k-apps-5y"><div class="smtn-k-label">Change since <span data-draw="kpi" data-source="bfs_latest" data-field="base_year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="change_5y_pct" data-row="0" data-fmt="spct"></div><div class="smtn-k-sub">Five years earlier</div></div>
-    </div>
-    <div class="smtn-dyn-chart" data-draw="appchart" data-source="bfs_by_year"></div>
-  </section>
-
-  <section class="smtn-sec smtn-card" id="startup-map" data-embeddable>
-    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Startup map, 2005 to 2025<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
-    <p class="smtn-note">New business applications by county. Drag the slider or press Play to watch startup activity change year by year. Per-resident rates use current population. Click a county to select it.</p>
-    <div class="smtn-appmap-controls">
-      <button type="button" class="smtn-btn smtn-btn-dark" id="appmap-play">&#9654; Play</button>
-      <span class="smtn-appmap-year" id="appmap-yearlabel">&mdash;</span>
-      <input type="range" id="appmap-year" min="2005" max="2025" step="1" value="2025" aria-label="Year">
-      <label><input type="radio" name="appmap-mode" value="per1k" checked> Per 1,000 residents</label>
-      <label><input type="radio" name="appmap-mode" value="count"> Total applications</label>
-    </div>
-    <div class="smtn-appmap" data-draw="appmap"></div>
-  </section>
-
-  <section class="smtn-sec smtn-card" id="self-employed" data-embeddable>
-    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>Self-employed businesses with no payroll<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
-    <p class="smtn-note">Businesses with no paid employees that file a federal tax return and earn at least $1,000 a year: sole owners, freelancers, contractors, side businesses and partnerships, from the Census Bureau's Nonemployer Statistics. <b>None of these are in the payroll business counts above</b>, so the two together give the full picture. Census publishes them about two years after the fact. This count is higher than the &ldquo;self-employed residents&rdquo; figure above because it counts businesses from tax returns, including side businesses of people whose main job is elsewhere, people with more than one business, and incorporated owners. The residents figure is a Census survey of people whose main job is their own unincorporated business.</p>
-    <div class="smtn-grid smtn-dyn-kpis" data-draw="nes-kpis"></div>
-    <div class="smtn-two">
-      <div><h3 class="smtn-h3">Self-employed businesses by year</h3><div class="smtn-dyn-chart" data-draw="nes-chart"></div></div>
-      <div><h3 class="smtn-h3">By industry, latest year</h3><div class="smtn-bars" data-draw="nes-sectors"></div></div>
-    </div>
-    <h3 class="smtn-h3">By county, latest year</h3>
-    <div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Self-employed businesses</th><th>Total sales</th><th>Average sales</th><th>Per 1,000 residents</th><th>Change since 2018</th></tr></thead><tbody data-draw="nes-rows"></tbody></table></div>
-  </section>
-
-  <section class="smtn-sec smtn-card" id="sba-loans" data-embeddable>
-    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>SBA-backed small business loans<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
-    <p class="smtn-note">Loans approved under the U.S. Small Business Administration's 7(a) and 504 programs for projects located in each county, from SBA's public loan files. Federal fiscal years run October to September. 7(a) loans are made by banks with an SBA guarantee; 504 loans finance buildings and equipment through a Certified Development Company. Borrower names are public in SBA's files but are not shown here.</p>
-    <div class="smtn-grid smtn-dyn-kpis" data-draw="sba-kpis"></div>
-    <div class="smtn-two">
-      <div><h3 class="smtn-h3">Loans by fiscal year</h3><div class="smtn-dyn-chart" data-draw="sba-chart"></div></div>
-      <div><h3 class="smtn-h3">Top industries, past five fiscal years</h3><div class="smtn-bars" data-draw="sba-industries"></div></div>
-    </div>
-    <h3 class="smtn-h3">By county, past five fiscal years</h3><div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Loans</th><th>Loan dollars</th><th>Average loan</th><th>Jobs supported</th><th>Loans per 10,000 residents</th></tr></thead><tbody data-draw="sba-rows"></tbody></table></div>
-    <h3 class="smtn-h3">Most active lenders, past five fiscal years</h3><div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>Lender</th><th>Program</th><th>Loans</th><th>Loan dollars</th></tr></thead><tbody data-draw="sba-lenders"></tbody></table></div>
-  </section>
-
   <section id="focus" class="smtn-focus" aria-label="NOVA focus sectors">
     <div class="smtn-focus-card" id="focus-mfg">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#145233"/><path d="M10 50V30l12 8v-8l12 8v-8l12 8V18h8v32z" fill="#FCFBF0"/><rect x="46" y="12" width="8" height="6" fill="#FF8200"/><rect x="15" y="42" width="5" height="5" fill="#145233"/><rect x="27" y="42" width="5" height="5" fill="#145233"/><rect x="39" y="42" width="5" height="5" fill="#145233"/></svg>
@@ -394,6 +346,19 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     </div>
   </section>
 
+  <div class="smtn-two">
+    <section class="smtn-sec smtn-card" id="biz-county">
+      <h2>Businesses by county<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
+      <p class="smtn-note">Private establishments in each county, latest quarter.</p>
+      <div class="smtn-bars dash-skeleton" data-draw="hbar" data-source="county_metrics" data-label="county" data-value="establishments" data-fmt="int" data-hl="fips" data-sort="desc"></div>
+    </section>
+    <section class="smtn-sec smtn-card" id="population">
+      <h2>Population by county<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
+      <p class="smtn-note">Residents in each of the 13 counties.</p>
+      <div class="smtn-bars dash-skeleton" data-draw="hbar" data-source="counties" data-label="county" data-value="population" data-fmt="int" data-hl="fips"></div>
+    </section>
+  </div>
+
   <section class="smtn-sec smtn-card" id="county-climate" data-embeddable>
     <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>County business climate<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
     <p class="smtn-note">Taxes, wages, schools and access for each county, from TNECD's county profiles. Property tax is the county rate per $100 of assessed value. Click a row to select that county.</p>
@@ -403,6 +368,68 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
         <tbody data-draw="climaterows"></tbody>
       </table>
     </div>
+  </section>
+
+  <section class="smtn-sec smtn-card" id="sba-loans" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>SBA-backed small business loans<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
+    <p class="smtn-note">Loans approved under the U.S. Small Business Administration's 7(a) and 504 programs for projects located in each county, from SBA's public loan files. Federal fiscal years run October to September. 7(a) loans are made by banks with an SBA guarantee; 504 loans finance buildings and equipment through a Certified Development Company. Borrower names are public in SBA's files but are not shown here.</p>
+    <div class="smtn-grid smtn-dyn-kpis" data-draw="sba-kpis"></div>
+    <div class="smtn-two">
+      <div><h3 class="smtn-h3">Loans by fiscal year</h3><div class="smtn-dyn-chart" data-draw="sba-chart"></div></div>
+      <div><h3 class="smtn-h3">Top industries, past five fiscal years</h3><div class="smtn-bars" data-draw="sba-industries"></div></div>
+    </div>
+    <h3 class="smtn-h3">By county, past five fiscal years</h3><div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Loans</th><th>Loan dollars</th><th>Average loan</th><th>Jobs supported</th><th>Loans per 10,000 residents</th></tr></thead><tbody data-draw="sba-rows"></tbody></table></div>
+    <h3 class="smtn-h3">Most active lenders, past five fiscal years</h3><div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>Lender</th><th>Program</th><th>Loans</th><th>Loan dollars</th></tr></thead><tbody data-draw="sba-lenders"></tbody></table></div>
+  </section>
+
+  <section class="smtn-sec smtn-card" id="biz-apps" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 18v-6M9 15h6"/></svg>New business applications by year<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
+    <p class="smtn-note">Applications for a new federal employer ID number (EIN) that signal a new business, from the Census Bureau's Business Formation Statistics. <b>They include both kinds of business:</b> ones that will run a payroll and self-employed owners with no employees, as long as the owner applied for an EIN. A sole owner who never applies for an EIN is not counted. The latest year is 2025.</p>
+    <div class="smtn-grid smtn-dyn-kpis">
+      <div class="smtn-card" id="k-apps"><div class="smtn-k-label">Applications in <span data-draw="kpi" data-source="bfs_latest" data-field="year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="applications" data-row="0" data-fmt="int"></div><div class="smtn-k-sub"><span data-draw="kpi" data-source="bfs_latest" data-field="change_pct" data-row="0" data-fmt="spct">&mdash;</span> vs. the year before</div><div class="smtn-spark" data-draw="spark" data-series="apps" data-fmt="int"></div></div>
+      <div class="smtn-card" id="k-apps-1k"><div class="smtn-k-label">Applications per 1,000 residents</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="per_1k" data-row="0" data-fmt="dec1"></div><div class="smtn-k-sub">Startup activity rate</div></div>
+      <div class="smtn-card" id="k-apps-5y"><div class="smtn-k-label">Change since <span data-draw="kpi" data-source="bfs_latest" data-field="base_year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="change_5y_pct" data-row="0" data-fmt="spct"></div><div class="smtn-k-sub">Five years earlier</div></div>
+    </div>
+    <div class="smtn-dyn-chart" data-draw="appchart" data-source="bfs_by_year"></div>
+  </section>
+
+  <section class="smtn-sec smtn-card" id="startup-map" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Startup map, 2005 to 2025<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
+    <p class="smtn-note">New business applications by county. Drag the slider or press Play to watch startup activity change year by year. Per-resident rates use current population. Click a county to select it.</p>
+    <div class="smtn-appmap-controls">
+      <button type="button" class="smtn-btn smtn-btn-dark" id="appmap-play">&#9654; Play</button>
+      <span class="smtn-appmap-year" id="appmap-yearlabel">&mdash;</span>
+      <input type="range" id="appmap-year" min="2005" max="2025" step="1" value="2025" aria-label="Year">
+      <label><input type="radio" name="appmap-mode" value="per1k" checked> Per 1,000 residents</label>
+      <label><input type="radio" name="appmap-mode" value="count"> Total applications</label>
+    </div>
+    <div class="smtn-appmap" data-draw="appmap"></div>
+  </section>
+
+  <section class="smtn-sec smtn-card" id="app-types" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>What kinds of businesses are starting? Tennessee and U.S.</h2>
+    <p class="smtn-note">Census doesn't break new business applications down by type or industry for individual counties, so this section gives statewide and national context. Corporations here are applications filed by C or S corporations. Most LLCs and sole owners fall in the rest. "Likely to hire" marks applications Census judges likely to become employers. Full calendar years, from the Census Bureau's Business Formation Statistics.</p>
+    <div class="smtn-grid smtn-dyn-kpis">
+      <div class="smtn-card" id="k-tn-apps"><div class="smtn-k-label">Tennessee applications, <span data-draw="kpi" data-source="tn_types_latest" data-field="year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="tn_types_latest" data-field="total" data-row="0" data-fmt="int"></div><div class="smtn-k-sub"><span data-draw="kpi" data-source="tn_types_latest" data-field="total_change" data-row="0" data-fmt="spct">&mdash;</span> vs. the year before</div></div>
+      <div class="smtn-card" id="k-tn-emp"><div class="smtn-k-label">Likely to hire employees</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="tn_types_latest" data-field="employer_share" data-row="0" data-fmt="pct"></div><div class="smtn-k-sub">Share of Tennessee applications</div></div>
+      <div class="smtn-card" id="k-tn-corp"><div class="smtn-k-label">Filed as corporations</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="tn_types_latest" data-field="corp_share" data-row="0" data-fmt="pct"></div><div class="smtn-k-sub">The rest are mostly LLCs and sole owners</div></div>
+    </div>
+    <div class="smtn-two">
+      <div><h3 class="smtn-h3">Tennessee applications by type</h3><div class="smtn-dyn-chart" data-draw="tntypes"></div></div>
+      <div><h3 class="smtn-h3">U.S. applications by industry, latest full year</h3><div class="smtn-bars" data-draw="usind"></div></div>
+    </div>
+  </section>
+
+  <section class="smtn-sec smtn-card" id="self-employed" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>Self-employed businesses with no payroll<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
+    <p class="smtn-note">Businesses with no paid employees that file a federal tax return and earn at least $1,000 a year: sole owners, freelancers, contractors, side businesses and partnerships, from the Census Bureau's Nonemployer Statistics. <b>None of these are in the payroll business counts above</b>, so the two together give the full picture. Census publishes them about two years after the fact. This count is higher than the &ldquo;self-employed residents&rdquo; figure above because it counts businesses from tax returns, including side businesses of people whose main job is elsewhere, people with more than one business, and incorporated owners. The residents figure is a Census survey of people whose main job is their own unincorporated business.</p>
+    <div class="smtn-grid smtn-dyn-kpis" data-draw="nes-kpis"></div>
+    <div class="smtn-two">
+      <div><h3 class="smtn-h3">Self-employed businesses by year</h3><div class="smtn-dyn-chart" data-draw="nes-chart"></div></div>
+      <div><h3 class="smtn-h3">By industry, latest year</h3><div class="smtn-bars" data-draw="nes-sectors"></div></div>
+    </div>
+    <h3 class="smtn-h3">By county, latest year</h3>
+    <div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Self-employed businesses</th><th>Total sales</th><th>Average sales</th><th>Per 1,000 residents</th><th>Change since 2018</th></tr></thead><tbody data-draw="nes-rows"></tbody></table></div>
   </section>
 
   <section class="smtn-sec smtn-card" id="economy" data-embeddable>
@@ -430,18 +457,16 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     <div data-draw="compare"></div>
   </section>
 
-  <div class="smtn-two">
-    <section class="smtn-sec smtn-card" id="biz-county">
-      <h2>Businesses by county<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
-      <p class="smtn-note">Private establishments in each county, latest quarter.</p>
-      <div class="smtn-bars dash-skeleton" data-draw="hbar" data-source="county_metrics" data-label="county" data-value="establishments" data-fmt="int" data-hl="fips" data-sort="desc"></div>
-    </section>
-    <section class="smtn-sec smtn-card" id="population">
-      <h2>Population by county<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
-      <p class="smtn-note">Residents in each of the 13 counties.</p>
-      <div class="smtn-bars dash-skeleton" data-draw="hbar" data-source="counties" data-label="county" data-value="population" data-fmt="int" data-hl="fips"></div>
-    </section>
-  </div>
+  <section class="smtn-sec smtn-card" id="labor">
+    <h2>Local labor force by county<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
+    <p class="smtn-note">Latest month from BLS, not seasonally adjusted. Income from Census ACS.</p>
+    <div class="smtn-tablewrap">
+      <table class="smtn-table" data-source="counties" data-row-key="county">
+        <thead><tr><th data-field="county">County</th><th data-field="population">Population</th><th data-field="labor_force">Labor force</th><th data-field="unemployment_rate">Unemployment</th><th data-field="median_hh_income">Median household income</th></tr></thead>
+        <tbody data-draw="countyrows"></tbody>
+      </table>
+    </div>
+  </section>
 
   <div class="smtn-two">
     <section class="smtn-sec smtn-card" id="education">
@@ -476,17 +501,6 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
       </div>
     </section>
   </div>
-
-  <section class="smtn-sec smtn-card" id="labor">
-    <h2>Local labor force by county<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
-    <p class="smtn-note">Latest month from BLS, not seasonally adjusted. Income from Census ACS.</p>
-    <div class="smtn-tablewrap">
-      <table class="smtn-table" data-source="counties" data-row-key="county">
-        <thead><tr><th data-field="county">County</th><th data-field="population">Population</th><th data-field="labor_force">Labor force</th><th data-field="unemployment_rate">Unemployment</th><th data-field="median_hh_income">Median household income</th></tr></thead>
-        <tbody data-draw="countyrows"></tbody>
-      </table>
-    </div>
-  </section>
 
   <section class="smtn-sec smtn-card" id="commuting" data-embeddable>
     <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M5 17a2 2 0 1 0 4 0M15 17a2 2 0 1 0 4 0M3 13l2-6h14l2 6v4H3z"/></svg>Commuting: where people work and live<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
@@ -534,20 +548,6 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     <div class="smtn-grid smtn-dyn-kpis" data-draw="bb-kpis"></div>
     <h3 class="smtn-h3">Share of households with broadband, by county</h3>
     <div class="smtn-bars" data-draw="bb-bars"></div>
-  </section>
-
-  <section class="smtn-sec smtn-card" id="app-types" data-embeddable>
-    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>What kinds of businesses are starting? Tennessee and U.S.</h2>
-    <p class="smtn-note">Census doesn't break new business applications down by type or industry for individual counties, so this section gives statewide and national context. Corporations here are applications filed by C or S corporations. Most LLCs and sole owners fall in the rest. "Likely to hire" marks applications Census judges likely to become employers. Full calendar years, from the Census Bureau's Business Formation Statistics.</p>
-    <div class="smtn-grid smtn-dyn-kpis">
-      <div class="smtn-card" id="k-tn-apps"><div class="smtn-k-label">Tennessee applications, <span data-draw="kpi" data-source="tn_types_latest" data-field="year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="tn_types_latest" data-field="total" data-row="0" data-fmt="int"></div><div class="smtn-k-sub"><span data-draw="kpi" data-source="tn_types_latest" data-field="total_change" data-row="0" data-fmt="spct">&mdash;</span> vs. the year before</div></div>
-      <div class="smtn-card" id="k-tn-emp"><div class="smtn-k-label">Likely to hire employees</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="tn_types_latest" data-field="employer_share" data-row="0" data-fmt="pct"></div><div class="smtn-k-sub">Share of Tennessee applications</div></div>
-      <div class="smtn-card" id="k-tn-corp"><div class="smtn-k-label">Filed as corporations</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="tn_types_latest" data-field="corp_share" data-row="0" data-fmt="pct"></div><div class="smtn-k-sub">The rest are mostly LLCs and sole owners</div></div>
-    </div>
-    <div class="smtn-two">
-      <div><h3 class="smtn-h3">Tennessee applications by type</h3><div class="smtn-dyn-chart" data-draw="tntypes"></div></div>
-      <div><h3 class="smtn-h3">U.S. applications by industry, latest full year</h3><div class="smtn-bars" data-draw="usind"></div></div>
-    </div>
   </section>
 
   <!-- SUMMARY:START -->
