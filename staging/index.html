@@ -29,7 +29,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="assets/d3.v7.9.2.min.js"></script>
-<link rel="stylesheet" href="assets/extras.css?v=20261218z">
+<link rel="stylesheet" href="assets/extras.css?v=20261218aa">
 <style>
 :root{--color-fg:#1a1a1a;--color-fg-muted:#5d5d5d;--color-bg:#fafaf7;--color-panel:#ffffff;--color-border-line:#e4e2da;
 --font-anthropic-sans:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
@@ -90,7 +90,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     draw(name, fn) { if (fn) draws[name] = typeof fn === 'function' ? {update: fn} : fn; else runDraw(name); },
     data(id) { return store[id] || {status: 'loading', data: []}; },
     params() { return Object.assign({}, params); },
-    setParams(o) { Object.keys(o).forEach((k) => { if (o[k] === null || o[k] === undefined) delete params[k]; else params[k] = o[k]; }); try { history.replaceState(null, '', params.county ? '#county=' + params.county : location.pathname + location.search); } catch (e) {} recompute(); },
+    setParams(o, fromHistory) { Object.keys(o).forEach((k) => { if (o[k] === null || o[k] === undefined) delete params[k]; else params[k] = o[k]; }); if (!fromHistory) { try { const want = params.county ? '#county=' + params.county : ''; if ((location.hash || '') !== want) history.pushState(null, '', want || location.pathname + location.search); } catch (e) {} } recompute(); },
     resetParams() { params = {}; recompute(); },
     onData(fn) { onDatas.push(fn); },
     refresh() {}, setLink() {}
@@ -127,6 +127,14 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     const hm = /county=(\d{3})/.exec(location.hash || '');
     // Only accept the 13 NOVA counties; anything else falls back to the whole region.
     if (hm && ['003','031','051','055','081','099','101','103','117','119','127','135','181'].includes(hm[1])) params.county = hm[1];
+    // Back/forward and hand-edited links: follow the county in the address bar.
+    const fromHash = () => {
+      const m = /county=(\d{3})/.exec(location.hash || '');
+      const c = m && ['003','031','051','055','081','099','101','103','117','119','127','135','181'].includes(m[1]) ? m[1] : null;
+      if ((params.county || null) !== c) D.setParams({county: c}, true);
+    };
+    window.addEventListener('popstate', fromHash);
+    window.addEventListener('hashchange', fromHash);
     runAll();
     await Promise.all(ids.map(async (id) => {
       try {
@@ -338,10 +346,10 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 
   <section class="smtn-sec smtn-card" id="biz-industries">
     <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Businesses by industry<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
-    <p class="smtn-note">Private-sector businesses, jobs and wages located in the selected area, latest quarter from BLS. Click a row to map that sector's business count by county. Government employers (federal, state and local, including public schools and hospitals) are shown on their own line and are not in the private total. "Not disclosed" means BLS withholds the figure so individual employers can't be identified. An asterisk (*) marks a total that leaves out one or more counties whose figures BLS withholds.</p>
+    <p class="smtn-note">Private-sector businesses, jobs and wages located in the selected area, latest quarter from BLS. Click a row to map that sector's business count by county. Government employers (federal, state and local, including public schools and hospitals) are shown on their own line and are not in the private total. "Not disclosed" means BLS withholds the figure so individual employers can't be identified. An asterisk (*) marks a total that leaves out one or more counties whose figures BLS withholds. Rows are the ten BLS private-sector groups (supersectors), each made of several NAICS sectors: for example, the agriculture row also includes mining, and trade includes transportation, warehousing and utilities. So they will not match a sum of single NAICS sectors. The first row adds up these groups and is always marked with an asterisk: it is lower than the all-business totals at the top of the page because BLS withholds some county figures and leaves a few businesses unclassified. *Average yearly pay is the quarter's wages divided by June jobs, times four.</p>
     <div class="smtn-tablewrap">
       <table class="smtn-table" data-source="biz_industries" data-row-key="industry">
-        <thead><tr><th data-field="industry">Industry</th><th data-field="establishments">Businesses</th><th data-field="employees">Employees</th><th data-field="wages">Wages, quarter</th><th data-field="avg_yearly_wage">Avg. yearly wage</th></tr></thead>
+        <thead><tr><th data-field="industry">Industry</th><th data-field="establishments">Businesses</th><th data-field="employees">Employees</th><th data-field="wages">Wages, quarter</th><th data-field="avg_yearly_wage" title="Quarterly wages divided by June jobs, times 4">Avg. yearly pay*</th></tr></thead>
         <tbody data-draw="bizrows"></tbody>
       </table>
     </div>
@@ -570,7 +578,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   <!-- SUMMARY:END -->
 
   <section id="asof" class="smtn-asof" aria-label="When the data was last updated">
-    <div class="smtn-asof-head"><b>Data sources and last checked</b> <span data-draw="asof-checked">&mdash;</span><span class="smtn-asof-sub">The site checks every source for new numbers each Monday. Each source publishes on its own schedule:</span></div>
+    <div class="smtn-asof-head"><b>Data sources and last checked</b> <span data-draw="asof-checked">&mdash;</span><span class="smtn-asof-sub">The site checks every source for new numbers automatically each Monday, and the date above also changes when the data is refreshed by hand. Each source publishes on its own schedule:</span></div>
     <ul class="smtn-asof-list" data-draw="asof-list"></ul>
   </section>
 
@@ -798,7 +806,7 @@ dash.calc('biz_industries', {inputs: ['qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 
     return {key: k, industry: LABELS[k], establishments: out('establishments'), employees: out('employees'), wages: out('wages'), avg_yearly_wage: both ? Math.round(bothWag / both * 4) : null, est_partial: part('establishments'), emp_partial: part('employees'), wag_partial: part('wages'), hidden_cells: hidden};
   }).sort((a, b) => (b.employees ?? -1) - (a.employees ?? -1));
   const anyHidden = (m, pm) => rows.some((r) => r[m] === null || r[pm]);
-  const tot = {key: 'all', industry: 'Total, private sectors shown', establishments: d3.sum(rows, (r) => r.establishments), employees: d3.sum(rows, (r) => r.employees), wages: d3.sum(rows, (r) => r.wages), avg_yearly_wage: null, est_partial: anyHidden('establishments', 'est_partial'), emp_partial: anyHidden('employees', 'emp_partial'), wag_partial: anyHidden('wages', 'wag_partial'), hidden_cells: d3.sum(rows, (r) => r.hidden_cells)};
+  const tot = {key: 'all', industry: 'Sum of the sectors below', establishments: d3.sum(rows, (r) => r.establishments), employees: d3.sum(rows, (r) => r.employees), wages: d3.sum(rows, (r) => r.wages), avg_yearly_wage: null, est_partial: true, emp_partial: true, wag_partial: true, hidden_cells: d3.sum(rows, (r) => r.hidden_cells)};
   const bw = rows.filter((r) => r.avg_yearly_wage !== null);
   const bwEmp = d3.sum(bw, (r) => r.employees);
   tot.avg_yearly_wage = bwEmp ? Math.round(d3.sum(bw, (r) => r.avg_yearly_wage * r.employees) / bwEmp) : null;
@@ -1420,8 +1428,8 @@ dash.draw('appchart', (el) => {
   el.replaceChildren(svg.node(), tip);
 });
 </script>
-<script src="assets/extras.js?v=20261218z"></script>
-<script src="assets/more.js?v=20261218z"></script>
+<script src="assets/extras.js?v=20261218aa"></script>
+<script src="assets/more.js?v=20261218aa"></script>
 <script>
 dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bfs_apps', 'manifest', 'laus_history', 'qcew_history', 'bfs_tn_types', 'bfs_us_industry', 'nes', 'sba_loans', 'bea', 'commuting', 'popest', 'permits', 'farms', 'broadband', 'remote_work', 'qcew_gov_1', 'qcew_gov_2', 'qcew_gov_3']);
 </script>

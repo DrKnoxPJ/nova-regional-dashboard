@@ -105,3 +105,10 @@
 @media (max-width:760px){.smtn-jump{grid-template-columns:repeat(3,minmax(0,1fr))}.smtn-jump-link{padding:10px 4px}}
 html{scroll-behavior:smooth}
 .smtn-sec[id]{scroll-margin-top:16px}
+
+/* Phone fixes: map metric menu must not push the page wider; photo credit sits in normal flow under the Area menu */
+.smtn-mapmetric{max-width:100%;min-width:0}
+.smtn-controls>span{flex:none}
+@media (max-width:560px){.smtn-hero{padding-bottom:64px!important}.smtn-hero-credit{position:absolute;top:auto;bottom:10px}}
+label.smtn-controls{max-width:100%;min-width:0}
+@media (max-width:560px){.smtn-mapmetric{flex:1 1 100%;width:100%}}
