@@ -19,6 +19,7 @@ import io
 import json
 import os
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -67,18 +68,30 @@ def acs(year, variables):
     if key:
         params["key"] = key
     url = f"https://api.census.gov/data/{year}/acs/acs5/profile?" + urllib.parse.urlencode(params, safe=",:")
-    return http_json(url)
+    req = urllib.request.Request(url, headers={"User-Agent": "nova-regional-dashboard/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            text = r.read().decode(errors="replace")
+    except urllib.error.HTTPError as e:
+        text = e.read().decode(errors="replace")
+        raise RuntimeError(f"{year}: HTTP {e.code} {' '.join(text.split())[:160]}")
+    try:
+        return json.loads(text)
+    except ValueError:
+        # Census answers an unactivated or wrong key with an HTML page, not JSON.
+        raise RuntimeError(f"{year}: not JSON ({' '.join(text.split())[:160]})")
 
 
 def latest_acs_year():
     this_year = datetime.date.today().year
+    problems = []
     for y in range(this_year, this_year - 4, -1):
         try:
             acs(y, "NAME")
             return y
-        except Exception:
-            continue
-    raise RuntimeError("No ACS 5-year vintage found")
+        except Exception as e:
+            problems.append(str(e))
+    raise RuntimeError("No ACS 5-year vintage found. " + " | ".join(problems))
 
 
 def bls(series, start, end, latest_only):
