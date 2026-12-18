@@ -50,21 +50,25 @@
     return {ur, lf: lf.map((d) => ({t: d.t, label: d.label, v: d.v})), est, jobs, apps: ap, nes: nesSeries};
   }});
 
-  // Percent change in new business applications over the last N years (from the trends series)
-  dash.draw('apps-growth', (box) => {
-    const tr = ok('trends'), pts = tr ? tr.apps || [] : [], n = Number(box.dataset.years || 5);
-    const last = pts[pts.length - 1], base = last && pts.find((d) => d.t === last.t - n);
-    if (!base || !base.v) { box.textContent = '—'; return; }
+  // Percent change over the last N years for a trend series (annual t = year; quarterly/monthly t = year*100 + period)
+  const growthDraw = (box) => {
+    const tr = ok('trends'), pts = tr ? tr[box.dataset.series || 'apps'] || [] : [], n = Number(box.dataset.years || 5);
+    const last = pts[pts.length - 1], step = last && last.t > 10000 ? 100 : 1;
+    const base = last && pts.find((d) => d.t === last.t - n * step);
+    if (!base || !base.v) { box.textContent = '—'; box.title = ''; return; }
     const v = Math.round((last.v / base.v - 1) * 1000) / 10;
     box.textContent = fmt('spct', v);
-    box.title = `${base.t}: ${fmt('int', base.v)} → ${last.t}: ${fmt('int', last.v)}`;
+    box.title = `${base.label}: ${fmt('int', base.v)} → ${last.label}: ${fmt('int', last.v)}`;
     box.classList.toggle('smtn-up', v > 0);
-  });
+  };
+  dash.draw('growth', growthDraw);
+  dash.draw('apps-growth', growthDraw);
 
   dash.draw('spark', (box) => {
     const tr = ok('trends');
     let pts = tr ? tr[box.dataset.series] || [] : [];
     if (box.dataset.last) pts = pts.slice(-Number(box.dataset.last));
+    if (box.dataset.years && pts.length) { const lt = pts[pts.length - 1].t, st = lt > 10000 ? 100 : 1; pts = pts.filter((d) => d.t >= lt - Number(box.dataset.years) * st); }
     if (pts.length < 2) { box.replaceChildren(); return; }
     const kind = box.dataset.fmt || 'int';
     const W = Math.max(120, box.clientWidth || 160), H = 34;
@@ -77,13 +81,15 @@
     const color = good ? 'var(--nova-green)' : 'var(--nova-orange)';
     svg.append('path').datum(pts).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 1.8).attr('d', d3.line().x((d, i) => x(i)).y((d) => y(d.v)).curve(d3.curveMonotoneX));
     const dot = svg.append('circle').attr('r', 2.8).attr('fill', color).attr('cx', x(pts.length - 1)).attr('cy', y(last.v));
-    const capText = () => box.dataset.cap === 'years' ? `(${first.label}) ${fmt(kind, first.v)}  →  ${fmt(kind, last.v)} (${last.label})` : `${first.label}: ${fmt(kind, first.v)}  →  ${fmt(kind, last.v)}`;
+    // Short period names: "2nd Quarter 2021" -> "Q2 2021", "June 2021" -> "Jun 2021"
+    const short = (l) => String(l).replace(/^(\d)\w* Quarter (\d{4})$/, 'Q$1 $2').replace(/^([A-Z][a-z]{2})[a-z]+ (\d{4})$/, '$1 $2');
+    const capText = () => `(${short(first.label)}) ${fmt(kind, first.v)}  →  ${fmt(kind, last.v)} (${short(last.label)})`;
     const cap = el('div', 'smtn-spark-cap', capText());
     svg.on('mousemove', (ev) => {
       const [mx] = d3.pointer(ev);
       const i = Math.max(0, Math.min(pts.length - 1, Math.round(x.invert(mx))));
       dot.attr('cx', x(i)).attr('cy', y(pts[i].v));
-      cap.textContent = `${pts[i].label}: ${fmt(kind, pts[i].v)}`;
+      cap.textContent = `${short(pts[i].label)}: ${fmt(kind, pts[i].v)}`;
     }).on('mouseleave', () => {
       dot.attr('cx', x(pts.length - 1)).attr('cy', y(last.v));
       cap.textContent = capText();
