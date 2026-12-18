@@ -290,36 +290,30 @@
     const v = d.vintage, R = mine(d.rows);
     const at = (y) => R.filter((r) => r.year === y);
     const p = sum(at(v), 'population'), p1 = sum(at(v - 1), 'population'), p0 = sum(at(2020), 'population');
-    const later = R.filter((r) => r.year > 2020);
-    const moved = sum(later, 'domestic_moves') + sum(later, 'international_moves');
-    const nat = sum(later, 'births') - sum(later, 'deaths');
     kpis(box, [
-      ['Population, July ' + v, f('int', p), f('signed', p - p1) + ' in the past year'],
-      ['Growth since 2020', f('spct', pct(p, p0)), f('signed', p - p0) + ' residents'],
-      ['Net people moving in', f('signed', moved), 'July 2020 to July ' + v],
-      ['Births minus deaths', f('signed', nat), 'July 2020 to July ' + v]
+      ['Population, July ' + v, f('int', p), 'Census estimate'],
+      ['Net change, past year', f('signed', p - p1), 'July ' + (v - 1) + ' to July ' + v],
+      ['Net change since 2020', f('signed', p - p0), 'July 2020 to July ' + v],
+      ['Growth since 2020', f('spct', pct(p, p0)), 'Percent change']
     ]);
   });
   dash.draw('pop-chart', (box) => {
     const d = get('popest'); if (!d) return empty(box, 'popest');
     const R = mine(d.rows), rows = [];
-    for (let y = 2021; y <= d.vintage; y++) {
-      const a = R.filter((r) => r.year === y);
-      rows.push({year: y, moves: sum(a, 'domestic_moves') + sum(a, 'international_moves'), natural: sum(a, 'births') - sum(a, 'deaths'), note: 'Total change: ' + f('signed', sum(a, 'change'))});
-    }
-    yearBars(box, rows, [{k: 'moves', label: 'Net moving in', color: 'var(--nova-orange)'}, {k: 'natural', label: 'Births minus deaths', color: 'var(--nova-deep)'}], 'signed', 'Population change by year and cause');
+    const at = (y) => sum(R.filter((r) => r.year === y), 'population');
+    for (let y = 2021; y <= d.vintage; y++) rows.push({year: y, net: at(y) - at(y - 1)});
+    yearBars(box, rows, [{k: 'net', label: 'Net population change', color: 'var(--nova-orange)'}], 'signed', 'Net population change by year');
   });
   dash.draw('pop-rows', (tb) => {
     const d = get('popest'); if (!d) return;
     const v = d.vintage;
     const row = (fips, county, R) => {
       const at = (y) => sum(R.filter((r) => r.year === y), 'population');
-      const later = R.filter((r) => r.year > 2020);
-      return {fips, county, p0: at(2020), p: at(v), mv: sum(later, 'domestic_moves') + sum(later, 'international_moves'), nat: sum(later, 'births') - sum(later, 'deaths')};
+      return {fips, county, p0: at(2020), p1: at(v - 1), p: at(v)};
     };
     const rows = NAMES.map(([fips, county]) => row(fips, county, d.rows.filter((r) => r.fips === fips)));
     const T = row(null, '13-county region', d.rows.filter((r) => r.fips !== '000'));
-    rowsTable(tb, rows, (r) => [r.county, f('int', r.p0), f('int', r.p), f('signed', r.p - r.p0), f('spct', pct(r.p, r.p0)), f('signed', r.mv), f('signed', r.nat)], T);
+    rowsTable(tb, rows, (r) => [r.county, f('int', r.p0), f('int', r.p), f('signed', r.p - r.p1), f('signed', r.p - r.p0), f('spct', pct(r.p, r.p0))], T);
   });
 
   /* ---------- 6. New homes (building permits) ---------- */
@@ -422,6 +416,35 @@
   dash.draw('bb-bars', (box) => {
     const B = bb(); if (!B) return empty(box, 'broadband');
     bars(box, B.rows.slice().sort((a, b) => b.bb / b.hh - a.bb / a.hh).map((r) => ({label: r.county, value: r.bb / r.hh * 100, text: f('pct', r.bb / r.hh * 100), fips: r.fips})), 'var(--nova-orange)');
+  });
+
+  /* ---------- 9. Remote workers (Census ACS DP03) ---------- */
+  const rw = () => {
+    const d = get('remote_work'); if (!d) return null;
+    const rows = d.counties.slice(1).map((r) => ({fips: r[6], county: (r[0] || '').replace(' County, Tennessee', ''), w: +r[1], h: +r[2], moe: +r[3]}));
+    const one = (t) => (t && t[1] ? {w: +t[1][1], h: +t[1][2]} : null);
+    return {year: d.year, rows, tn: one(d.state), us: one(d.us)};
+  };
+  dash.draw('rw-kpis', (box) => {
+    const D = rw(); if (!D) return empty(box, 'remote_work');
+    const R = mine(D.rows), w = sum(R, 'w'), h = sum(R, 'h');
+    const p1 = pick() ? R[0] : null;
+    kpis(box, [
+      ['Work from home', f('pct', w ? h / w * 100 : null), 'Tennessee ' + f('pct', D.tn ? D.tn.h / D.tn.w * 100 : null) + ', U.S. ' + f('pct', D.us ? D.us.h / D.us.w * 100 : null)],
+      ['Remote workers', f('int', h), p1 ? 'Margin of error ±' + f('int', p1.moe) : 'Sum of the 13 county estimates'],
+      ['All workers 16 and older', f('int', w), 'Living in ' + (pick() ? 'the county' : 'the region')],
+      ['Survey years', (D.year - 4) + '–' + D.year, 'Census ACS five-year estimates']
+    ]);
+  });
+  dash.draw('rw-bars', (box) => {
+    const D = rw(); if (!D) return empty(box, 'remote_work');
+    bars(box, D.rows.slice().sort((a, b) => b.h / b.w - a.h / a.w).map((r) => ({label: r.county, value: r.h / r.w * 100, text: f('pct', r.h / r.w * 100) + ' (' + f('int', r.h) + ')', fips: r.fips})), 'var(--nova-orange)');
+  });
+  dash.draw('rw-rows', (tb) => {
+    const D = rw(); if (!D) return;
+    const rows = D.rows.slice().sort((a, b) => a.county.localeCompare(b.county));
+    const T = {county: '13-county region', w: sum(rows, 'w'), h: sum(rows, 'h'), moe: null};
+    rowsTable(tb, rows, (r) => [r.county, f('int', r.w), f('int', r.h), r.moe ? '±' + f('int', r.moe) : '—', f('pct', r.w ? r.h / r.w * 100 : null)], T);
   });
 
   /* Names for county lists, from the population estimates file. */

@@ -86,3 +86,12 @@
 #startups .smtn-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media (max-width:1100px){#startups .smtn-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:560px){#startups .smtn-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Desktop: fit every table in its card. Headers wrap instead of forcing a scroll bar; long text columns wrap. */
+@media (min-width:761px){
+  .smtn-table th,.smtn-table th.smtn-sortable{white-space:normal;vertical-align:bottom;line-height:1.25}
+  #county-climate .smtn-table th,#county-climate .smtn-table td{padding:6px 5px}
+  .smtn-facts .smtn-table th,.smtn-facts .smtn-table td{padding:6px 5px}
+  .smtn-facts .smtn-table td:last-child,.smtn-facts .smtn-table th:last-child{white-space:normal;min-width:200px;text-align:left}
+}
+#remote-work .smtn-bars{margin-bottom:20px}
