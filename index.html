@@ -297,6 +297,17 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     <div class="smtn-legend"><span class="smtn-sw smtn-sw-open"></span>Opened<span class="smtn-sw smtn-sw-close"></span>Closed</div>
   </section>
 
+  <section class="smtn-sec smtn-card" id="biz-apps" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 18v-6M9 15h6"/></svg>New business applications by year<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
+    <p class="smtn-note">Applications for a new federal employer ID number (EIN) that signal a new business, from the Census Bureau's Business Formation Statistics. These count startups of every kind, including sole owners with no employees, so they run well above the openings above. They don't track closings. The latest year is 2025.</p>
+    <div class="smtn-grid smtn-dyn-kpis">
+      <div class="smtn-card" id="k-apps"><div class="smtn-k-label">Applications in <span data-draw="kpi" data-source="bfs_latest" data-field="year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="applications" data-row="0" data-fmt="int"></div><div class="smtn-k-sub"><span data-draw="kpi" data-source="bfs_latest" data-field="change_pct" data-row="0" data-fmt="spct">&mdash;</span> vs. the year before</div></div>
+      <div class="smtn-card" id="k-apps-1k"><div class="smtn-k-label">Applications per 1,000 residents</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="per_1k" data-row="0" data-fmt="dec1"></div><div class="smtn-k-sub">Startup activity rate</div></div>
+      <div class="smtn-card" id="k-apps-5y"><div class="smtn-k-label">Change since <span data-draw="kpi" data-source="bfs_latest" data-field="base_year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="change_5y_pct" data-row="0" data-fmt="spct"></div><div class="smtn-k-sub">Five years earlier</div></div>
+    </div>
+    <div class="smtn-dyn-chart" data-draw="appchart" data-source="bfs_by_year"></div>
+  </section>
+
   <section id="focus" class="smtn-focus" aria-label="NOVA focus sectors">
     <div class="smtn-focus-card" id="focus-mfg">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#145233"/><path d="M10 50V30l12 8v-8l12 8v-8l12 8V18h8v32z" fill="#FCFBF0"/><rect x="46" y="12" width="8" height="6" fill="#FF8200"/><rect x="15" y="42" width="5" height="5" fill="#145233"/><rect x="27" y="42" width="5" height="5" fill="#145233"/><rect x="39" y="42" width="5" height="5" fill="#145233"/></svg>
@@ -411,9 +422,9 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   <!-- SUMMARY:START -->
   <section id="key-facts" class="smtn-sec smtn-card smtn-facts">
     <h2>Key facts for Southern Middle Tennessee</h2>
-    <p>The 13 Southern Middle Tennessee counties served by the NOVA Entrepreneur Center are home to 481,695 residents (Census ACS 2020 to 2024) and 10,559 private businesses with employees (BLS, 2nd Quarter 2026). The regional unemployment rate was 3.9% in October 2026 (BLS, not seasonally adjusted). In 2023, 819 business locations opened and 609 closed (Census Business Dynamics Statistics).</p>
+    <p>The 13 Southern Middle Tennessee counties served by the NOVA Entrepreneur Center are home to 481,695 residents (Census ACS 2020 to 2024) and 10,559 private businesses with employees (BLS, 2nd Quarter 2026). The regional unemployment rate was 3.9% in October 2026 (BLS, not seasonally adjusted). In 2023, 819 business locations opened and 609 closed (Census Business Dynamics Statistics). In 2025, residents filed 5,426 applications to start a new business (Census Business Formation Statistics).</p>
     <details><summary>County-by-county figures (data checked 2026-12-18)</summary>
-    <div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Population</th><th>Labor force</th><th>Unemployment rate</th><th>Median household income</th><th>Private businesses</th><th>Private jobs</th><th>Businesses opened 2023</th><th>Businesses closed 2023</th><th>Largest employers (TNECD)</th></tr></thead><tbody><tr><td>Bedford County</td><td>52,237</td><td>25,090</td><td>3.4%</td><td>$67,225</td><td>1,014</td><td>14,480</td><td>88</td><td>64</td><td>Tyson Foods, Inc. (1,600); Bedford County Schools (1,066); Marelli North America, Inc. (1,000)</td></tr><tr><td>Coffee County</td><td>59,710</td><td>27,269</td><td>3.6%</td><td>$61,505</td><td>1,502</td><td>22,737</td><td>112</td><td>101</td><td>Arnold Engineering Development Complex (2,900); Kasai North America, Inc. (610); Coffee County School District (600)</td></tr><tr><td>Franklin County</td><td>43,990</td><td>18,329</td><td>3.9%</td><td>$63,494</td><td>909</td><td>9,787</td><td>74</td><td>57</td><td>Nissan (2,100); Beyond New Horizons (1,800); Franklin County Schools (973)</td></tr><tr><td>Giles County</td><td>30,620</td><td>12,927</td><td>4.5%</td><td>$62,307</td><td>664</td><td>8,158</td><td>45</td><td>44</td><td>Giles County Board of Education (650); Frito-Lay, Inc. (585); Marelli Automotive Lighting (400)</td></tr><tr><td>Hickman County</td><td>25,436</td><td>11,952</td><td>3.4%</td><td>$68,247</td><td>382</td><td>2,829</td><td>40</td><td>26</td><td>Hickman County Schools (757); Hickman County Government (600); Turney Center (230)</td></tr><tr><td>Lawrence County</td><td>45,385</td><td>19,440</td><td>4.1%</td><td>$54,706</td><td>892</td><td>9,626</td><td>63</td><td>64</td><td>Lawrence County Board of Education (1,100); Lawrence County Government (900); Crockett Hospital (400)</td></tr><tr><td>Lewis County</td><td>12,992</td><td>6,177</td><td>4.4%</td><td>$56,285</td><td>255</td><td>2,659</td><td>26</td><td>19</td><td>Lewis County School System (350); Summertown Metals, LLC (254); Walmart Stores, Inc. (170)</td></tr><tr><td>Lincoln County</td><td>35,946</td><td>16,856</td><td>3.8%</td><td>$64,667</td><td>744</td><td>7,616</td><td>62</td><td>29</td><td>Frito-Lay North America, Inc. (1,008); Lincoln County Schools (575); Copperweld Bimetallics, LLC (543)</td></tr><tr><td>Marshall County</td><td>36,049</td><td>17,402</td><td>4.0%</td><td>$71,049</td><td>689</td><td>7,810</td><td>62</td><td>39</td><td>Marelli North America, Inc. Lewisburg Plant (650); Marshall County Board of Education (600); United Telephone Company (385)</td></tr><tr><td>Maury County</td><td>107,791</td><td>62,248</td><td>4.2%</td><td>$76,130</td><td>3,028</td><td>35,035</td><td>208</td><td>129</td><td>General Motors (3,747); Maury Regional Hospital (2,000); Maury County Public Schools (1,600)</td></tr><tr><td>Moore County</td><td>6,674</td><td>3,029</td><td>3.5%</td><td>$66,469</td><td>77</td><td>1,558</td><td>6</td><td>4</td><td>Jack Daniel Distillery (667); Brown-Forman Corporation (638); Motlow State Community College (500)</td></tr><tr><td>Perry County</td><td>8,697</td><td>2,767</td><td>5.2%</td><td>$55,972</td><td>149</td><td>1,310</td><td>13</td><td>14</td><td>NYX Linden LLC (299); Perry County School District (250); Perry County Government (150)</td></tr><tr><td>Wayne County</td><td>16,168</td><td>6,788</td><td>3.9%</td><td>$52,294</td><td>254</td><td>3,009</td><td>20</td><td>19</td><td>Wayne Halfway Home, Inc. (550); Wayne County Board of Education (400); FPMCM, LLC (300)</td></tr></tbody></table></div>
+    <div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Population</th><th>Labor force</th><th>Unemployment rate</th><th>Median household income</th><th>Private businesses</th><th>Private jobs</th><th>Businesses opened 2023</th><th>Businesses closed 2023</th><th>New business applications 2025</th><th>Largest employers (TNECD)</th></tr></thead><tbody><tr><td>Bedford County</td><td>52,237</td><td>25,090</td><td>3.4%</td><td>$67,225</td><td>1,014</td><td>14,480</td><td>88</td><td>64</td><td>553</td><td>Tyson Foods, Inc. (1,600); Bedford County Schools (1,066); Marelli North America, Inc. (1,000)</td></tr><tr><td>Coffee County</td><td>59,710</td><td>27,269</td><td>3.6%</td><td>$61,505</td><td>1,502</td><td>22,737</td><td>112</td><td>101</td><td>628</td><td>Arnold Engineering Development Complex (2,900); Kasai North America, Inc. (610); Coffee County School District (600)</td></tr><tr><td>Franklin County</td><td>43,990</td><td>18,329</td><td>3.9%</td><td>$63,494</td><td>909</td><td>9,787</td><td>74</td><td>57</td><td>390</td><td>Nissan (2,100); Beyond New Horizons (1,800); Franklin County Schools (973)</td></tr><tr><td>Giles County</td><td>30,620</td><td>12,927</td><td>4.5%</td><td>$62,307</td><td>664</td><td>8,158</td><td>45</td><td>44</td><td>300</td><td>Giles County Board of Education (650); Frito-Lay, Inc. (585); Marelli Automotive Lighting (400)</td></tr><tr><td>Hickman County</td><td>25,436</td><td>11,952</td><td>3.4%</td><td>$68,247</td><td>382</td><td>2,829</td><td>40</td><td>26</td><td>252</td><td>Hickman County Schools (757); Hickman County Government (600); Turney Center (230)</td></tr><tr><td>Lawrence County</td><td>45,385</td><td>19,440</td><td>4.1%</td><td>$54,706</td><td>892</td><td>9,626</td><td>63</td><td>64</td><td>458</td><td>Lawrence County Board of Education (1,100); Lawrence County Government (900); Crockett Hospital (400)</td></tr><tr><td>Lewis County</td><td>12,992</td><td>6,177</td><td>4.4%</td><td>$56,285</td><td>255</td><td>2,659</td><td>26</td><td>19</td><td>147</td><td>Lewis County School System (350); Summertown Metals, LLC (254); Walmart Stores, Inc. (170)</td></tr><tr><td>Lincoln County</td><td>35,946</td><td>16,856</td><td>3.8%</td><td>$64,667</td><td>744</td><td>7,616</td><td>62</td><td>29</td><td>353</td><td>Frito-Lay North America, Inc. (1,008); Lincoln County Schools (575); Copperweld Bimetallics, LLC (543)</td></tr><tr><td>Marshall County</td><td>36,049</td><td>17,402</td><td>4.0%</td><td>$71,049</td><td>689</td><td>7,810</td><td>62</td><td>39</td><td>419</td><td>Marelli North America, Inc. Lewisburg Plant (650); Marshall County Board of Education (600); United Telephone Company (385)</td></tr><tr><td>Maury County</td><td>107,791</td><td>62,248</td><td>4.2%</td><td>$76,130</td><td>3,028</td><td>35,035</td><td>208</td><td>129</td><td>1,624</td><td>General Motors (3,747); Maury Regional Hospital (2,000); Maury County Public Schools (1,600)</td></tr><tr><td>Moore County</td><td>6,674</td><td>3,029</td><td>3.5%</td><td>$66,469</td><td>77</td><td>1,558</td><td>6</td><td>4</td><td>67</td><td>Jack Daniel Distillery (667); Brown-Forman Corporation (638); Motlow State Community College (500)</td></tr><tr><td>Perry County</td><td>8,697</td><td>2,767</td><td>5.2%</td><td>$55,972</td><td>149</td><td>1,310</td><td>13</td><td>14</td><td>87</td><td>NYX Linden LLC (299); Perry County School District (250); Perry County Government (150)</td></tr><tr><td>Wayne County</td><td>16,168</td><td>6,788</td><td>3.9%</td><td>$52,294</td><td>254</td><td>3,009</td><td>20</td><td>19</td><td>148</td><td>Wayne Halfway Home, Inc. (550); Wayne County Board of Education (400); FPMCM, LLC (300)</td></tr></tbody></table></div>
     <p class="smtn-note">Download: <a href="data/counties.csv">counties.csv</a> · <a href="summary.md">summary.md</a> · <a href="llms.txt">llms.txt</a></p>
     </details>
   </section>
@@ -435,6 +446,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
       <li>Regional median household income and median home value are weighted averages of county medians, not true regional medians. Total personal income is income per capita times population.</li>
       <li>Not yet included: Census business applications by county (published only as a spreadsheet), commuter flows (Census LEHD), venture deals (PitchBook), job postings and skills (Lightcast).</li>
       <li>Business openings and closings come from the Census Bureau's Business Dynamics Statistics (BDS), 2023 release, which counts business locations with paid employees. A location opens when it first has employees and closes when it no longer does. Owners with no employees are not counted, so these are not new business registrations. Census withheld Moore County's figures for 2014, 2018 and 2021, so those years leave Moore out. The monthly update picks up each new BDS release automatically.</li>
+      <li>New business applications come from the Census Bureau's Business Formation Statistics, county file released June 2026. Census adds small random noise to county figures to protect privacy, so the smallest counties' yearly numbers can be off by a few.</li>
       <li>Top employers and the county business climate table come from TNECD county profiles (tnecd.com/counties), copied in December 2026. Employer headcounts are TNECD's estimates and include public employers. These figures are updated by hand when TNECD revises its profiles. Some counties list fewer than 10 employers.</li>
       <li>Labor force and unemployment come from BLS Local Area Unemployment Statistics, latest month, preliminary.</li>
       <li>Data is checked for updates every week. Unemployment updates monthly, business data quarterly and Census data yearly.</li>
@@ -1202,12 +1214,15 @@ dash.draw('asof-list', (el) => {
   const m = dash.data('manifest');
   const acs = m.status === 'ok' && m.data && m.data.acs_year ? Number(m.data.acs_year) : null;
   const b = dash.data('bds_entry_exit');
+  const bf = dash.data('bfs_apps');
+  const bfsYear = bf.status === 'ok' && Array.isArray(bf.data) && bf.data.length ? d3.max(bf.data, (r) => Number(r.year)) : null;
   const bdsYear = b.status === 'ok' && Array.isArray(b.data) && b.data.length ? d3.max(b.data, (r) => Number(r.year)) : null;
   const items = [
     ['Unemployment and labor force', 'BLS, monthly', one('region', 'period')],
     ['Businesses, jobs and wages', 'BLS, quarterly', one('business', 'est_period')],
     ['Population, income and education', 'Census ACS, yearly', acs ? (acs - 4) + ' to ' + acs : null],
     ['Business openings and closings', 'Census BDS, yearly', bdsYear ? String(bdsYear) : null],
+    ['New business applications', 'Census BFS, yearly', bfsYear ? String(bfsYear) : null],
     ['Top employers and county climate', 'TNECD county profiles', 'December 2026']
   ];
   el.replaceChildren(...items.map(([what, src, when]) => {
@@ -1220,7 +1235,60 @@ dash.draw('asof-list', (el) => {
 });
 </script>
 <script>
-dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bds_entry_exit', 'manifest']);
+dash.calc('bfs_by_year', {inputs: ['bfs_apps'], fn: (apps) => {
+  const pick = dash.params().county || '';
+  const by = {};
+  apps.filter((r) => !pick || r.fips === pick).forEach((r) => {
+    if (r.applications === null) return;
+    by[r.year] = (by[r.year] || 0) + Number(r.applications);
+  });
+  return Object.keys(by).map(Number).sort((a, b) => a - b).map((y) => ({year: y, applications: by[y]}));
+}});
+dash.calc('bfs_latest', {inputs: ['bfs_by_year', 'region'], fn: (years, region) => {
+  if (!years || !years.length) return [];
+  const last = years[years.length - 1], prev = years[years.length - 2], base = years.find((d) => d.year === last.year - 5);
+  const pop = region && region[0] ? Number(region[0].population) : null;
+  return [{year: String(last.year), applications: last.applications,
+    change_pct: prev && prev.applications ? Math.round((last.applications - prev.applications) / prev.applications * 1000) / 10 : null,
+    per_1k: pop ? last.applications / pop * 1000 : null,
+    base_year: base ? String(base.year) : '',
+    change_5y_pct: base && base.applications ? Math.round((last.applications - base.applications) / base.applications * 1000) / 10 : null}];
+}});
+dash.draw('appchart', (el) => {
+  const r = dash.data('bfs_by_year');
+  const rows = r.status === 'ok' && Array.isArray(r.data) ? r.data : [];
+  if (!rows.length) {
+    const p = document.createElement('div');
+    p.className = 'smtn-note';
+    p.textContent = r.status === 'error' ? 'This chart could not load.' : '—';
+    el.replaceChildren(p);
+    return;
+  }
+  const W = Math.max(280, el.clientWidth || 600), H = 220, m = {t: 10, r: 8, b: 26, l: 44};
+  const x = d3.scaleBand().domain(rows.map((d) => d.year)).range([m.l, W - m.r]).padding(0.2);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.applications) || 1]).nice().range([H - m.b, m.t]);
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'New business applications by year');
+  const step = W < 520 ? 4 : 2;
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.map((d) => d.year).filter((v, i, a) => (a.length - 1 - i) % step === 0)).tickSizeOuter(0));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(',')).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove()).call((g) => g.selectAll('.tick line').attr('stroke-opacity', 0.6));
+  const tip = document.createElement('div');
+  tip.className = 'smtn-tip';
+  tip.hidden = true;
+  svg.append('g').selectAll('rect').data(rows).join('rect')
+    .attr('x', (d) => x(d.year)).attr('width', x.bandwidth()).attr('y', (d) => y(d.applications)).attr('height', (d) => y(0) - y(d.applications)).attr('rx', 1.5).attr('fill', 'var(--nova-deep)')
+    .on('mousemove', (ev, d) => {
+      tip.textContent = d.year + ': ' + d3.format(',')(d.applications) + ' applications';
+      tip.hidden = false;
+      const [px, py] = d3.pointer(ev, el);
+      tip.style.left = Math.max(0, Math.min(px + 12, el.clientWidth - (tip.offsetWidth || 160))) + 'px';
+      tip.style.top = Math.max(0, py - 34) + 'px';
+    })
+    .on('mouseleave', () => { tip.hidden = true; });
+  el.replaceChildren(svg.node(), tip);
+});
+</script>
+<script>
+dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bds_entry_exit', 'bfs_apps', 'manifest']);
 </script>
 </body>
 </html>

@@ -16,6 +16,9 @@ Only the standard library is used.
 import csv
 import datetime
 import io
+import re
+import xml.etree.ElementTree as ET
+import zipfile
 import json
 import os
 import sys
@@ -164,6 +167,60 @@ def scrub(e):
     return text[:300]
 
 
+BFS_URL = "https://www.census.gov/econ/bfs/xlsx/bfs_county_apps_annual.xlsx"
+XNS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+
+
+def xlsx_rows(blob):
+    """Read the first sheet of an .xlsx file with the standard library. Yields {column letter: text}."""
+    z = zipfile.ZipFile(io.BytesIO(blob))
+    shared = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        for si in ET.fromstring(z.read("xl/sharedStrings.xml")).iter(XNS + "si"):
+            shared.append("".join(t.text or "" for t in si.iter(XNS + "t")))
+    sheet = sorted(n for n in z.namelist() if n.startswith("xl/worksheets/sheet"))[0]
+    for row in ET.fromstring(z.read(sheet)).iter(XNS + "row"):
+        out = {}
+        for c in row.iter(XNS + "c"):
+            col = re.match(r"[A-Z]+", c.get("r")).group()
+            v = c.find(XNS + "v")
+            if c.get("t") == "s" and v is not None:
+                out[col] = shared[int(v.text)]
+            elif c.get("t") == "inlineStr":
+                out[col] = "".join(t.text or "" for t in c.iter(XNS + "t"))
+            else:
+                out[col] = v.text if v is not None else None
+        yield out
+
+
+def bfs():
+    """Census Business Formation Statistics: new business applications (EIN filings) by county and year."""
+    req = urllib.request.Request(BFS_URL, headers={"User-Agent": "Mozilla/5.0 (nova-regional-dashboard)"})
+    with urllib.request.urlopen(req, timeout=300) as r:
+        blob = r.read()
+    header, rows = None, []
+    for rec in xlsx_rows(blob):
+        vals = list(rec.values())
+        if header is None:
+            if "state_fips" in vals:
+                header = {v: k for k, v in rec.items() if v}
+            continue
+        if rec.get(header["state_fips"]) != STATE or rec.get(header["county_fips"]) not in BDS_NAMES:
+            continue
+        f = rec[header["county_fips"]]
+        for name, col in header.items():
+            m = re.fullmatch(r"BA(\d{4})", name or "")
+            if m:
+                try:
+                    apps = int(float(rec.get(col)))
+                except (TypeError, ValueError):
+                    apps = None
+                rows.append({"year": int(m.group(1)), "fips": f, "county": BDS_NAMES[f], "applications": apps})
+    if not rows:
+        raise RuntimeError("No Tennessee rows in the BFS county file")
+    return rows
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     errors = []
@@ -211,11 +268,17 @@ def main():
         errors.append(f"BDS: {scrub(e)}")
 
     errors.extend(KEY_PROBLEMS)
+    # Census BFS: new business applications by year
+    try:
+        write("bfs_apps", bfs())
+    except Exception as e:
+        errors.append(f"BFS: {scrub(e)}")
+
     write("manifest", {"updated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"),
                        "acs_year": acs_year, "errors": errors})
     if errors:
         print("Some datasets failed and kept their previous file:", *errors, sep="\n  ")
-        sys.exit(1 if len(errors) >= 13 else 0)
+        sys.exit(1 if len(errors) >= 14 else 0)
 
 
 if __name__ == "__main__":

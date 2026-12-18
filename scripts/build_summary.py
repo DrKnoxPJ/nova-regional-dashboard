@@ -96,6 +96,13 @@ def collect():
             if r["year"] == y and r["fips"] in c:
                 c[r["fips"]]["opened"] = r.get("estabs_entry")
                 c[r["fips"]]["closed"] = r.get("estabs_exit")
+    apps = load("bfs_apps") or []
+    if apps:
+        y = max(r["year"] for r in apps)
+        meta["bfs_year"] = y
+        for r in apps:
+            if r["year"] == y and r["fips"] in c:
+                c[r["fips"]]["applications"] = r.get("applications")
     emp = load("tnecd_employers") or []
     for f in c:
         top = sorted([e for e in emp if e["fips"] == f], key=lambda e: -e["employees"])[:3]
@@ -111,7 +118,7 @@ def region_totals(rows):
     unemp = sum((r.get("labor_force") or 0) * (r.get("unemployment_rate") or 0) / 100 for r in rows)
     return {"population": s("population"), "labor_force": lf, "unemployment_rate": (unemp / lf * 100) if lf else None,
             "private_businesses": s("private_businesses"), "private_jobs": s("private_jobs"),
-            "opened": s("opened"), "closed": s("closed")}
+            "opened": s("opened"), "closed": s("closed"), "applications": s("applications")}
 
 
 def main():
@@ -125,13 +132,15 @@ def main():
             f"businesses with employees (BLS, {meta.get('qcew_period', 'latest quarter')}). The regional unemployment "
             f"rate was {fmt(t['unemployment_rate'], 'pct')} in {meta.get('laus_period', 'the latest month')} (BLS, not "
             f"seasonally adjusted). In {meta.get('bds_year', 'the latest year')}, {fmt(t['opened'])} business locations "
-            f"opened and {fmt(t['closed'])} closed (Census Business Dynamics Statistics).")
+            f"opened and {fmt(t['closed'])} closed (Census Business Dynamics Statistics). In {meta.get('bfs_year', 'the latest year')}, "
+            f"residents filed {fmt(t['applications'])} applications to start a new business (Census Business Formation Statistics).")
 
     cols = [("county", "County", None), ("population", "Population", "int"), ("labor_force", "Labor force", "int"),
             ("unemployment_rate", "Unemployment rate", "pct"), ("median_household_income", "Median household income", "usd"),
             ("private_businesses", "Private businesses", "int"), ("private_jobs", "Private jobs", "int"),
             ("opened", f"Businesses opened {meta.get('bds_year', '')}".strip(), "int"),
             ("closed", f"Businesses closed {meta.get('bds_year', '')}".strip(), "int"),
+            ("applications", f"New business applications {meta.get('bfs_year', '')}".strip(), "int"),
             ("top_employers", "Largest employers (TNECD)", None)]
 
     # CSV
@@ -198,6 +207,7 @@ def main():
 - [BLS unemployment (LAUS)]({SITE}data/laus.json)
 - [BLS businesses and jobs (QCEW)]({SITE}data/qcew_trend.json)
 - [Census business openings and closings (BDS)]({SITE}data/bds_entry_exit.json)
+- [Census new business applications (BFS)]({SITE}data/bfs_apps.json)
 - [TNECD top employers]({SITE}data/tnecd_employers.json)
 - [TNECD county business climate]({SITE}data/tnecd_facts.json)
 

@@ -1,14 +1,14 @@
-fips,county,population,labor_force,unemployment_rate,median_household_income,private_businesses,private_jobs,opened,closed,top_employers
-47003,Bedford,52237.0,25090.0,3.4,67225.0,1014.0,14480.0,88,64,"Tyson Foods, Inc. (1,600); Bedford County Schools (1,066); Marelli North America, Inc. (1,000)"
-47031,Coffee,59710.0,27269.0,3.6,61505.0,1502.0,22737.0,112,101,"Arnold Engineering Development Complex (2,900); Kasai North America, Inc. (610); Coffee County School District (600)"
-47051,Franklin,43990.0,18329.0,3.9,63494.0,909.0,9787.0,74,57,"Nissan (2,100); Beyond New Horizons (1,800); Franklin County Schools (973)"
-47055,Giles,30620.0,12927.0,4.5,62307.0,664.0,8158.0,45,44,"Giles County Board of Education (650); Frito-Lay, Inc. (585); Marelli Automotive Lighting (400)"
-47081,Hickman,25436.0,11952.0,3.4,68247.0,382.0,2829.0,40,26,Hickman County Schools (757); Hickman County Government (600); Turney Center (230)
-47099,Lawrence,45385.0,19440.0,4.1,54706.0,892.0,9626.0,63,64,"Lawrence County Board of Education (1,100); Lawrence County Government (900); Crockett Hospital (400)"
-47101,Lewis,12992.0,6177.0,4.4,56285.0,255.0,2659.0,26,19,"Lewis County School System (350); Summertown Metals, LLC (254); Walmart Stores, Inc. (170)"
-47103,Lincoln,35946.0,16856.0,3.8,64667.0,744.0,7616.0,62,29,"Frito-Lay North America, Inc. (1,008); Lincoln County Schools (575); Copperweld Bimetallics, LLC (543)"
-47117,Marshall,36049.0,17402.0,4.0,71049.0,689.0,7810.0,62,39,"Marelli North America, Inc. Lewisburg Plant (650); Marshall County Board of Education (600); United Telephone Company (385)"
-47119,Maury,107791.0,62248.0,4.2,76130.0,3028.0,35035.0,208,129,"General Motors (3,747); Maury Regional Hospital (2,000); Maury County Public Schools (1,600)"
-47127,Moore,6674.0,3029.0,3.5,66469.0,77.0,1558.0,6,4,Jack Daniel Distillery (667); Brown-Forman Corporation (638); Motlow State Community College (500)
-47135,Perry,8697.0,2767.0,5.2,55972.0,149.0,1310.0,13,14,NYX Linden LLC (299); Perry County School District (250); Perry County Government (150)
-47181,Wayne,16168.0,6788.0,3.9,52294.0,254.0,3009.0,20,19,"Wayne Halfway Home, Inc. (550); Wayne County Board of Education (400); FPMCM, LLC (300)"
+fips,county,population,labor_force,unemployment_rate,median_household_income,private_businesses,private_jobs,opened,closed,applications,top_employers
+47003,Bedford,52237.0,25090.0,3.4,67225.0,1014.0,14480.0,88,64,553,"Tyson Foods, Inc. (1,600); Bedford County Schools (1,066); Marelli North America, Inc. (1,000)"
+47031,Coffee,59710.0,27269.0,3.6,61505.0,1502.0,22737.0,112,101,628,"Arnold Engineering Development Complex (2,900); Kasai North America, Inc. (610); Coffee County School District (600)"
+47051,Franklin,43990.0,18329.0,3.9,63494.0,909.0,9787.0,74,57,390,"Nissan (2,100); Beyond New Horizons (1,800); Franklin County Schools (973)"
+47055,Giles,30620.0,12927.0,4.5,62307.0,664.0,8158.0,45,44,300,"Giles County Board of Education (650); Frito-Lay, Inc. (585); Marelli Automotive Lighting (400)"
+47081,Hickman,25436.0,11952.0,3.4,68247.0,382.0,2829.0,40,26,252,Hickman County Schools (757); Hickman County Government (600); Turney Center (230)
+47099,Lawrence,45385.0,19440.0,4.1,54706.0,892.0,9626.0,63,64,458,"Lawrence County Board of Education (1,100); Lawrence County Government (900); Crockett Hospital (400)"
+47101,Lewis,12992.0,6177.0,4.4,56285.0,255.0,2659.0,26,19,147,"Lewis County School System (350); Summertown Metals, LLC (254); Walmart Stores, Inc. (170)"
+47103,Lincoln,35946.0,16856.0,3.8,64667.0,744.0,7616.0,62,29,353,"Frito-Lay North America, Inc. (1,008); Lincoln County Schools (575); Copperweld Bimetallics, LLC (543)"
+47117,Marshall,36049.0,17402.0,4.0,71049.0,689.0,7810.0,62,39,419,"Marelli North America, Inc. Lewisburg Plant (650); Marshall County Board of Education (600); United Telephone Company (385)"
+47119,Maury,107791.0,62248.0,4.2,76130.0,3028.0,35035.0,208,129,1624,"General Motors (3,747); Maury Regional Hospital (2,000); Maury County Public Schools (1,600)"
+47127,Moore,6674.0,3029.0,3.5,66469.0,77.0,1558.0,6,4,67,Jack Daniel Distillery (667); Brown-Forman Corporation (638); Motlow State Community College (500)
+47135,Perry,8697.0,2767.0,5.2,55972.0,149.0,1310.0,13,14,87,NYX Linden LLC (299); Perry County School District (250); Perry County Government (150)
+47181,Wayne,16168.0,6788.0,3.9,52294.0,254.0,3009.0,20,19,148,"Wayne Halfway Home, Inc. (550); Wayne County Board of Education (400); FPMCM, LLC (300)"
