@@ -29,7 +29,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="assets/d3.v7.9.2.min.js"></script>
-<link rel="stylesheet" href="assets/extras.css?v=20261218w">
+<link rel="stylesheet" href="assets/extras.css?v=20261218x">
 <style>
 :root{--color-fg:#1a1a1a;--color-fg-muted:#5d5d5d;--color-bg:#fafaf7;--color-panel:#ffffff;--color-border-line:#e4e2da;
 --font-anthropic-sans:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
@@ -878,6 +878,7 @@ window.smtnMetrics = {
   housing_units: {label: 'Total housing units', fmt: 'int'},
   occupied_units: {label: 'Occupied units', fmt: 'int'},
   vacant_units: {label: 'Vacant units', fmt: 'int'},
+  apps_latest: {label: 'New business applications, latest year', fmt: 'int', group: 'Business'},
   establishments: {label: 'Private businesses', fmt: 'int', group: 'Business'},
   est_change: {label: 'Net new businesses, past year', fmt: 'signed', group: 'Business'},
   est_change_pct: {label: 'Business growth, past year', fmt: 'spct', group: 'Business'},
@@ -916,10 +917,14 @@ window.smtnMetrics = {
   ind_information: {label: 'Share working in information', fmt: 'pct', group: 'Where residents work'}
 };
 
-dash.calc('county_metrics', {inputs: ['profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_3', 'qcew_ind_6', 'nes'], title: 'County metrics for the map', description: 'One row per county with every measure the map can show. Education shares are of adults 25 and over; industry shares are of employed residents; business figures are private establishments and jobs from BLS, latest period against the same period a year earlier.', fn: (profile, industry, laus, qcew, ind4, ind5, ind3, ind6, nes) => {
+dash.calc('county_metrics', {inputs: ['profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_3', 'qcew_ind_6', 'nes', 'bfs_apps'], title: 'County metrics for the map', description: 'One row per county with every measure the map can show. Education shares are of adults 25 and over; industry shares are of employed residents; business figures are private establishments and jobs from BLS, latest period against the same period a year earlier.', fn: (profile, industry, laus, qcew, ind4, ind5, ind3, ind6, nes, bfsApps) => {
   const L = {}, I = {};
   const nesTot = nes.filter((r) => r.naics === '00'), nesYear = d3.max(nesTot, (r) => r.year);
   const nesOf = (fips) => { const r = nesTot.find((x) => x.fips === fips && x.year === nesYear); return r ? r.businesses : null; };
+  // New business applications in the latest year Census has published (moves to the next year automatically).
+  const appsYear = d3.max(bfsApps || [], (r) => (r.applications !== null ? r.year : null));
+  const appsOf = (fips) => { const r = (bfsApps || []).find((x) => x.fips === fips && x.year === appsYear); return r && r.applications !== null ? Number(r.applications) : null; };
+  if (appsYear && window.smtnMetrics.apps_latest) window.smtnMetrics.apps_latest.label = 'New business applications, ' + appsYear;
   laus.forEach((r) => { L[r.fips] = r; });
   industry.forEach((r) => { I[r.fips] = r; });
   const pct = (a, b) => (Number(b) > 0 && a !== null && a !== undefined) ? Math.round(Number(a) / Number(b) * 1000) / 10 : null;
@@ -946,6 +951,7 @@ dash.calc('county_metrics', {inputs: ['profile', 'acs_industry', 'laus', 'qcew_t
       est_change_pct: (est !== null && estOld) ? Math.round((est - estOld) / estOld * 1000) / 10 : null,
       est_per_1k: (est !== null && p.population) ? Math.round(est / p.population * 10000) / 10 : null,
       private_jobs: jobs, jobs_change_pct: (jobs !== null && jobsOld) ? Math.round((jobs - jobsOld) / jobsOld * 1000) / 10 : null,
+      apps_latest: appsOf(p.fips),
       nes_businesses: nesOf(p.fips), nes_per_1k: nesOf(p.fips) !== null && p.population ? Math.round(nesOf(p.fips) / p.population * 10000) / 10 : null
     };
     EDU.forEach((k) => { row['edu_' + k] = pct(p[k], p.adults_25plus); });
@@ -1103,7 +1109,7 @@ dash.draw('countysel', (sel) => {
 </script>
 
 <script>
-window.smtnMapMetric = 'establishments';
+window.smtnMapMetric = 'apps_latest';
 window.smtnFieldBoxes = [];
 document.querySelectorAll('.smtn-k-val[data-source="region"], .smtn-k-val[data-source="business"]').forEach((v) => {
   const key = v.getAttribute('data-field');
@@ -1415,8 +1421,8 @@ dash.draw('appchart', (el) => {
   el.replaceChildren(svg.node(), tip);
 });
 </script>
-<script src="assets/extras.js?v=20261218w"></script>
-<script src="assets/more.js?v=20261218w"></script>
+<script src="assets/extras.js?v=20261218x"></script>
+<script src="assets/more.js?v=20261218x"></script>
 <script>
 dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bfs_apps', 'manifest', 'laus_history', 'qcew_history', 'bfs_tn_types', 'bfs_us_industry', 'nes', 'sba_loans', 'bea', 'commuting', 'popest', 'permits', 'farms', 'broadband', 'remote_work', 'qcew_gov_1', 'qcew_gov_2', 'qcew_gov_3']);
 </script>
