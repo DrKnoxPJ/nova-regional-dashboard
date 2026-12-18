@@ -2,8 +2,8 @@ name: Update dashboard data
 
 on:
   schedule:
-    # 09:17 UTC on the 3rd of every month
-    - cron: "17 9 3 * *"
+    # Every Monday at 09:17 UTC (about 3:17 AM Central)
+    - cron: "17 9 * * 1"
   workflow_dispatch: {}
 
 permissions:

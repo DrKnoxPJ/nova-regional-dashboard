@@ -1,6 +1,6 @@
 # Southern Middle Tennessee Regional Dashboard
 
-A public dashboard for the 13 counties served by the NOVA Entrepreneur Center: population, workforce, income, education, startups and businesses. Built with free public data from the U.S. Census Bureau, the U.S. Bureau of Labor Statistics and the Tennessee Department of Economic and Community Development (TNECD). Hosted free on GitHub Pages, and the data refreshes itself once a month.
+A public dashboard for the 13 counties served by the NOVA Entrepreneur Center: population, workforce, income, education, startups and businesses. Built with free public data from the U.S. Census Bureau, the U.S. Bureau of Labor Statistics and the Tennessee Department of Economic and Community Development (TNECD). Hosted free on GitHub Pages, and the data refreshes itself every week.
 
 ## What's in here
 
@@ -10,7 +10,7 @@ A public dashboard for the 13 counties served by the NOVA Entrepreneur Center: p
 | `assets/` | NOVA logo |
 | `data/` | Data files the page reads. `geo.json` holds the county outlines and the two `tnecd_*.json` files hold TNECD's top employers and county facts; the rest are written by the update script |
 | `scripts/update.py` | Pulls the latest Census and BLS data, including business openings and closings (Python standard library only) |
-| `.github/workflows/update-data.yml` | Runs the update script on the 3rd of every month and commits the new data |
+| `.github/workflows/update-data.yml` | Runs the update script every Monday and commits the new data |
 
 ## One-time setup (about 15 minutes)
 
@@ -19,7 +19,7 @@ A public dashboard for the 13 counties served by the NOVA Entrepreneur Center: p
    - Census (recommended): https://api.census.gov/data/key_signup.html
 2. **Add them to the repository.** Settings, then Secrets and variables, then Actions, then New repository secret. Create `BLS_API_KEY` and `CENSUS_API_KEY`.
 3. **Turn on GitHub Pages.** Settings, then Pages. Under Build and deployment choose "Deploy from a branch", branch `main`, folder `/ (root)`, and save.
-4. **Load the first data.** Actions tab, then "Update dashboard data", then Run workflow. It takes about a minute. After that it runs by itself every month.
+4. **Load the first data.** Actions tab, then "Update dashboard data", then Run workflow. It takes about a minute. After that it runs by itself every Monday.
 5. **Open the site** at `https://<your-username>.github.io/<repository-name>/`.
 
 ## Optional: use a NOVA web address
