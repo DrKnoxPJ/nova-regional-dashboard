@@ -530,8 +530,8 @@
   };
   const thirdFact = rotate([
     () => { const p = pick(); if (p && !SPACE.includes(p)) return null;
-      return {title: 'Space and aerospace', parts: [T(p ? 'Arnold Air Force Base (AEDC) sits in ' + (p === '031' ? 'Coffee and Franklin counties, next to Tullahoma' : 'Franklin and Coffee counties, next to Tullahoma') + ', with the UT Space Institute nearby'
-        : 'Home to Arnold Air Force Base (AEDC) and the UT Space Institute in the Tullahoma area')]}; },
+      return {title: 'Space and aerospace', parts: [T(p ? 'Arnold Air Force Base, home of the Arnold Engineering Development Complex (AEDC), sits in ' + (p === '031' ? 'Coffee and Franklin counties, next to Tullahoma' : 'Franklin and Coffee counties, next to Tullahoma') + ', with the University of Tennessee Space Institute nearby'
+        : 'Home to Arnold Air Force Base and its Arnold Engineering Development Complex (AEDC), plus the University of Tennessee Space Institute, near Tullahoma')]}; },
     () => { const E = mine(get('tnecd_employers') || []).sort((a, b) => (pick() ? a.rank - b.rank : b.employees - a.employees)).slice(0, 2);
       if (!E.length) return null;
       return {title: 'Largest employers', icon: 'employers', parts: [...E.flatMap((e, i) => [T(i ? ' and ' : ''), B(e.employer), T(' (' + f('int', e.employees) + (pick() ? '' : ', ' + e.county) + ')')]), T(', from TNECD')]}; },
