@@ -28,7 +28,7 @@
 .smtn-appmap svg{display:block;width:100%}
 @media (max-width:560px){.smtn-profile-head{grid-template-columns:1fr}.smtn-cmp-row{grid-template-columns:1fr}.smtn-cmp-line{grid-template-columns:1fr 100px}}
 @media print{
-  body.print-profile .site-nav,body.print-profile .site-foot,body.print-profile .smtn-selbar{display:none!important}
+  body.print-profile .site-head,body.print-profile .site-foot,body.print-profile .smtn-selbar{display:none!important}
   body.print-profile main.page>.smtn>*:not(#profile){display:none!important}
   body.print-profile #profile{border:0;box-shadow:none}
   body.print-profile .smtn-profile-btns,body.print-profile .smtn-profile-empty{display:none!important}
@@ -67,3 +67,4 @@
 .smtn-hero-county span{font-size:15px;color:#fff;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .smtn-hero.has-photo{min-height:430px}
 @media (max-width:760px){.smtn-hero-county{bottom:38px;right:16px;left:auto;max-width:70%}.smtn-hero-county b{font-size:24px}.smtn-hero-county span{font-size:11px}.smtn-hero.has-photo{min-height:0;padding-bottom:70px}.smtn-hero.has-photo .smtn-hero-photo::before{background:linear-gradient(180deg,rgba(5,5,5,.55),rgba(5,5,5,.8))}}
+.smtn-hero.has-photo .smtn-hills{display:none}.smtn-hero.has-photo{padding-bottom:var(--cds-pad-xl)}

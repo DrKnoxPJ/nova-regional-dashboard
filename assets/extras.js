@@ -416,6 +416,7 @@
     perry: ['Perry County Courthouse, Linden', 'SBaker43', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/', 'File:TN-PE-County_Courthouse-IMG_1279.jpg'],
     wayne: ['Wayne County Courthouse, Waynesboro', 'Brian Stansberry', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'File:Wayne-County-Courthouse-E-tn1.jpg']
   };
+  const REGION = ['Farm fields near Cowan, Franklin County', 'Brian Stansberry', 'CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/', 'File:Franklin-County-fields-tn2.jpg'];
   const NAME = {'003': 'bedford', '031': 'coffee', '051': 'franklin', '055': 'giles', '081': 'hickman', '099': 'lawrence', '101': 'lewis', '103': 'lincoln', '117': 'marshall', '119': 'maury', '127': 'moore', '135': 'perry', '181': 'wayne'};
   window.smtnPhotoCredit = (fips) => C[NAME[fips]];
   const credit = (c) => {
@@ -434,7 +435,15 @@
     const hero = box.closest('.smtn-hero');
     const key = NAME[f];
     box.replaceChildren();
-    if (!key) { box.style.backgroundImage = ''; hero && hero.classList.remove('has-photo'); return; }
+    if (!key) {
+      box.style.backgroundImage = 'url("assets/counties/region.jpg")';
+      hero && hero.classList.add('has-photo');
+      const rc = document.createElement('div');
+      rc.className = 'smtn-hero-credit';
+      rc.append(document.createTextNode('Photo: '), credit(REGION));
+      box.append(rc);
+      return;
+    }
     box.style.backgroundImage = `url("assets/counties/${key}.jpg")`;
     hero && hero.classList.add('has-photo');
     const tag = document.createElement('div');
@@ -452,7 +461,7 @@
   });
   dash.draw('photocredits', (box) => {
     const parts = [];
-    Object.values(C).forEach((c, i) => { if (i) parts.push(document.createTextNode('; ')); parts.push(credit(c)); });
+    [REGION].concat(Object.values(C)).forEach((c, i) => { if (i) parts.push(document.createTextNode('; ')); parts.push(credit(c)); });
     parts.push(document.createTextNode('.'));
     box.replaceChildren(...parts);
   });
