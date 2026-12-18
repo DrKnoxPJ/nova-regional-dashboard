@@ -156,7 +156,12 @@
     pdf.onclick = () => { document.body.classList.add('print-profile'); window.print(); };
     btns.append(share, pdf);
     ht.append(btns);
-    head.append(img, ht);
+    const fig = el('figure', 'smtn-profile-fig');
+    fig.append(img);
+    const cr = window.smtnPhotoCreditEl && window.smtnPhotoCreditEl(pick);
+    if (cr) { const fc = el('figcaption', 'smtn-k-sub'); fc.append(document.createTextNode('Photo: '), cr); fig.append(fc); }
+    img.onerror = () => { fig.remove(); head.classList.add('no-photo'); };
+    head.append(fig, ht);
 
     const byKey = Object.fromEntries(METRICS.map((m) => [m.k, m]));
     const GROUPS = [
@@ -391,5 +396,56 @@
       row.title = `${r.sector}: ${d3.format(',')(r.applications)} applications in ${r.year}`;
       return row;
     }));
+  });
+})();
+
+/* ---------- County photos (black and white hero) ---------- */
+(function () {
+  const C = {
+    bedford: ['Bedford County Courthouse, Shelbyville', 'Ichabod', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/', 'File:Bedford_County_Tennessee_Courthouse.jpg'],
+    coffee: ['Coffee County Courthouse, Manchester', 'Riley Kilme', 'Public domain', '', 'File:Coffecocourthouse.JPG'],
+    franklin: ['Franklin County Courthouse, Winchester', 'kyem2010', 'Public domain', '', 'File:Franklin_County_Courthouse,_Winchester,_Tennessee_6-8-2010.jpg'],
+    giles: ['Giles County Courthouse, Pulaski', 'Ichabod', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/', 'File:Giles_County_Tennessee_Courthouse.jpg'],
+    hickman: ['Hickman County Courthouse, Centerville', 'Ichabod', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/', 'File:Hickman_County_Courthouse_-_Centerville_Tennessee_8-31-2014.JPG'],
+    lawrence: ['Lawrence County Courthouse, Lawrenceburg', 'Skye Marthaler', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/', 'File:Lawrence_County_Courthouse.JPG'],
+    lewis: ['Lewis County Courthouse, Hohenwald', 'Skye Marthaler', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/', 'File:Lewis_County_Courthouse,_Tennessee.JPG'],
+    lincoln: ['Lincoln County Courthouse, Fayetteville', 'Ichabod', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/', 'File:Lincoln_County_Tennessee_Courthouse.jpg'],
+    marshall: ['Marshall County Courthouse, Lewisburg', 'Ichabod', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/', 'File:Marshall_County_Tennessee_Courthouse.jpg'],
+    maury: ['Maury County Courthouse, Columbia', 'Flickr user jdj150', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/', 'File:Maury_County_Tennessee_Courthouse.jpg'],
+    moore: ['Moore County Courthouse, Lynchburg', 'Daniel Hartwig', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/', 'File:Moore_County_Courthouse_in_Lynchburg_Tennessee_4-8-2010.jpg'],
+    perry: ['Perry County Courthouse, Linden', 'SBaker43', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/', 'File:TN-PE-County_Courthouse-IMG_1279.jpg'],
+    wayne: ['Wayne County Courthouse, Waynesboro', 'Brian Stansberry', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'File:Wayne-County-Courthouse-E-tn1.jpg']
+  };
+  const NAME = {'003': 'bedford', '031': 'coffee', '051': 'franklin', '055': 'giles', '081': 'hickman', '099': 'lawrence', '101': 'lewis', '103': 'lincoln', '117': 'marshall', '119': 'maury', '127': 'moore', '135': 'perry', '181': 'wayne'};
+  window.smtnPhotoCredit = (fips) => C[NAME[fips]];
+  const credit = (c) => {
+    const span = document.createElement('span');
+    const a = document.createElement('a');
+    a.href = 'https://commons.wikimedia.org/wiki/' + c[4];
+    a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = c[0];
+    span.append(a, document.createTextNode(', photo by ' + c[1] + ', '));
+    if (c[3]) { const l = document.createElement('a'); l.href = c[3]; l.target = '_blank'; l.rel = 'noopener license'; l.textContent = c[2]; span.append(l); } else span.append(document.createTextNode(c[2].toLowerCase()));
+    return span;
+  };
+  window.smtnPhotoCreditEl = (fips) => (C[NAME[fips]] ? credit(C[NAME[fips]]) : null);
+  dash.draw('herophoto', (box) => {
+    const f = dash.params().county || '';
+    const hero = box.closest('.smtn-hero');
+    const key = NAME[f];
+    box.replaceChildren();
+    if (!key) { box.style.backgroundImage = ''; hero && hero.classList.remove('has-photo'); return; }
+    box.style.backgroundImage = `url("assets/counties/${key}.jpg")`;
+    hero && hero.classList.add('has-photo');
+    const cap = document.createElement('div');
+    cap.className = 'smtn-hero-credit';
+    cap.append(document.createTextNode('Photo: '), credit(C[key]));
+    box.append(cap);
+  });
+  dash.draw('photocredits', (box) => {
+    const parts = [];
+    Object.values(C).forEach((c, i) => { if (i) parts.push(document.createTextNode('; ')); parts.push(credit(c)); });
+    parts.push(document.createTextNode('.'));
+    box.replaceChildren(...parts);
   });
 })();
