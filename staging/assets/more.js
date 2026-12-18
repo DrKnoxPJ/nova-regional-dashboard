@@ -447,6 +447,13 @@
     rowsTable(tb, rows, (r) => [r.county, f('int', r.w), f('int', r.h), r.moe ? '±' + f('int', r.moe) : '—', f('pct', r.w ? r.h / r.w * 100 : null)], T);
   });
 
+  /* Jump links: scroll to the section without touching the #county=... part of the address. */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a.smtn-jump-link'); if (!a) return;
+    const t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
+    e.preventDefault(); t.scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
+
   /* Names for county lists, from the population estimates file. */
   dash.onData(() => {
     const d = get('popest');

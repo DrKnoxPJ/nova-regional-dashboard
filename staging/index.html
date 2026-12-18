@@ -29,7 +29,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="assets/d3.v7.9.2.min.js"></script>
-<link rel="stylesheet" href="assets/extras.css?v=20261218r">
+<link rel="stylesheet" href="assets/extras.css?v=20261218s">
 <style>
 :root{--color-fg:#1a1a1a;--color-fg-muted:#5d5d5d;--color-bg:#fafaf7;--color-panel:#ffffff;--color-border-line:#e4e2da;
 --font-anthropic-sans:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
@@ -259,6 +259,15 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     </svg>
   </section>
 
+  <nav class="smtn-jump" aria-label="Jump to a section">
+    <a class="smtn-jump-link" href="#startups"><svg class="smtn-jump-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/><path d="M10 21v-5h4v5"/></svg><span>Business</span></a>
+    <a class="smtn-jump-link" href="#biz-apps"><svg class="smtn-jump-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0"/><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg><span>Startups</span></a>
+    <a class="smtn-jump-link" href="#self-employed"><svg class="smtn-jump-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span>Self-employed</span></a>
+    <a class="smtn-jump-link" href="#economy"><svg class="smtn-jump-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16V11M12 16V7M17 16v-3"/></svg><span>Economy</span></a>
+    <a class="smtn-jump-link" href="#labor"><svg class="smtn-jump-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg><span>Jobs and workforce</span></a>
+    <a class="smtn-jump-link" href="#pop-change"><svg class="smtn-jump-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Population</span></a>
+  </nav>
+
   <div class="smtn-selbar" data-draw="selbar" hidden></div>
 
 
@@ -294,7 +303,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 
   <section id="startups" class="smtn-sec">
     <div class="smtn-band">
-      <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0"/><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg>Overall business metrics<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
+      <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/><path d="M10 21v-5h4v5"/></svg>Overall business metrics<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
       <p class="smtn-note">Every private-sector business location with employees, from small shops to large plants, and their jobs, from the BLS Quarterly Census of Employment and Wages, compared with the same period a year earlier. <b>These counts include only businesses that run a payroll.</b> Self-employed businesses with no employees are not counted in them; the last two cards show them separately, from Census Nonemployer Statistics.</p>
     </div>
     <div class="smtn-grid">
@@ -368,7 +377,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   </section>
 
   <section class="smtn-sec smtn-card" id="biz-apps" data-embeddable>
-    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 18v-6M9 15h6"/></svg>New business applications by year<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0"/><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg>New business applications by year<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
     <p class="smtn-note">Applications for a new federal employer ID number (EIN) that signal a new business, from the Census Bureau's Business Formation Statistics. <b>They include both kinds of business:</b> ones that will run a payroll and self-employed owners with no employees, as long as the owner applied for an EIN. A sole owner who never applies for an EIN is not counted. The latest year is 2025.</p>
     <div class="smtn-grid smtn-dyn-kpis">
       <div class="smtn-card" id="k-apps"><div class="smtn-k-label">Applications in <span data-draw="kpi" data-source="bfs_latest" data-field="year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="applications" data-row="0" data-fmt="int"></div><div class="smtn-k-sub"><span data-draw="kpi" data-source="bfs_latest" data-field="change_pct" data-row="0" data-fmt="spct">&mdash;</span> vs. the year before</div><div class="smtn-spark" data-draw="spark" data-series="apps" data-fmt="int"></div></div>
@@ -458,7 +467,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 
   <div class="smtn-two">
     <section class="smtn-sec smtn-card" id="education">
-      <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Local education<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
+      <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Local education<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
       <p class="smtn-note">Adults 25 and over by highest level completed.</p>
       <div class="smtn-bars dash-skeleton" data-draw="hbar" data-source="education" data-label="level" data-value="people" data-fmt="int" data-metric-prefix="edu_"></div>
     </section>
@@ -1398,8 +1407,8 @@ dash.draw('appchart', (el) => {
   el.replaceChildren(svg.node(), tip);
 });
 </script>
-<script src="assets/extras.js?v=20261218r"></script>
-<script src="assets/more.js?v=20261218r"></script>
+<script src="assets/extras.js?v=20261218s"></script>
+<script src="assets/more.js?v=20261218s"></script>
 <script>
 dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bfs_apps', 'manifest', 'laus_history', 'qcew_history', 'bfs_tn_types', 'bfs_us_industry', 'nes', 'sba_loans', 'bea', 'commuting', 'popest', 'permits', 'farms', 'broadband', 'remote_work', 'qcew_gov_1', 'qcew_gov_2', 'qcew_gov_3']);
 </script>

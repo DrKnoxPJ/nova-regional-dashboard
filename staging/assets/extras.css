@@ -95,3 +95,13 @@
   .smtn-facts .smtn-table td:last-child,.smtn-facts .smtn-table th:last-child{white-space:normal;min-width:200px;text-align:left}
 }
 #remote-work .smtn-bars{margin-bottom:20px}
+
+/* Quick links between the banner and the map */
+.smtn-jump{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--cds-gap-md)}
+.smtn-jump-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 8px;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);color:var(--color-fg);text-decoration:none;font-weight:600;font-size:var(--cds-font-size-caption);text-align:center;transition:border-color .15s,transform .15s}
+.smtn-jump-link:hover,.smtn-jump-link:focus-visible{border-color:var(--nova-orange);transform:translateY(-1px)}
+.smtn-jump-link:focus-visible{outline:2px solid var(--nova-orange);outline-offset:2px}
+.smtn-jump-ico{width:28px;height:28px;color:var(--nova-orange)}
+@media (max-width:760px){.smtn-jump{grid-template-columns:repeat(3,minmax(0,1fr))}.smtn-jump-link{padding:10px 4px}}
+html{scroll-behavior:smooth}
+.smtn-sec[id]{scroll-margin-top:16px}
