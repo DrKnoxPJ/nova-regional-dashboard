@@ -29,6 +29,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="assets/d3.v7.9.2.min.js"></script>
+<link rel="stylesheet" href="assets/extras.css">
 <style>
 :root{--color-fg:#1a1a1a;--color-fg-muted:#5d5d5d;--color-bg:#fafaf7;--color-panel:#ffffff;--color-border-line:#e4e2da;
 --font-anthropic-sans:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
@@ -82,7 +83,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     draw(name, fn) { if (fn) draws[name] = typeof fn === 'function' ? {update: fn} : fn; else runDraw(name); },
     data(id) { return store[id] || {status: 'loading', data: []}; },
     params() { return Object.assign({}, params); },
-    setParams(o) { Object.keys(o).forEach((k) => { if (o[k] === null || o[k] === undefined) delete params[k]; else params[k] = o[k]; }); recompute(); },
+    setParams(o) { Object.keys(o).forEach((k) => { if (o[k] === null || o[k] === undefined) delete params[k]; else params[k] = o[k]; }); try { history.replaceState(null, '', params.county ? '#county=' + params.county : location.pathname + location.search); } catch (e) {} recompute(); },
     resetParams() { params = {}; recompute(); },
     onData(fn) { onDatas.push(fn); },
     refresh() {}, setLink() {}
@@ -115,6 +116,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     runAll();
   }
   D.__boot = async function (ids) {
+    const hm = /county=(\d{3})/.exec(location.hash || '');
+    if (hm) params.county = hm[1];
     runAll();
     await Promise.all(ids.map(async (id) => {
       try {
@@ -261,11 +264,18 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     <div class="smtn-map dash-skeleton" data-draw="map" data-source="geo county_metrics"></div>
   </section>
 
+  <section class="smtn-sec smtn-card" id="profile" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.5"/><path d="M15 9h3M15 13h3M6 16h12"/></svg>County profile<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
+    <div class="smtn-profile-empty"><p class="smtn-note">Pick a county for a one-page profile with its key numbers, how it ranks among the 13 counties, its largest employers and business climate. You can save it as a PDF or copy a link to share.</p></div>
+    <div class="smtn-chips" data-draw="chips"></div>
+    <div class="smtn-profile-body" hidden><div data-draw="profile"></div></div>
+  </section>
+
   <div class="smtn-where-line">Headline numbers for <span class="smtn-where" data-draw="where" data-mode="filter"></span></div>
   <section id="headline" class="smtn-grid">
     <div class="smtn-card" id="k-pop"><div class="smtn-k-label">Population</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="population" data-row="0" data-fmt="int"></div><div class="smtn-k-sub">Census ACS, 2020 to 2024</div></div>
-    <div class="smtn-card" id="k-lf"><div class="smtn-k-label">Labor force</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="labor_force" data-row="0" data-fmt="int"></div><div class="smtn-k-sub">BLS, <span data-draw="kpi" data-source="region" data-field="period" data-row="0" data-fmt="text">&mdash;</span> (preliminary)</div></div>
-    <div class="smtn-card" id="k-ur"><div class="smtn-k-label">Unemployment rate</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="unemployment_rate" data-row="0" data-fmt="pct"></div><div class="smtn-k-sub">Not seasonally adjusted</div></div>
+    <div class="smtn-card" id="k-lf"><div class="smtn-k-label">Labor force</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="labor_force" data-row="0" data-fmt="int"></div><div class="smtn-k-sub">BLS, <span data-draw="kpi" data-source="region" data-field="period" data-row="0" data-fmt="text">&mdash;</span> (preliminary)</div><div class="smtn-spark" data-draw="spark" data-series="lf" data-fmt="int"></div></div>
+    <div class="smtn-card" id="k-ur"><div class="smtn-k-label">Unemployment rate</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="unemployment_rate" data-row="0" data-fmt="pct"></div><div class="smtn-k-sub">Not seasonally adjusted</div><div class="smtn-spark" data-draw="spark" data-series="ur" data-fmt="pct" data-lower-better="1"></div></div>
     <div class="smtn-card" id="k-pci"><div class="smtn-k-label">Income per capita</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="per_capita_income" data-row="0" data-fmt="usd"></div><div class="smtn-k-sub">Census ACS, 2024 dollars</div></div>
     <div class="smtn-card" id="k-mhv"><div class="smtn-k-label">Median home value</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="median_home_value" data-row="0" data-fmt="usd"></div><div class="smtn-k-sub">Owner occupied homes</div></div>
     <div class="smtn-card" id="k-age"><div class="smtn-k-label">Median age</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="region" data-field="median_age" data-row="0" data-fmt="yrs"></div><div class="smtn-k-sub">Years</div></div>
@@ -277,10 +287,10 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
       <p class="smtn-note">Private-sector businesses (establishments) and jobs from the BLS Quarterly Census of Employment and Wages, compared with the same period a year earlier. Self-employment from Census ACS.</p>
     </div>
     <div class="smtn-grid">
-      <div class="smtn-card" id="k-est"><div class="smtn-k-label">Private businesses</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="business" data-field="establishments" data-row="0" data-fmt="int"></div><div class="smtn-k-sub">BLS, <span data-draw="kpi" data-source="business" data-field="est_period" data-row="0" data-fmt="text">&mdash;</span></div></div>
+      <div class="smtn-card" id="k-est"><div class="smtn-k-label">Private businesses</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="business" data-field="establishments" data-row="0" data-fmt="int"></div><div class="smtn-k-sub">BLS, <span data-draw="kpi" data-source="business" data-field="est_period" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-spark" data-draw="spark" data-series="est" data-fmt="int"></div></div>
       <div class="smtn-card" id="k-new"><div class="smtn-k-label">Net new businesses, past year</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="business" data-field="est_change" data-row="0" data-fmt="signed"></div><div class="smtn-k-sub"><span data-draw="kpi" data-source="business" data-field="est_change_pct" data-row="0" data-fmt="spct">&mdash;</span> growth</div></div>
       <div class="smtn-card" id="k-per"><div class="smtn-k-label">Businesses per 1,000 residents</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="business" data-field="est_per_1k" data-row="0" data-fmt="dec1"></div><div class="smtn-k-sub">Business density</div></div>
-      <div class="smtn-card" id="k-jobs"><div class="smtn-k-label">Private sector jobs</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="business" data-field="private_jobs" data-row="0" data-fmt="int"></div><div class="smtn-k-sub"><span data-draw="kpi" data-source="business" data-field="jobs_change_pct" data-row="0" data-fmt="spct">&mdash;</span> vs. a year earlier</div></div>
+      <div class="smtn-card" id="k-jobs"><div class="smtn-k-label">Private sector jobs</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="business" data-field="private_jobs" data-row="0" data-fmt="int"></div><div class="smtn-k-sub"><span data-draw="kpi" data-source="business" data-field="jobs_change_pct" data-row="0" data-fmt="spct">&mdash;</span> vs. a year earlier</div><div class="smtn-spark" data-draw="spark" data-series="jobs" data-fmt="int"></div></div>
       <div class="smtn-card" id="k-self"><div class="smtn-k-label">Self-employed residents</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="business" data-field="self_employed" data-row="0" data-fmt="int"></div><div class="smtn-k-sub"><span data-draw="kpi" data-source="business" data-field="self_emp_rate" data-row="0" data-fmt="pct">&mdash;</span> of employed residents</div></div>
     </div>
   </section>
@@ -289,11 +299,24 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 18v-6M9 15h6"/></svg>New business applications by year<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
     <p class="smtn-note">Applications for a new federal employer ID number (EIN) that signal a new business, from the Census Bureau's Business Formation Statistics. They count startups of every kind, including sole owners with no employees. The latest year is 2025.</p>
     <div class="smtn-grid smtn-dyn-kpis">
-      <div class="smtn-card" id="k-apps"><div class="smtn-k-label">Applications in <span data-draw="kpi" data-source="bfs_latest" data-field="year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="applications" data-row="0" data-fmt="int"></div><div class="smtn-k-sub"><span data-draw="kpi" data-source="bfs_latest" data-field="change_pct" data-row="0" data-fmt="spct">&mdash;</span> vs. the year before</div></div>
+      <div class="smtn-card" id="k-apps"><div class="smtn-k-label">Applications in <span data-draw="kpi" data-source="bfs_latest" data-field="year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="applications" data-row="0" data-fmt="int"></div><div class="smtn-k-sub"><span data-draw="kpi" data-source="bfs_latest" data-field="change_pct" data-row="0" data-fmt="spct">&mdash;</span> vs. the year before</div><div class="smtn-spark" data-draw="spark" data-series="apps" data-fmt="int"></div></div>
       <div class="smtn-card" id="k-apps-1k"><div class="smtn-k-label">Applications per 1,000 residents</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="per_1k" data-row="0" data-fmt="dec1"></div><div class="smtn-k-sub">Startup activity rate</div></div>
       <div class="smtn-card" id="k-apps-5y"><div class="smtn-k-label">Change since <span data-draw="kpi" data-source="bfs_latest" data-field="base_year" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="bfs_latest" data-field="change_5y_pct" data-row="0" data-fmt="spct"></div><div class="smtn-k-sub">Five years earlier</div></div>
     </div>
     <div class="smtn-dyn-chart" data-draw="appchart" data-source="bfs_by_year"></div>
+  </section>
+
+  <section class="smtn-sec smtn-card" id="startup-map" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Startup map, 2005 to 2025<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
+    <p class="smtn-note">New business applications by county. Drag the slider or press Play to watch startup activity change year by year. Per-resident rates use current population. Click a county to select it.</p>
+    <div class="smtn-appmap-controls">
+      <button type="button" class="smtn-btn smtn-btn-dark" id="appmap-play">&#9654; Play</button>
+      <span class="smtn-appmap-year" id="appmap-yearlabel">&mdash;</span>
+      <input type="range" id="appmap-year" min="2005" max="2025" step="1" value="2025" aria-label="Year">
+      <label><input type="radio" name="appmap-mode" value="per1k" checked> Per 1,000 residents</label>
+      <label><input type="radio" name="appmap-mode" value="count"> Total applications</label>
+    </div>
+    <div class="smtn-appmap" data-draw="appmap"></div>
   </section>
 
   <section id="focus" class="smtn-focus" aria-label="NOVA focus sectors">
@@ -347,6 +370,19 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
         <tbody data-draw="climaterows"></tbody>
       </table>
     </div>
+  </section>
+
+  <section class="smtn-sec smtn-card" id="compare" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v18M16 3v18M3 8h5M16 8h5M3 16h5M16 16h5"/></svg>Compare counties</h2>
+    <p class="smtn-note">Pick up to three counties to see them side by side. Bars are scaled to the highest of all 13 counties, and #1 to #13 shows each county's rank.</p>
+    <div class="smtn-cmp-controls">
+      <select class="dash-select" data-draw="cmpsel" data-slot="0" aria-label="First county"></select>
+      <span>vs.</span>
+      <select class="dash-select" data-draw="cmpsel" data-slot="1" aria-label="Second county"></select>
+      <span>vs.</span>
+      <select class="dash-select" data-draw="cmpsel" data-slot="2" aria-label="Third county (optional)"></select>
+    </div>
+    <div data-draw="compare"></div>
   </section>
 
   <div class="smtn-two">
@@ -1174,12 +1210,12 @@ dash.draw('appchart', (el) => {
     el.replaceChildren(p);
     return;
   }
-  const W = Math.max(280, el.clientWidth || 600), H = 220, m = {t: 10, r: 8, b: 26, l: 44};
+  const W = Math.max(280, el.clientWidth || 600), H = 240, m = {t: 10, r: 8, b: (el.clientWidth || 600) < 760 ? 44 : 26, l: 44};
   const x = d3.scaleBand().domain(rows.map((d) => d.year)).range([m.l, W - m.r]).padding(0.2);
   const y = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.applications) || 1]).nice().range([H - m.b, m.t]);
   const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'New business applications by year');
-  const step = W < 520 ? 4 : 2;
-  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.map((d) => d.year).filter((v, i, a) => (a.length - 1 - i) % step === 0)).tickSizeOuter(0));
+  const ax = svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSizeOuter(0));
+  if (x.bandwidth() < 30) ax.selectAll('text').attr('transform', 'rotate(-45)').attr('text-anchor', 'end').attr('dx', '-0.4em').attr('dy', '0.5em');
   svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(',')).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove()).call((g) => g.selectAll('.tick line').attr('stroke-opacity', 0.6));
   const tip = document.createElement('div');
   tip.className = 'smtn-tip';
@@ -1197,8 +1233,9 @@ dash.draw('appchart', (el) => {
   el.replaceChildren(svg.node(), tip);
 });
 </script>
+<script src="assets/extras.js"></script>
 <script>
-dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bfs_apps', 'manifest']);
+dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bfs_apps', 'manifest', 'laus_history', 'qcew_history']);
 </script>
 </body>
 </html>

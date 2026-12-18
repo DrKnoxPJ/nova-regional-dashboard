@@ -1,0 +1,309 @@
+/* Interactive extras: trend lines, county compare, startup map with year slider,
+   county profile card with ranks, photo slot, share link and PDF. */
+(function () {
+  const fmt = (k, v) => window.smtnFmt(k, v);
+  const ok = (id) => { const d = dash.data(id); return d.status === 'ok' && d.data ? d.data : null; };
+  const NAMES = {'003': 'Bedford', '031': 'Coffee', '051': 'Franklin', '055': 'Giles', '081': 'Hickman', '099': 'Lawrence', '101': 'Lewis', '103': 'Lincoln', '117': 'Marshall', '119': 'Maury', '127': 'Moore', '135': 'Perry', '181': 'Wayne'};
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+  /* ---------- History loaders (BLS series -> rows) ---------- */
+  const blsRows = ({answer}) => {
+    const series = answer && answer.Results && answer.Results.series;
+    if (!Array.isArray(series)) throw new Error('BLS returned no series.');
+    const rows = [];
+    series.forEach((s) => (s.data || []).forEach((d) => {
+      if (!/^[MQ]\d\d$/.test(d.period) || d.period === 'M13') return;
+      const v = Number(d.value);
+      if (!isFinite(v)) return;
+      rows.push({id: s.seriesID, year: Number(d.year), p: Number(d.period.slice(1)), q: d.period[0] === 'Q', label: d.periodName + ' ' + d.year, value: v});
+    }));
+    return {data: rows};
+  };
+  dash.loader('laus_history', {fn: blsRows});
+  dash.loader('qcew_history', {fn: blsRows});
+
+  /* ---------- Trends for the selected area ---------- */
+  dash.calc('trends', {inputs: ['laus_history', 'qcew_history', 'bfs_apps'], fn: (laus, qcew, apps) => {
+    const pick = dash.params().county || '';
+    const sum = (rows, test) => {
+      const by = {};
+      rows.forEach((r) => { if (!test(r)) return; const k = r.year * 100 + r.p; (by[k] = by[k] || {t: k, label: r.label, v: 0, n: 0}); by[k].v += r.value; by[k].n += 1; });
+      const full = Object.values(by);
+      const need = d3.max(full, (d) => d.n) || 0;
+      return full.filter((d) => d.n === need).sort((a, b) => a.t - b.t);
+    };
+    const fipsL = (id) => id.slice(7, 10), measL = (id) => id.slice(-2);
+    const fipsQ = (id) => id.slice(5, 8), measQ = (id) => id.charAt(8);
+    const un = sum(laus, (r) => measL(r.id) === '04' && (!pick || fipsL(r.id) === pick));
+    const lf = sum(laus, (r) => measL(r.id) === '06' && (!pick || fipsL(r.id) === pick));
+    const lfBy = {}; lf.forEach((d) => { lfBy[d.t] = d.v; });
+    const ur = un.filter((d) => lfBy[d.t]).map((d) => ({t: d.t, label: d.label, v: Math.round(d.v / lfBy[d.t] * 1000) / 10}));
+    const est = sum(qcew, (r) => measQ(r.id) === '2' && (!pick || fipsQ(r.id) === pick));
+    const jobs = sum(qcew, (r) => measQ(r.id) === '1' && (!pick || fipsQ(r.id) === pick));
+    const ab = {};
+    apps.forEach((r) => { if ((!pick || r.fips === pick) && r.applications !== null && r.year >= d3.max(apps, (x) => x.year) - 10) ab[r.year] = (ab[r.year] || 0) + Number(r.applications); });
+    const ap = Object.keys(ab).map(Number).sort().map((y) => ({t: y, label: String(y), v: ab[y]}));
+    return {ur, lf: lf.map((d) => ({t: d.t, label: d.label, v: d.v})), est, jobs, apps: ap};
+  }});
+
+  dash.draw('spark', (box) => {
+    const tr = ok('trends');
+    const pts = tr ? tr[box.dataset.series] || [] : [];
+    if (pts.length < 2) { box.replaceChildren(); return; }
+    const kind = box.dataset.fmt || 'int';
+    const W = Math.max(120, box.clientWidth || 160), H = 34;
+    const x = d3.scaleLinear().domain([0, pts.length - 1]).range([2, W - 4]);
+    const y = d3.scaleLinear().domain(d3.extent(pts, (d) => d.v)).nice().range([H - 3, 3]);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('class', 'smtn-spark-svg').attr('role', 'img');
+    const first = pts[0], last = pts[pts.length - 1];
+    svg.attr('aria-label', `${first.label}: ${fmt(kind, first.v)}, ${last.label}: ${fmt(kind, last.v)}`);
+    const up = last.v >= first.v, good = box.dataset.lowerBetter ? !up : up;
+    const color = good ? 'var(--nova-green)' : 'var(--nova-orange)';
+    svg.append('path').datum(pts).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 1.8).attr('d', d3.line().x((d, i) => x(i)).y((d) => y(d.v)).curve(d3.curveMonotoneX));
+    const dot = svg.append('circle').attr('r', 2.8).attr('fill', color).attr('cx', x(pts.length - 1)).attr('cy', y(last.v));
+    const cap = el('div', 'smtn-spark-cap', `${first.label}: ${fmt(kind, first.v)}  →  ${fmt(kind, last.v)}`);
+    svg.on('mousemove', (ev) => {
+      const [mx] = d3.pointer(ev);
+      const i = Math.max(0, Math.min(pts.length - 1, Math.round(x.invert(mx))));
+      dot.attr('cx', x(i)).attr('cy', y(pts[i].v));
+      cap.textContent = `${pts[i].label}: ${fmt(kind, pts[i].v)}`;
+    }).on('mouseleave', () => {
+      dot.attr('cx', x(pts.length - 1)).attr('cy', y(last.v));
+      cap.textContent = `${first.label}: ${fmt(kind, first.v)}  →  ${fmt(kind, last.v)}`;
+    });
+    box.replaceChildren(svg.node(), cap);
+  });
+
+  /* ---------- One row per county with everything, plus ranks ---------- */
+  const METRICS = [
+    {k: 'population', label: 'Population', fmt: 'int'},
+    {k: 'unemployment_rate', label: 'Unemployment rate', fmt: 'pct', low: true},
+    {k: 'median_hh_income', label: 'Median household income', fmt: 'usd'},
+    {k: 'per_capita_income', label: 'Income per person', fmt: 'usd'},
+    {k: 'establishments', label: 'Private businesses', fmt: 'int'},
+    {k: 'est_per_1k', label: 'Businesses per 1,000 residents', fmt: 'dec1'},
+    {k: 'est_change_pct', label: 'Business growth, past year', fmt: 'spct'},
+    {k: 'private_jobs', label: 'Private sector jobs', fmt: 'int'},
+    {k: 'apps', label: 'New business applications', fmt: 'int'},
+    {k: 'apps_per_1k', label: 'Applications per 1,000 residents', fmt: 'dec1'},
+    {k: 'apps_growth', label: 'Application growth, 5 years', fmt: 'spct'},
+    {k: 'bachelors', label: "Bachelor's degree or higher, 25 to 64", fmt: 'pct'},
+    {k: 'median_home_value', label: 'Median home value', fmt: 'usd'}
+  ];
+  window.smtnCompareMetrics = METRICS;
+  dash.calc('county_all', {inputs: ['county_metrics', 'bfs_apps', 'tnecd_facts'], fn: (cm, apps, facts) => {
+    const last = d3.max(apps, (r) => r.year);
+    const rows = cm.map((c) => {
+      const a = apps.find((r) => r.fips === c.fips && r.year === last), a5 = apps.find((r) => r.fips === c.fips && r.year === last - 5);
+      const f = facts.find((r) => r.fips === c.fips) || {};
+      const appsN = a && a.applications !== null ? Number(a.applications) : null;
+      return Object.assign({}, c, {
+        apps: appsN, apps_year: last,
+        apps_per_1k: appsN !== null && c.population ? Math.round(appsN / c.population * 10000) / 10 : null,
+        apps_growth: appsN !== null && a5 && a5.applications ? Math.round((appsN - a5.applications) / a5.applications * 1000) / 10 : null,
+        bachelors: f.bachelors_25_64 ?? null
+      });
+    });
+    METRICS.forEach((m) => {
+      const vals = rows.filter((r) => r[m.k] !== null && r[m.k] !== undefined).sort((a, b) => m.low ? a[m.k] - b[m.k] : b[m.k] - a[m.k]);
+      vals.forEach((r, i) => { r['rank_' + m.k] = i + 1; });
+    });
+    return rows;
+  }});
+
+  /* ---------- County profile card ---------- */
+  dash.onData(() => {
+    const pick = dash.params().county || '';
+    document.querySelectorAll('#profile .smtn-profile-empty').forEach((e) => { e.hidden = !!pick; });
+    document.querySelectorAll('#profile .smtn-profile-body').forEach((e) => { e.hidden = !pick; });
+  });
+  dash.draw('chips', (box) => {
+    const pick = dash.params().county || '';
+    box.replaceChildren(...Object.entries(NAMES).sort((a, b) => a[1].localeCompare(b[1])).map(([f, n]) => {
+      const b = el('button', 'smtn-chip' + (f === pick ? ' is-on' : ''), n);
+      b.type = 'button';
+      b.onclick = () => dash.setParams({county: pick === f ? null : f});
+      return b;
+    }));
+  });
+  dash.draw('profile', (box) => {
+    const pick = dash.params().county || '';
+    const all = ok('county_all');
+    if (!pick || !all) { box.replaceChildren(); return; }
+    const r = all.find((x) => x.fips === pick);
+    if (!r) { box.replaceChildren(); return; }
+    const name = r.county + ' County';
+    const head = el('div', 'smtn-profile-head');
+    const img = el('img', 'smtn-profile-photo');
+    img.alt = name + ', Tennessee';
+    img.loading = 'lazy';
+    img.onerror = () => { img.remove(); head.classList.add('no-photo'); };
+    img.src = 'assets/counties/' + r.county.toLowerCase() + '.jpg';
+    const ht = el('div', 'smtn-profile-title');
+    ht.append(el('div', 'smtn-eyebrow', 'County profile'), el('h3', null, name + ', Tennessee'));
+    const pop = el('p', null, `${fmt('int', r.population)} residents · ${fmt('int', r.establishments)} private businesses · ${fmt('pct', r.unemployment_rate)} unemployment`);
+    ht.append(pop);
+    const btns = el('div', 'smtn-profile-btns');
+    const share = el('button', 'smtn-btn', 'Copy share link');
+    share.type = 'button';
+    share.onclick = async () => {
+      const url = location.origin + location.pathname + '#county=' + pick;
+      try { await navigator.clipboard.writeText(url); share.textContent = 'Link copied'; } catch (e) { window.prompt('Copy this link', url); }
+      setTimeout(() => { share.textContent = 'Copy share link'; }, 2000);
+    };
+    const pdf = el('button', 'smtn-btn smtn-btn-dark', 'Save as PDF');
+    pdf.type = 'button';
+    pdf.onclick = () => { document.body.classList.add('print-profile'); window.print(); };
+    btns.append(share, pdf);
+    ht.append(btns);
+    head.append(img, ht);
+
+    const grid = el('div', 'smtn-profile-grid');
+    METRICS.forEach((m) => {
+      const card = el('div', 'smtn-profile-stat');
+      card.append(el('div', 'smtn-k-label', m.label + (m.k.startsWith('apps') && m.k !== 'apps_growth' ? ` (${r.apps_year})` : '')));
+      card.append(el('div', 'smtn-profile-val', fmt(m.fmt, r[m.k])));
+      const rk = r['rank_' + m.k];
+      if (rk) {
+        const rib = el('span', 'smtn-rank' + (rk <= 3 ? ' is-top' : ''), `#${rk} of 13`);
+        rib.title = m.low ? 'Rank among the 13 counties (1 = lowest)' : 'Rank among the 13 counties (1 = highest)';
+        card.append(rib);
+      }
+      grid.append(card);
+    });
+
+    const cols = el('div', 'smtn-profile-cols');
+    const emp = el('div', 'smtn-profile-list');
+    emp.append(el('h4', null, 'Largest employers'));
+    const ol = el('ol');
+    (ok('tnecd_employers') || []).filter((e) => e.fips === pick).sort((a, b) => b.employees - a.employees).slice(0, 6)
+      .forEach((e) => { const li = el('li'); li.append(el('span', null, e.employer), el('b', null, fmt('int', e.employees))); ol.append(li); });
+    emp.append(ol, el('div', 'smtn-k-sub', 'Estimated employees, TNECD'));
+    const fac = el('div', 'smtn-profile-list');
+    fac.append(el('h4', null, 'Business climate'));
+    const f = (ok('tnecd_facts') || []).find((x) => x.fips === pick) || {};
+    const dl = el('dl');
+    [['Property tax (per $100)', f.property_tax_rate != null ? '$' + Number(f.property_tax_rate).toFixed(2) : '—'],
+     ['County sales tax', f.sales_tax_rate != null ? Number(f.sales_tax_rate).toFixed(2) + '%' : '—'],
+     ['Median hourly wage', f.median_hourly_wage != null ? '$' + Number(f.median_hourly_wage).toFixed(2) : '—'],
+     ['High school graduation', f.hs_grad_rate != null ? Number(f.hs_grad_rate).toFixed(1) + '%' : '—'],
+     ['Interstate access', f.interstate || '—'],
+     ['Nearest airport', f.nearest_airport ? `${f.nearest_airport} (${f.airport_miles} mi)` : '—'],
+     ['Average commute', f.commute_minutes != null ? f.commute_minutes + ' minutes' : '—']].forEach(([k, v]) => { dl.append(el('dt', null, k), el('dd', null, v)); });
+    fac.append(dl, el('div', 'smtn-k-sub', 'TNECD county profile'));
+    cols.append(emp, fac);
+    const cta = el('p', 'smtn-profile-cta');
+    const a = el('a', null, 'Talk to a NOVA mentor about starting or growing a business in ' + name);
+    a.href = 'https://novaec.org/mentoring/';
+    a.target = '_top';
+    cta.append(a);
+    box.replaceChildren(head, grid, cols, cta);
+  });
+  window.addEventListener('afterprint', () => document.body.classList.remove('print-profile'));
+
+  /* ---------- Compare counties ---------- */
+  window.smtnCompare = window.smtnCompare || ['119', '055', ''];
+  dash.draw('cmpsel', (sel) => {
+    const i = Number(sel.dataset.slot);
+    const opts = Object.entries(NAMES).sort((a, b) => a[1].localeCompare(b[1]));
+    sel.replaceChildren(...(i === 2 ? [new Option('(none)', '')] : []), ...opts.map(([f, n]) => new Option(n + ' County', f)));
+    sel.value = window.smtnCompare[i] || '';
+    sel.onchange = () => { window.smtnCompare[i] = sel.value; dash.draw('compare'); };
+  });
+  dash.draw('compare', (box) => {
+    const all = ok('county_all');
+    if (!all) { box.replaceChildren(el('div', 'smtn-note', '—')); return; }
+    const picks = window.smtnCompare.filter(Boolean).filter((f, i, a) => a.indexOf(f) === i);
+    const rows = picks.map((f) => all.find((r) => r.fips === f)).filter(Boolean);
+    const colors = ['var(--nova-orange)', 'var(--nova-green)', 'var(--nova-black)'];
+    const legend = el('div', 'smtn-legend');
+    rows.forEach((r, i) => { const sw = el('span', 'smtn-sw'); sw.style.background = colors[i]; legend.append(sw, document.createTextNode(r.county + ' ')); });
+    const list = el('div', 'smtn-cmp');
+    METRICS.forEach((m) => {
+      const vals = all.map((r) => Math.abs(Number(r[m.k]) || 0));
+      const max = d3.max(vals) || 1;
+      const g = el('div', 'smtn-cmp-row');
+      g.append(el('div', 'smtn-cmp-label', m.label + (m.low ? ' (lower is better)' : '')));
+      const bars = el('div', 'smtn-cmp-bars');
+      rows.forEach((r, i) => {
+        const line = el('div', 'smtn-cmp-line');
+        const track = el('div', 'smtn-bar-track');
+        const fill = el('div', 'smtn-bar-fill');
+        fill.style.width = (Math.abs(Number(r[m.k]) || 0) / max * 100) + '%';
+        fill.style.background = colors[i];
+        track.append(fill);
+        const rk = r['rank_' + m.k];
+        line.append(track, el('span', 'smtn-cmp-val', fmt(m.fmt, r[m.k]) + (rk ? `  #${rk}` : '')));
+        line.title = `${r.county}: ${fmt(m.fmt, r[m.k])}${rk ? `, rank ${rk} of 13` : ''}`;
+        bars.append(line);
+      });
+      g.append(bars);
+      list.append(g);
+    });
+    box.replaceChildren(legend, list);
+  });
+
+  /* ---------- Startup map with year slider ---------- */
+  window.smtnAppYear = null;
+  window.smtnAppMode = 'per1k';
+  dash.draw('appmap', (box) => {
+    const g = ok('geo'), apps = ok('bfs_apps'), prof = ok('acs_profile');
+    if (!g || !apps || !prof) { box.replaceChildren(el('div', 'smtn-note', '—')); return; }
+    const years = Array.from(new Set(apps.map((r) => r.year))).sort();
+    const yr = window.smtnAppYear || years[years.length - 1];
+    document.querySelectorAll('#appmap-year').forEach((s) => { s.min = years[0]; s.max = years[years.length - 1]; s.value = yr; });
+    document.querySelectorAll('#appmap-yearlabel').forEach((s) => { s.textContent = yr; });
+    const popBy = {}; prof.forEach((r) => { popBy[r.fips] = Number(r.population); });
+    const per = window.smtnAppMode === 'per1k';
+    const val = (f, y) => { const r = apps.find((x) => x.fips === f && x.year === y); if (!r || r.applications === null) return null; return per ? r.applications / popBy[f] * 1000 : r.applications; };
+    const allVals = apps.map((r) => val(r.fips, r.year)).filter((v) => v !== null);
+    const color = d3.scaleSequential(d3.interpolateRgb('#fff1e0', '#c25a00')).domain(d3.extent(allVals));
+    const feats = g.features, pick = dash.params().county || '';
+    const w = Math.max(box.clientWidth || 600, 260), h = Math.round(Math.min(Math.max(w * 0.6, 260), 480));
+    const proj = d3.geoMercator().fitExtent([[10, 10], [w - 10, h - 10]], {type: 'FeatureCollection', features: feats});
+    const path = d3.geoPath(proj);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${w} ${h}`).attr('role', 'img').attr('aria-label', `New business applications ${per ? 'per 1,000 residents ' : ''}by county, ${yr}`);
+    const tip = el('div', 'smtn-tip'); tip.hidden = true;
+    const f = (v) => v === null ? '—' : (per ? v.toFixed(1) : d3.format(',')(Math.round(v)));
+    svg.append('g').selectAll('path').data(feats).join('path').attr('d', path)
+      .attr('fill', (d) => { const v = val(d.properties.fips, yr); return v === null ? '#eee' : color(v); })
+      .attr('stroke', (d) => d.properties.fips === pick ? '#050505' : '#fff').attr('stroke-width', (d) => d.properties.fips === pick ? 3 : 1.5)
+      .style('cursor', 'pointer')
+      .on('mousemove', (ev, d) => {
+        tip.replaceChildren(el('b', null, d.properties.county + ' County'), document.createElement('br'),
+          el('span', null, `${yr}: ${f(val(d.properties.fips, yr))} ${per ? 'per 1,000 residents' : 'applications'}`));
+        tip.hidden = false;
+        const [x, y] = d3.pointer(ev, box);
+        tip.style.left = Math.max(0, Math.min(x + 12, box.clientWidth - tip.offsetWidth)) + 'px';
+        tip.style.top = Math.max(0, y - 44) + 'px';
+      })
+      .on('mouseleave', () => { tip.hidden = true; })
+      .on('click', (ev, d) => dash.setParams({county: pick === d.properties.fips ? null : d.properties.fips}));
+    const lab = svg.append('g').selectAll('text').data(feats).join('text').attr('text-anchor', 'middle')
+      .attr('transform', (d) => `translate(${path.centroid(d)})`).style('font-size', w < 480 ? '9px' : '11px').style('pointer-events', 'none');
+    lab.append('tspan').attr('x', 0).attr('dy', '-0.2em').style('font-weight', (d) => d.properties.fips === pick ? 700 : 500).text((d) => d.properties.county);
+    lab.append('tspan').attr('x', 0).attr('dy', '1.15em').text((d) => f(val(d.properties.fips, yr)));
+    const lg = el('div', 'smtn-legend');
+    const bar = el('span', 'smtn-legend-bar'); bar.style.background = 'linear-gradient(to right,#fff1e0,#c25a00)';
+    lg.append(el('b', null, per ? 'Applications per 1,000 residents' : 'Applications'), el('span', null, f(d3.min(allVals))), bar, el('span', null, f(d3.max(allVals))));
+    box.replaceChildren(svg.node(), tip, lg);
+  });
+  let timer = null;
+  const setYear = (y) => { window.smtnAppYear = y; dash.draw('appmap'); };
+  document.addEventListener('input', (e) => { if (e.target && e.target.id === 'appmap-year') setYear(Number(e.target.value)); });
+  document.addEventListener('change', (e) => { if (e.target && e.target.name === 'appmap-mode') { window.smtnAppMode = e.target.value; dash.draw('appmap'); } });
+  document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest && e.target.closest('#appmap-play');
+    if (!b) return;
+    const s = document.getElementById('appmap-year');
+    if (timer) { clearInterval(timer); timer = null; b.textContent = '▶ Play'; return; }
+    let y = Number(s.min);
+    b.textContent = '❚❚ Pause';
+    setYear(y);
+    timer = setInterval(() => {
+      y += 1;
+      if (y > Number(s.max)) { clearInterval(timer); timer = null; b.textContent = '▶ Play'; return; }
+      setYear(y);
+    }, 700);
+  });
+})();

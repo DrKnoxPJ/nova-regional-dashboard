@@ -41,6 +41,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes"
           else
-            git commit -m "Monthly data update $(date -u +%Y-%m-%d)"
+            git commit -m "Weekly data update $(date -u +%Y-%m-%d)"
+            git pull --rebase origin main
             git push
           fi
