@@ -48,16 +48,16 @@
   }
 
   /* Yearly columns. series: [{k, label, color}], stacked when more than one. */
-  function yearBars(box, rows, series, fmt, aria) {
+  function yearBars(box, rows, series, fmt, aria, dom) {
     if (!rows.length) { box.replaceChildren(el('div', 'smtn-note', '—')); return; }
     const W = Math.max(280, box.clientWidth || 600), H = 230, m = {t: 10, r: 8, b: (box.clientWidth || 600) < 560 ? 44 : 26, l: 56};
     const x = d3.scaleBand().domain(rows.map((d) => d.label || d.year)).range([m.l, W - m.r]).padding(0.2);
     const tot = (d) => series.reduce((s, q) => s + Math.max(0, Number(d[q.k]) || 0), 0);
     const lo = Math.min(0, d3.min(rows, (d) => series.reduce((s, q) => s + Math.min(0, Number(d[q.k]) || 0), 0)));
-    const y = d3.scaleLinear().domain([lo, d3.max(rows, tot) || 1]).nice().range([H - m.b, m.t]);
+    const y = dom ? d3.scaleLinear().domain(dom).range([H - m.b, m.t]) : d3.scaleLinear().domain([lo, d3.max(rows, tot) || 1]).nice().range([H - m.b, m.t]);
     const tf = fmt === 'usdShort' ? (v) => f('usdShort', v) : d3.format('~s');
     const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', aria);
-    const ax = svg.append('g').attr('transform', `translate(0,${y(0)})`).call(d3.axisBottom(x).tickSizeOuter(0));
+    const ax = svg.append('g').attr('transform', `translate(0,${dom ? H - m.b : y(0)})`).call(d3.axisBottom(x).tickSizeOuter(0));
     if (x.bandwidth() < 30) ax.selectAll('text').attr('transform', 'rotate(-45)').attr('text-anchor', 'end').attr('dx', '-0.4em').attr('dy', '0.5em');
     if (lo < 0) ax.selectAll('text').attr('y', H - m.b - y(0) + 8);
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(tf).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove()).call((g) => g.selectAll('.tick line').attr('stroke-opacity', 0.6));
@@ -68,7 +68,7 @@
       series.forEach((q) => {
         const v = Number(d[q.k]) || 0;
         const base = v >= 0 ? pos : neg;
-        const top = Math.min(y(base), y(base + v)), h = Math.abs(y(base + v) - y(base));
+        const top = dom ? y(v) : Math.min(y(base), y(base + v)), h = dom ? y(dom[0]) - y(v) : Math.abs(y(base + v) - y(base));
         g.append('rect').attr('x', x(d.label || d.year)).attr('width', x.bandwidth()).attr('y', top).attr('height', Math.max(0, h)).attr('rx', 1.5).attr('fill', q.color)
           .on('mousemove', (ev) => {
             tip.replaceChildren(el('b', null, String(d.label || d.year)), ...series.map((s) => el('div', null, s.label + ': ' + f(fmt, d[s.k]))), ...(d.note ? [el('div', null, d.note)] : []));
@@ -302,7 +302,11 @@
     const R = mine(d.rows), rows = [];
     const at = (y) => sum(R.filter((r) => r.year === y), 'population');
     for (let y = 2020; y <= d.vintage; y++) rows.push({year: y, pop: at(y), note: y > 2020 ? 'Change from ' + (y - 1) + ': ' + f('signed', at(y) - at(y - 1)) : 'Starting point'});
-    yearBars(box, rows, [{k: 'pop', label: 'Population', color: 'var(--nova-orange)'}], 'int', 'Total population by year');
+    // Axis does not start at zero, so year-to-year growth is visible: 400k to 600k for the region, a matching window for one county.
+    const lo0 = d3.min(rows, (r) => r.pop), hi0 = d3.max(rows, (r) => r.pop);
+    let dom = [400000, 600000];
+    if (lo0 < dom[0] || hi0 > dom[1]) { const st = Math.pow(10, Math.floor(Math.log10(hi0)) - 1); dom = [Math.floor(lo0 * 0.85 / st) * st, Math.ceil(hi0 * 1.1 / st) * st]; }
+    yearBars(box, rows, [{k: 'pop', label: 'Population', color: 'var(--nova-orange)'}], 'int', 'Total population by year', dom);
   });
   dash.draw('pop-rows', (tb) => {
     const d = get('popest'); if (!d) return;
