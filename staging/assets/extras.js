@@ -52,7 +52,8 @@
 
   dash.draw('spark', (box) => {
     const tr = ok('trends');
-    const pts = tr ? tr[box.dataset.series] || [] : [];
+    let pts = tr ? tr[box.dataset.series] || [] : [];
+    if (box.dataset.last) pts = pts.slice(-Number(box.dataset.last));
     if (pts.length < 2) { box.replaceChildren(); return; }
     const kind = box.dataset.fmt || 'int';
     const W = Math.max(120, box.clientWidth || 160), H = 34;
