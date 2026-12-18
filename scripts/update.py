@@ -3,7 +3,7 @@
 
 Pulls public data from the U.S. Census Bureau (American Community Survey) and the
 U.S. Bureau of Labor Statistics (LAUS unemployment and QCEW businesses, jobs, wages),
-and Census Business Dynamics Statistics (business openings and closings),
+and Census Business Formation Statistics (new business applications),
 and writes one JSON file per dataset into ../data/.
 
 Environment variables:
@@ -119,52 +119,9 @@ def bls(series, start, end, latest_only):
     return out
 
 
-BDS_URL = "https://www2.census.gov/programs-surveys/bds/tables/time-series/{y}/bds{y}_st_cty.csv"
-BDS_NAMES = {"003": "Bedford", "031": "Coffee", "051": "Franklin", "055": "Giles", "081": "Hickman",
+COUNTY_NAMES = {"003": "Bedford", "031": "Coffee", "051": "Franklin", "055": "Giles", "081": "Hickman",
              "099": "Lawrence", "101": "Lewis", "103": "Lincoln", "117": "Marshall", "119": "Maury",
              "127": "Moore", "135": "Perry", "181": "Wayne"}
-
-
-def bds():
-    """Census Business Dynamics Statistics: business openings and closings by county and year.
-    Published yearly as one flat file per release; no key needed. Tries the newest release first."""
-    this_year = datetime.date.today().year
-    for y in range(this_year, 2022, -1):
-        req = urllib.request.Request(BDS_URL.format(y=y), headers={"User-Agent": "nova-regional-dashboard/1.0"})
-        try:
-            with urllib.request.urlopen(req, timeout=300) as r:
-                text = r.read().decode()
-        except Exception:
-            continue
-
-        def num(v):
-            try:
-                return float(v) if "." in v else int(v)
-            except ValueError:
-                return None  # Census withholds some cells ("D")
-
-        rows = []
-        for rec in csv.DictReader(io.StringIO(text)):
-            if rec["st"] != STATE or rec["cty"] not in BDS_NAMES or int(rec["year"]) < 2004:
-                continue
-            row = {"year": int(rec["year"]), "fips": rec["cty"], "county": BDS_NAMES[rec["cty"]]}
-            for k in ("estabs", "estabs_entry", "estabs_exit", "estabs_entry_rate", "estabs_exit_rate",
-                      "job_creation_births", "job_destruction_deaths", "firms"):
-                row[k] = num(rec[k])
-            rows.append(row)
-        if rows:
-            return rows
-    raise RuntimeError("No BDS county file found")
-
-
-def scrub(e):
-    """Error text goes into the public manifest, so never let an API key through."""
-    text = str(e)
-    for name in ("BLS_API_KEY", "CENSUS_API_KEY"):
-        secret = os.environ.get(name)
-        if secret:
-            text = text.replace(secret, "***")
-    return text[:300]
 
 
 BFS_URL = "https://www.census.gov/econ/bfs/xlsx/bfs_county_apps_annual.xlsx"
@@ -205,7 +162,7 @@ def bfs():
             if "state_fips" in vals:
                 header = {v: k for k, v in rec.items() if v}
             continue
-        if rec.get(header["state_fips"]) != STATE or rec.get(header["county_fips"]) not in BDS_NAMES:
+        if rec.get(header["state_fips"]) != STATE or rec.get(header["county_fips"]) not in COUNTY_NAMES:
             continue
         f = rec[header["county_fips"]]
         for name, col in header.items():
@@ -215,7 +172,7 @@ def bfs():
                     apps = int(float(rec.get(col)))
                 except (TypeError, ValueError):
                     apps = None
-                rows.append({"year": int(m.group(1)), "fips": f, "county": BDS_NAMES[f], "applications": apps})
+                rows.append({"year": int(m.group(1)), "fips": f, "county": COUNTY_NAMES[f], "applications": apps})
     if not rows:
         raise RuntimeError("No Tennessee rows in the BFS county file")
     return rows
@@ -261,13 +218,6 @@ def main():
         except Exception as e:
             errors.append(f"{name}: {scrub(e)}")
 
-    # Census BDS: business openings and closings by year
-    try:
-        write("bds_entry_exit", bds())
-    except Exception as e:
-        errors.append(f"BDS: {scrub(e)}")
-
-    errors.extend(KEY_PROBLEMS)
     # Census BFS: new business applications by year
     try:
         write("bfs_apps", bfs())
@@ -278,7 +228,7 @@ def main():
                        "acs_year": acs_year, "errors": errors})
     if errors:
         print("Some datasets failed and kept their previous file:", *errors, sep="\n  ")
-        sys.exit(1 if len(errors) >= 14 else 0)
+        sys.exit(1 if len(errors) >= 13 else 0)
 
 
 if __name__ == "__main__":

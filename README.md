@@ -10,7 +10,7 @@ A public dashboard for the 13 counties served by the NOVA Entrepreneur Center: p
 | `assets/` | NOVA logo |
 | `data/` | Data files the page reads. `geo.json` holds the county outlines and the two `tnecd_*.json` files hold TNECD's top employers and county facts; the rest are written by the update script |
 | `scripts/build_summary.py` | Writes the plain-text key facts into the page, plus `summary.md`, `data/counties.csv`, `llms.txt` and `sitemap.xml`, so search engines and AI assistants can read the numbers |
-| `scripts/update.py` | Pulls the latest Census and BLS data, including business openings and closings (Python standard library only) |
+| `scripts/update.py` | Pulls the latest Census and BLS data, including new business applications (Python standard library only) |
 | `.github/workflows/update-data.yml` | Runs the update script every Monday and commits the new data |
 
 ## One-time setup (about 15 minutes)
@@ -38,7 +38,7 @@ You can also embed the page inside a WordPress page with an iframe.
 - Unemployment and labor force (BLS LAUS): monthly
 - Businesses, jobs and wages (BLS QCEW): quarterly, about five to six months after each quarter
 - Population, income, education, self-employment (Census ACS 5-year): yearly, usually in December
-- Business openings and closings (Census Business Dynamics Statistics): yearly; the latest release covers 2023
+- New business applications (Census Business Formation Statistics): yearly; the latest release covers 2025
 - Top employers and county business climate (TNECD county profiles): copied by hand in December 2026. To refresh, edit `data/tnecd_employers.json` and `data/tnecd_facts.json` from https://tnecd.com/county-profiles/
 
 If a source fails during an update, the previous file is kept and the failure is listed in `data/manifest.json`.
@@ -49,7 +49,7 @@ If a source fails during an update, the previous file is kept and the failure is
 - BLS hides some small county figures to protect individual employers; those cells are left out of totals.
 - Regional median income and home value are weighted averages of county medians.
 - BLS reports wages in thousands of dollars; the page converts them to dollars.
-- Business openings and closings count locations with paid employees, not new business registrations. Census withholds a few small-county cells (Moore County in 2014, 2018 and 2021).
+- New business applications are EIN filings that signal a new business, including sole owners. Census adds a little random noise to county figures for privacy.
 - TNECD employer headcounts are TNECD's estimates and include public employers such as schools and county government.
 
 ## Search engines and AI assistants

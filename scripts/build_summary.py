@@ -88,14 +88,6 @@ def collect():
             if f in c and d.get("value") not in (None, "", "-"):
                 c[f]["private_businesses" if t == "2" else "private_jobs"] = num(d["value"])
                 meta["qcew_period"] = f"{d['periodName']} {d['year']}"
-    bds = load("bds_entry_exit") or []
-    if bds:
-        y = max(r["year"] for r in bds)
-        meta["bds_year"] = y
-        for r in bds:
-            if r["year"] == y and r["fips"] in c:
-                c[r["fips"]]["opened"] = r.get("estabs_entry")
-                c[r["fips"]]["closed"] = r.get("estabs_exit")
     apps = load("bfs_apps") or []
     if apps:
         y = max(r["year"] for r in apps)
@@ -131,15 +123,12 @@ def main():
             f"{fmt(t['population'])} residents (Census ACS {acs_span}) and {fmt(t['private_businesses'])} private "
             f"businesses with employees (BLS, {meta.get('qcew_period', 'latest quarter')}). The regional unemployment "
             f"rate was {fmt(t['unemployment_rate'], 'pct')} in {meta.get('laus_period', 'the latest month')} (BLS, not "
-            f"seasonally adjusted). In {meta.get('bds_year', 'the latest year')}, {fmt(t['opened'])} business locations "
-            f"opened and {fmt(t['closed'])} closed (Census Business Dynamics Statistics). In {meta.get('bfs_year', 'the latest year')}, "
+            f"seasonally adjusted). In {meta.get('bfs_year', 'the latest year')}, "
             f"residents filed {fmt(t['applications'])} applications to start a new business (Census Business Formation Statistics).")
 
     cols = [("county", "County", None), ("population", "Population", "int"), ("labor_force", "Labor force", "int"),
             ("unemployment_rate", "Unemployment rate", "pct"), ("median_household_income", "Median household income", "usd"),
             ("private_businesses", "Private businesses", "int"), ("private_jobs", "Private jobs", "int"),
-            ("opened", f"Businesses opened {meta.get('bds_year', '')}".strip(), "int"),
-            ("closed", f"Businesses closed {meta.get('bds_year', '')}".strip(), "int"),
             ("applications", f"New business applications {meta.get('bfs_year', '')}".strip(), "int"),
             ("top_employers", "Largest employers (TNECD)", None)]
 
@@ -159,7 +148,7 @@ def main():
         md.append("| " + " | ".join((r["county"] + " County") if k == "county" else
                                     (r.get(k) or "n/a") if kind is None else fmt(r.get(k), kind)
                                     for k, _, kind in cols) + " |")
-    md += ["", "Sources: U.S. Census Bureau (American Community Survey 5-year, Business Dynamics Statistics), "
+    md += ["", "Sources: U.S. Census Bureau (American Community Survey 5-year, Business Formation Statistics), "
            "U.S. Bureau of Labor Statistics (LAUS, QCEW), Tennessee Department of Economic and Community Development "
            "county profiles. Businesses count private establishments with paid employees.", "",
            f"Machine-readable: {SITE}data/counties.csv", ""]
@@ -193,7 +182,7 @@ def main():
     with open(os.path.join(ROOT, "llms.txt"), "w") as f:
         f.write(f"""# Southern Middle Tennessee Regional Dashboard
 
-> Economic dashboard for the 13 rural Tennessee counties served by the NOVA Entrepreneur Center ({NOVA}): Bedford, Coffee, Franklin, Giles, Hickman, Lawrence, Lewis, Lincoln, Marshall, Maury, Moore, Perry and Wayne. Covers population, workforce, unemployment, income, education, businesses by industry, business openings and closings, and top employers. Refreshed weekly from public government data. Data last checked {checked}.
+> Economic dashboard for the 13 rural Tennessee counties served by the NOVA Entrepreneur Center ({NOVA}): Bedford, Coffee, Franklin, Giles, Hickman, Lawrence, Lewis, Lincoln, Marshall, Maury, Moore, Perry and Wayne. Covers population, workforce, unemployment, income, education, businesses by industry, new business applications, and top employers. Refreshed weekly from public government data. Data last checked {checked}.
 
 {lead}
 
@@ -206,7 +195,6 @@ def main():
 - [Census ACS county profiles]({SITE}data/acs_profile.json)
 - [BLS unemployment (LAUS)]({SITE}data/laus.json)
 - [BLS businesses and jobs (QCEW)]({SITE}data/qcew_trend.json)
-- [Census business openings and closings (BDS)]({SITE}data/bds_entry_exit.json)
 - [Census new business applications (BFS)]({SITE}data/bfs_apps.json)
 - [TNECD top employers]({SITE}data/tnecd_employers.json)
 - [TNECD county business climate]({SITE}data/tnecd_facts.json)
@@ -218,7 +206,7 @@ def main():
 - [About]({NOVA}about/)
 
 ## Notes
-- Businesses count private establishments with paid employees (BLS QCEW, Census BDS); owners with no employees are not included.
+- Businesses count private establishments with paid employees (BLS QCEW); owners with no employees are not included. New business applications (Census BFS) include all kinds of startups.
 - Census ACS figures are 5-year estimates with margins of error.
 - Please cite "NOVA Entrepreneur Center, Southern Middle Tennessee Regional Dashboard" and the original agency.
 """)
