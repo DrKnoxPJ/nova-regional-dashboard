@@ -50,9 +50,21 @@
     return {ur, lf: lf.map((d) => ({t: d.t, label: d.label, v: d.v})), est, jobs, apps: ap, nes: nesSeries};
   }});
 
+  // Percent change in new business applications over the last N years (from the trends series)
+  dash.draw('apps-growth', (box) => {
+    const tr = ok('trends'), pts = tr ? tr.apps || [] : [], n = Number(box.dataset.years || 5);
+    const last = pts[pts.length - 1], base = last && pts.find((d) => d.t === last.t - n);
+    if (!base || !base.v) { box.textContent = '—'; return; }
+    const v = Math.round((last.v / base.v - 1) * 1000) / 10;
+    box.textContent = fmt('spct', v);
+    box.title = `${base.t}: ${fmt('int', base.v)} → ${last.t}: ${fmt('int', last.v)}`;
+    box.classList.toggle('smtn-up', v > 0);
+  });
+
   dash.draw('spark', (box) => {
     const tr = ok('trends');
-    const pts = tr ? tr[box.dataset.series] || [] : [];
+    let pts = tr ? tr[box.dataset.series] || [] : [];
+    if (box.dataset.last) pts = pts.slice(-Number(box.dataset.last));
     if (pts.length < 2) { box.replaceChildren(); return; }
     const kind = box.dataset.fmt || 'int';
     const W = Math.max(120, box.clientWidth || 160), H = 34;
