@@ -23,7 +23,7 @@
   dash.loader('qcew_history', {fn: blsRows});
 
   /* ---------- Trends for the selected area ---------- */
-  dash.calc('trends', {inputs: ['laus_history', 'qcew_history', 'bfs_apps'], fn: (laus, qcew, apps) => {
+  dash.calc('trends', {inputs: ['laus_history', 'qcew_history', 'bfs_apps', 'nes'], fn: (laus, qcew, apps, nes) => {
     const pick = dash.params().county || '';
     const sum = (rows, test) => {
       const by = {};
@@ -43,7 +43,11 @@
     const ab = {};
     apps.forEach((r) => { if ((!pick || r.fips === pick) && r.applications !== null && r.year >= d3.max(apps, (x) => x.year) - 10) ab[r.year] = (ab[r.year] || 0) + Number(r.applications); });
     const ap = Object.keys(ab).map(Number).sort().map((y) => ({t: y, label: String(y), v: ab[y]}));
-    return {ur, lf: lf.map((d) => ({t: d.t, label: d.label, v: d.v})), est, jobs, apps: ap};
+    // Self-employed businesses (Census Nonemployer), all industries, by year
+    const nb = {};
+    (nes || []).forEach((r) => { if (r.naics === '00' && r.fips !== '000' && (!pick || r.fips === pick) && r.businesses !== null) nb[r.year] = (nb[r.year] || 0) + Number(r.businesses); });
+    const nesSeries = Object.keys(nb).map(Number).sort().map((y) => ({t: y, label: String(y), v: nb[y]}));
+    return {ur, lf: lf.map((d) => ({t: d.t, label: d.label, v: d.v})), est, jobs, apps: ap, nes: nesSeries};
   }});
 
   dash.draw('spark', (box) => {
