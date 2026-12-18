@@ -1,0 +1,1172 @@
+[
+{
+"key": "Bedford | Tyson Foods, Inc.",
+"county": "Bedford",
+"fips": "003",
+"rank": 1,
+"employer": "Tyson Foods, Inc.",
+"city": "Shelbyville",
+"employees": 1600,
+"source_url": "https://tnecd.com/counties/bedford/"
+},
+{
+"key": "Bedford | Bedford County Schools",
+"county": "Bedford",
+"fips": "003",
+"rank": 2,
+"employer": "Bedford County Schools",
+"city": "Shelbyville",
+"employees": 1066,
+"source_url": "https://tnecd.com/counties/bedford/"
+},
+{
+"key": "Bedford | Marelli North America, Inc.",
+"county": "Bedford",
+"fips": "003",
+"rank": 3,
+"employer": "Marelli North America, Inc.",
+"city": "Shelbyville",
+"employees": 1000,
+"source_url": "https://tnecd.com/counties/bedford/"
+},
+{
+"key": "Bedford | Big G Express, Inc.",
+"county": "Bedford",
+"fips": "003",
+"rank": 4,
+"employer": "Big G Express, Inc.",
+"city": "Shelbyville",
+"employees": 614,
+"source_url": "https://tnecd.com/counties/bedford/"
+},
+{
+"key": "Bedford | Walmart Distribution Center",
+"county": "Bedford",
+"fips": "003",
+"rank": 5,
+"employer": "Walmart Distribution Center",
+"city": "Shelbyville",
+"employees": 548,
+"source_url": "https://tnecd.com/counties/bedford/"
+},
+{
+"key": "Bedford | Star Manufacturing",
+"county": "Bedford",
+"fips": "003",
+"rank": 6,
+"employer": "Star Manufacturing",
+"city": "Shelbyville",
+"employees": 478,
+"source_url": "https://tnecd.com/counties/bedford/"
+},
+{
+"key": "Bedford | Vanderbilt Bedford Hospital",
+"county": "Bedford",
+"fips": "003",
+"rank": 7,
+"employer": "Vanderbilt Bedford Hospital",
+"city": "Shelbyville",
+"employees": 400,
+"source_url": "https://tnecd.com/counties/bedford/"
+},
+{
+"key": "Bedford | Albea Americas, Inc.",
+"county": "Bedford",
+"fips": "003",
+"rank": 8,
+"employer": "Albea Americas, Inc.",
+"city": "Shelbyville",
+"employees": 309,
+"source_url": "https://tnecd.com/counties/bedford/"
+},
+{
+"key": "Bedford | Bedford County Government",
+"county": "Bedford",
+"fips": "003",
+"rank": 9,
+"employer": "Bedford County Government",
+"city": "Shelbyville",
+"employees": 307,
+"source_url": "https://tnecd.com/counties/bedford/"
+},
+{
+"key": "Bedford | Sanford, LP",
+"county": "Bedford",
+"fips": "003",
+"rank": 10,
+"employer": "Sanford, LP",
+"city": "Shelbyville",
+"employees": 250,
+"source_url": "https://tnecd.com/counties/bedford/"
+},
+{
+"key": "Coffee | Arnold Engineering Development Complex",
+"county": "Coffee",
+"fips": "031",
+"rank": 1,
+"employer": "Arnold Engineering Development Complex",
+"city": "Tullahoma",
+"employees": 2900,
+"source_url": "https://tnecd.com/counties/coffee/"
+},
+{
+"key": "Coffee | Kasai North America, Inc.",
+"county": "Coffee",
+"fips": "031",
+"rank": 2,
+"employer": "Kasai North America, Inc.",
+"city": "Manchester",
+"employees": 610,
+"source_url": "https://tnecd.com/counties/coffee/"
+},
+{
+"key": "Coffee | Coffee County School District",
+"county": "Coffee",
+"fips": "031",
+"rank": 3,
+"employer": "Coffee County School District",
+"city": "Manchester",
+"employees": 600,
+"source_url": "https://tnecd.com/counties/coffee/"
+},
+{
+"key": "Coffee | Viam Manufacturing",
+"county": "Coffee",
+"fips": "031",
+"rank": 4,
+"employer": "Viam Manufacturing",
+"city": "Manchester",
+"employees": 540,
+"source_url": "https://tnecd.com/counties/coffee/"
+},
+{
+"key": "Coffee | Coffee County Government",
+"county": "Coffee",
+"fips": "031",
+"rank": 5,
+"employer": "Coffee County Government",
+"city": "Manchester",
+"employees": 486,
+"source_url": "https://tnecd.com/counties/coffee/"
+},
+{
+"key": "Coffee | Vanderbilt Tullahoma-Harton Hospital",
+"county": "Coffee",
+"fips": "031",
+"rank": 6,
+"employer": "Vanderbilt Tullahoma-Harton Hospital",
+"city": "Tullahoma",
+"employees": 450,
+"source_url": "https://tnecd.com/counties/coffee/"
+},
+{
+"key": "Coffee | Great Lakes Cheese Company",
+"county": "Coffee",
+"fips": "031",
+"rank": 7,
+"employer": "Great Lakes Cheese Company",
+"city": "Manchester",
+"employees": 415,
+"source_url": "https://tnecd.com/counties/coffee/"
+},
+{
+"key": "Coffee | Batesville Casket Company",
+"county": "Coffee",
+"fips": "031",
+"rank": 8,
+"employer": "Batesville Casket Company",
+"city": "Manchester",
+"employees": 380,
+"source_url": "https://tnecd.com/counties/coffee/"
+},
+{
+"key": "Coffee | TE Connectivity",
+"county": "Coffee",
+"fips": "031",
+"rank": 9,
+"employer": "TE Connectivity",
+"city": "Tullahoma",
+"employees": 345,
+"source_url": "https://tnecd.com/counties/coffee/"
+},
+{
+"key": "Coffee | Amentum Technology, Inc",
+"county": "Coffee",
+"fips": "031",
+"rank": 10,
+"employer": "Amentum Technology, Inc",
+"city": "Tullahoma",
+"employees": 330,
+"source_url": "https://tnecd.com/counties/coffee/"
+},
+{
+"key": "Franklin | Nissan",
+"county": "Franklin",
+"fips": "051",
+"rank": 1,
+"employer": "Nissan",
+"city": "Decherd",
+"employees": 2100,
+"source_url": "https://tnecd.com/counties/franklin/"
+},
+{
+"key": "Franklin | Beyond New Horizons",
+"county": "Franklin",
+"fips": "051",
+"rank": 2,
+"employer": "Beyond New Horizons",
+"city": "Arnold AFB",
+"employees": 1800,
+"source_url": "https://tnecd.com/counties/franklin/"
+},
+{
+"key": "Franklin | Franklin County Schools",
+"county": "Franklin",
+"fips": "051",
+"rank": 3,
+"employer": "Franklin County Schools",
+"city": "Winchester",
+"employees": 973,
+"source_url": "https://tnecd.com/counties/franklin/"
+},
+{
+"key": "Franklin | The University of the South",
+"county": "Franklin",
+"fips": "051",
+"rank": 4,
+"employer": "The University of the South",
+"city": "Sewanee",
+"employees": 784,
+"source_url": "https://tnecd.com/counties/franklin/"
+},
+{
+"key": "Franklin | Southern TN Medical Center, LLC",
+"county": "Franklin",
+"fips": "051",
+"rank": 5,
+"employer": "Southern TN Medical Center, LLC",
+"city": "Winchester",
+"employees": 550,
+"source_url": "https://tnecd.com/counties/franklin/"
+},
+{
+"key": "Franklin | Tepro, Inc.",
+"county": "Franklin",
+"fips": "051",
+"rank": 6,
+"employer": "Tepro, Inc.",
+"city": "Winchester",
+"employees": 390,
+"source_url": "https://tnecd.com/counties/franklin/"
+},
+{
+"key": "Franklin | Walmart Stores, Inc.",
+"county": "Franklin",
+"fips": "051",
+"rank": 7,
+"employer": "Walmart Stores, Inc.",
+"city": "Winchester",
+"employees": 300,
+"source_url": "https://tnecd.com/counties/franklin/"
+},
+{
+"key": "Franklin | Franklin County Government",
+"county": "Franklin",
+"fips": "051",
+"rank": 8,
+"employer": "Franklin County Government",
+"city": "Winchester",
+"employees": 286,
+"source_url": "https://tnecd.com/counties/franklin/"
+},
+{
+"key": "Franklin | Baxter Enterprises",
+"county": "Franklin",
+"fips": "051",
+"rank": 9,
+"employer": "Baxter Enterprises",
+"city": "Winchester",
+"employees": 150,
+"source_url": "https://tnecd.com/counties/franklin/"
+},
+{
+"key": "Franklin | Zanini Tennessee, Inc.",
+"county": "Franklin",
+"fips": "051",
+"rank": 10,
+"employer": "Zanini Tennessee, Inc.",
+"city": "Winchester",
+"employees": 130,
+"source_url": "https://tnecd.com/counties/franklin/"
+},
+{
+"key": "Giles | Giles County Board of Education",
+"county": "Giles",
+"fips": "055",
+"rank": 1,
+"employer": "Giles County Board of Education",
+"city": "Pulaski",
+"employees": 650,
+"source_url": "https://tnecd.com/counties/giles/"
+},
+{
+"key": "Giles | Frito-Lay, Inc.",
+"county": "Giles",
+"fips": "055",
+"rank": 2,
+"employer": "Frito-Lay, Inc.",
+"city": "Pulaski",
+"employees": 585,
+"source_url": "https://tnecd.com/counties/giles/"
+},
+{
+"key": "Giles | Marelli Automotive Lighting",
+"county": "Giles",
+"fips": "055",
+"rank": 3,
+"employer": "Marelli Automotive Lighting",
+"city": "Pulaski",
+"employees": 400,
+"source_url": "https://tnecd.com/counties/giles/"
+},
+{
+"key": "Giles | Adient",
+"county": "Giles",
+"fips": "055",
+"rank": 4,
+"employer": "Adient",
+"city": "Pulaski",
+"employees": 268,
+"source_url": "https://tnecd.com/counties/giles/"
+},
+{
+"key": "Giles | Walmart Stores, Inc.",
+"county": "Giles",
+"fips": "055",
+"rank": 5,
+"employer": "Walmart Stores, Inc.",
+"city": "Pulaski",
+"employees": 250,
+"source_url": "https://tnecd.com/counties/giles/"
+},
+{
+"key": "Giles | Magotteaux, Inc.",
+"county": "Giles",
+"fips": "055",
+"rank": 6,
+"employer": "Magotteaux, Inc.",
+"city": "Pulaski",
+"employees": 234,
+"source_url": "https://tnecd.com/counties/giles/"
+},
+{
+"key": "Giles | Windsor Mold USA Inc.",
+"county": "Giles",
+"fips": "055",
+"rank": 7,
+"employer": "Windsor Mold USA Inc.",
+"city": "Pulaski",
+"employees": 192,
+"source_url": "https://tnecd.com/counties/giles/"
+},
+{
+"key": "Giles | Giles County Government",
+"county": "Giles",
+"fips": "055",
+"rank": 8,
+"employer": "Giles County Government",
+"city": "Pulaski",
+"employees": 190,
+"source_url": "https://tnecd.com/counties/giles/"
+},
+{
+"key": "Giles | Saargummi Tennessee, Inc.",
+"county": "Giles",
+"fips": "055",
+"rank": 9,
+"employer": "Saargummi Tennessee, Inc.",
+"city": "Pulaski",
+"employees": 188,
+"source_url": "https://tnecd.com/counties/giles/"
+},
+{
+"key": "Giles | Hillside Hospital, LLC",
+"county": "Giles",
+"fips": "055",
+"rank": 10,
+"employer": "Hillside Hospital, LLC",
+"city": "Pulaski",
+"employees": 180,
+"source_url": "https://tnecd.com/counties/giles/"
+},
+{
+"key": "Hickman | Hickman County Schools",
+"county": "Hickman",
+"fips": "081",
+"rank": 1,
+"employer": "Hickman County Schools",
+"city": "Centerville",
+"employees": 757,
+"source_url": "https://tnecd.com/counties/hickman/"
+},
+{
+"key": "Hickman | Hickman County Government",
+"county": "Hickman",
+"fips": "081",
+"rank": 2,
+"employer": "Hickman County Government",
+"city": "Centerville",
+"employees": 600,
+"source_url": "https://tnecd.com/counties/hickman/"
+},
+{
+"key": "Hickman | Turney Center",
+"county": "Hickman",
+"fips": "081",
+"rank": 3,
+"employer": "Turney Center",
+"city": "Only",
+"employees": 230,
+"source_url": "https://tnecd.com/counties/hickman/"
+},
+{
+"key": "Hickman | The Ranch",
+"county": "Hickman",
+"fips": "081",
+"rank": 4,
+"employer": "The Ranch",
+"city": "Nunnelly",
+"employees": 196,
+"source_url": "https://tnecd.com/counties/hickman/"
+},
+{
+"key": "Hickman | Accurate Energetic Systems, LLC",
+"county": "Hickman",
+"fips": "081",
+"rank": 5,
+"employer": "Accurate Energetic Systems, LLC",
+"city": "McEwen",
+"employees": 150,
+"source_url": "https://tnecd.com/counties/hickman/"
+},
+{
+"key": "Hickman | St. Thomas Hickman Hospital",
+"county": "Hickman",
+"fips": "081",
+"rank": 6,
+"employer": "St. Thomas Hickman Hospital",
+"city": "Centerville",
+"employees": 120,
+"source_url": "https://tnecd.com/counties/hickman/"
+},
+{
+"key": "Hickman | Custom Manufacturing Solutions, LLC",
+"county": "Hickman",
+"fips": "081",
+"rank": 7,
+"employer": "Custom Manufacturing Solutions, LLC",
+"city": "Centerville",
+"employees": 100,
+"source_url": "https://tnecd.com/counties/hickman/"
+},
+{
+"key": "Hickman | T.Rex Arms",
+"county": "Hickman",
+"fips": "081",
+"rank": 8,
+"employer": "T.Rex Arms",
+"city": "Centerville",
+"employees": 80,
+"source_url": "https://tnecd.com/counties/hickman/"
+},
+{
+"key": "Hickman | Agrana Fruit US",
+"county": "Hickman",
+"fips": "081",
+"rank": 9,
+"employer": "Agrana Fruit US",
+"city": "Centerville",
+"employees": 78,
+"source_url": "https://tnecd.com/counties/hickman/"
+},
+{
+"key": "Hickman | Sole Supports, Inc.",
+"county": "Hickman",
+"fips": "081",
+"rank": 10,
+"employer": "Sole Supports, Inc.",
+"city": "Lyles",
+"employees": 67,
+"source_url": "https://tnecd.com/counties/hickman/"
+},
+{
+"key": "Lawrence | Lawrence County Board of Education",
+"county": "Lawrence",
+"fips": "099",
+"rank": 1,
+"employer": "Lawrence County Board of Education",
+"city": "Lawrenceburg",
+"employees": 1100,
+"source_url": "https://tnecd.com/counties/lawrence/"
+},
+{
+"key": "Lawrence | Lawrence County Government",
+"county": "Lawrence",
+"fips": "099",
+"rank": 2,
+"employer": "Lawrence County Government",
+"city": "Lawrenceburg",
+"employees": 900,
+"source_url": "https://tnecd.com/counties/lawrence/"
+},
+{
+"key": "Lawrence | Crockett Hospital",
+"county": "Lawrence",
+"fips": "099",
+"rank": 3,
+"employer": "Crockett Hospital",
+"city": "Lawrenceburg",
+"employees": 400,
+"source_url": "https://tnecd.com/counties/lawrence/"
+},
+{
+"key": "Lawrence | Modine Manufacturing Company",
+"county": "Lawrence",
+"fips": "099",
+"rank": 4,
+"employer": "Modine Manufacturing Company",
+"city": "Lawrenceburg",
+"employees": 310,
+"source_url": "https://tnecd.com/counties/lawrence/"
+},
+{
+"key": "Lawrence | Walmart Stores, Inc.",
+"county": "Lawrence",
+"fips": "099",
+"rank": 5,
+"employer": "Walmart Stores, Inc.",
+"city": "Lawrenceburg",
+"employees": 300,
+"source_url": "https://tnecd.com/counties/lawrence/"
+},
+{
+"key": "Lawrence | Graphic Packaging International",
+"county": "Lawrence",
+"fips": "099",
+"rank": 6,
+"employer": "Graphic Packaging International",
+"city": "Lawrenceburg",
+"employees": 240,
+"source_url": "https://tnecd.com/counties/lawrence/"
+},
+{
+"key": "Lawrence | Dura Automotive Systems",
+"county": "Lawrence",
+"fips": "099",
+"rank": 7,
+"employer": "Dura Automotive Systems",
+"city": "Lawrenceburg",
+"employees": 215,
+"source_url": "https://tnecd.com/counties/lawrence/"
+},
+{
+"key": "Lawrence | South East Carriers, Inc.",
+"county": "Lawrence",
+"fips": "099",
+"rank": 8,
+"employer": "South East Carriers, Inc.",
+"city": "Lawrenceburg",
+"employees": 200,
+"source_url": "https://tnecd.com/counties/lawrence/"
+},
+{
+"key": "Lawrence | Aviagen, Inc.",
+"county": "Lawrence",
+"fips": "099",
+"rank": 9,
+"employer": "Aviagen, Inc.",
+"city": "Loretto",
+"employees": 198,
+"source_url": "https://tnecd.com/counties/lawrence/"
+},
+{
+"key": "Lawrence | Southern Craft Manufacturing",
+"county": "Lawrence",
+"fips": "099",
+"rank": 10,
+"employer": "Southern Craft Manufacturing",
+"city": "Loretto",
+"employees": 138,
+"source_url": "https://tnecd.com/counties/lawrence/"
+},
+{
+"key": "Lewis | Lewis County School System",
+"county": "Lewis",
+"fips": "101",
+"rank": 1,
+"employer": "Lewis County School System",
+"city": "Hohenwald",
+"employees": 350,
+"source_url": "https://tnecd.com/counties/lewis/"
+},
+{
+"key": "Lewis | Summertown Metals, LLC",
+"county": "Lewis",
+"fips": "101",
+"rank": 2,
+"employer": "Summertown Metals, LLC",
+"city": "Summertown",
+"employees": 254,
+"source_url": "https://tnecd.com/counties/lewis/"
+},
+{
+"key": "Lewis | Walmart Stores, Inc.",
+"county": "Lewis",
+"fips": "101",
+"rank": 3,
+"employer": "Walmart Stores, Inc.",
+"city": "Hohenwald",
+"employees": 170,
+"source_url": "https://tnecd.com/counties/lewis/"
+},
+{
+"key": "Lewis | Oliver Technologies",
+"county": "Lewis",
+"fips": "101",
+"rank": 4,
+"employer": "Oliver Technologies",
+"city": "Hohenwald",
+"employees": 150,
+"source_url": "https://tnecd.com/counties/lewis/"
+},
+{
+"key": "Lewis | Lewis County Government",
+"county": "Lewis",
+"fips": "101",
+"rank": 5,
+"employer": "Lewis County Government",
+"city": "Hohenwald",
+"employees": 136,
+"source_url": "https://tnecd.com/counties/lewis/"
+},
+{
+"key": "Lewis | Oliver Fiberglass",
+"county": "Lewis",
+"fips": "101",
+"rank": 6,
+"employer": "Oliver Fiberglass",
+"city": "Hohenwald",
+"employees": 100,
+"source_url": "https://tnecd.com/counties/lewis/"
+},
+{
+"key": "Lewis | Buffalo Valley, Inc.",
+"county": "Lewis",
+"fips": "101",
+"rank": 7,
+"employer": "Buffalo Valley, Inc.",
+"city": "Hohenwald",
+"employees": 100,
+"source_url": "https://tnecd.com/counties/lewis/"
+},
+{
+"key": "Lewis | Lewis County Manor, Inc.",
+"county": "Lewis",
+"fips": "101",
+"rank": 8,
+"employer": "Lewis County Manor, Inc.",
+"city": "Hohenwald",
+"employees": 100,
+"source_url": "https://tnecd.com/counties/lewis/"
+},
+{
+"key": "Lewis | Oliver Travel Trailers",
+"county": "Lewis",
+"fips": "101",
+"rank": 9,
+"employer": "Oliver Travel Trailers",
+"city": "Hohenwald",
+"employees": 99,
+"source_url": "https://tnecd.com/counties/lewis/"
+},
+{
+"key": "Lewis | City of Hohenwald",
+"county": "Lewis",
+"fips": "101",
+"rank": 10,
+"employer": "City of Hohenwald",
+"city": "Hohenwald",
+"employees": 79,
+"source_url": "https://tnecd.com/counties/lewis/"
+},
+{
+"key": "Lincoln | Frito-Lay North America, Inc.",
+"county": "Lincoln",
+"fips": "103",
+"rank": 1,
+"employer": "Frito-Lay North America, Inc.",
+"city": "Fayetteville",
+"employees": 1008,
+"source_url": "https://tnecd.com/counties/lincoln/"
+},
+{
+"key": "Lincoln | Lincoln County Schools",
+"county": "Lincoln",
+"fips": "103",
+"rank": 2,
+"employer": "Lincoln County Schools",
+"city": "Fayetteville",
+"employees": 575,
+"source_url": "https://tnecd.com/counties/lincoln/"
+},
+{
+"key": "Lincoln | Copperweld Bimetallics, LLC",
+"county": "Lincoln",
+"fips": "103",
+"rank": 3,
+"employer": "Copperweld Bimetallics, LLC",
+"city": "Fayetteville",
+"employees": 543,
+"source_url": "https://tnecd.com/counties/lincoln/"
+},
+{
+"key": "Lincoln | Walmart Stores, Inc.",
+"county": "Lincoln",
+"fips": "103",
+"rank": 4,
+"employer": "Walmart Stores, Inc.",
+"city": "Fayetteville",
+"employees": 350,
+"source_url": "https://tnecd.com/counties/lincoln/"
+},
+{
+"key": "Lincoln | Lincoln County Health System",
+"county": "Lincoln",
+"fips": "103",
+"rank": 5,
+"employer": "Lincoln County Health System",
+"city": "Fayetteville",
+"employees": 309,
+"source_url": "https://tnecd.com/counties/lincoln/"
+},
+{
+"key": "Lincoln | Franke Foodservice Systems, Inc.",
+"county": "Lincoln",
+"fips": "103",
+"rank": 6,
+"employer": "Franke Foodservice Systems, Inc.",
+"city": "Fayetteville",
+"employees": 248,
+"source_url": "https://tnecd.com/counties/lincoln/"
+},
+{
+"key": "Lincoln | Fayetteville City School System",
+"county": "Lincoln",
+"fips": "103",
+"rank": 7,
+"employer": "Fayetteville City School System",
+"city": "Fayetteville",
+"employees": 200,
+"source_url": "https://tnecd.com/counties/lincoln/"
+},
+{
+"key": "Lincoln | Lincoln County Government",
+"county": "Lincoln",
+"fips": "103",
+"rank": 8,
+"employer": "Lincoln County Government",
+"city": "Fayetteville",
+"employees": 176,
+"source_url": "https://tnecd.com/counties/lincoln/"
+},
+{
+"key": "Lincoln | Hirotec Manufacturing America LLC",
+"county": "Lincoln",
+"fips": "103",
+"rank": 9,
+"employer": "Hirotec Manufacturing America LLC",
+"city": "Fayetteville",
+"employees": 170,
+"source_url": "https://tnecd.com/counties/lincoln/"
+},
+{
+"key": "Lincoln | C&S Plastics LLC",
+"county": "Lincoln",
+"fips": "103",
+"rank": 10,
+"employer": "C&S Plastics LLC",
+"city": "Fayetteville",
+"employees": 149,
+"source_url": "https://tnecd.com/counties/lincoln/"
+},
+{
+"key": "Marshall | Marelli North America, Inc. Lewisburg Plant",
+"county": "Marshall",
+"fips": "117",
+"rank": 1,
+"employer": "Marelli North America, Inc. Lewisburg Plant",
+"city": "Lewisburg",
+"employees": 650,
+"source_url": "https://tnecd.com/counties/marshall/"
+},
+{
+"key": "Marshall | Marshall County Board of Education",
+"county": "Marshall",
+"fips": "117",
+"rank": 2,
+"employer": "Marshall County Board of Education",
+"city": "Lewisburg",
+"employees": 600,
+"source_url": "https://tnecd.com/counties/marshall/"
+},
+{
+"key": "Marshall | United Telephone Company",
+"county": "Marshall",
+"fips": "117",
+"rank": 3,
+"employer": "United Telephone Company",
+"city": "Chapel Hill",
+"employees": 385,
+"source_url": "https://tnecd.com/counties/marshall/"
+},
+{
+"key": "Marshall | Walker Die Casting, Inc.",
+"county": "Marshall",
+"fips": "117",
+"rank": 4,
+"employer": "Walker Die Casting, Inc.",
+"city": "Lewisburg",
+"employees": 306,
+"source_url": "https://tnecd.com/counties/marshall/"
+},
+{
+"key": "Marshall | Multimatic Tennessee",
+"county": "Marshall",
+"fips": "117",
+"rank": 5,
+"employer": "Multimatic Tennessee",
+"city": "Lewisburg",
+"employees": 260,
+"source_url": "https://tnecd.com/counties/marshall/"
+},
+{
+"key": "Marshall | Marshall County Government",
+"county": "Marshall",
+"fips": "117",
+"rank": 6,
+"employer": "Marshall County Government",
+"city": "Lewisburg",
+"employees": 225,
+"source_url": "https://tnecd.com/counties/marshall/"
+},
+{
+"key": "Marshall | International Comfort Products",
+"county": "Marshall",
+"fips": "117",
+"rank": 7,
+"employer": "International Comfort Products",
+"city": "Lewisburg",
+"employees": 220,
+"source_url": "https://tnecd.com/counties/marshall/"
+},
+{
+"key": "Marshall | Marshall Medical Center",
+"county": "Marshall",
+"fips": "117",
+"rank": 8,
+"employer": "Marshall Medical Center",
+"city": "Lewisburg",
+"employees": 200,
+"source_url": "https://tnecd.com/counties/marshall/"
+},
+{
+"key": "Marshall | Walmart Inc.",
+"county": "Marshall",
+"fips": "117",
+"rank": 9,
+"employer": "Walmart Inc.",
+"city": "Lewisburg",
+"employees": 200,
+"source_url": "https://tnecd.com/counties/marshall/"
+},
+{
+"key": "Marshall | Minth North America",
+"county": "Marshall",
+"fips": "117",
+"rank": 10,
+"employer": "Minth North America",
+"city": "Lewisburg",
+"employees": 190,
+"source_url": "https://tnecd.com/counties/marshall/"
+},
+{
+"key": "Maury | General Motors",
+"county": "Maury",
+"fips": "119",
+"rank": 1,
+"employer": "General Motors",
+"city": "Spring Hill",
+"employees": 3747,
+"source_url": "https://tnecd.com/counties/maury/"
+},
+{
+"key": "Maury | Maury Regional Hospital",
+"county": "Maury",
+"fips": "119",
+"rank": 2,
+"employer": "Maury Regional Hospital",
+"city": "Columbia",
+"employees": 2000,
+"source_url": "https://tnecd.com/counties/maury/"
+},
+{
+"key": "Maury | Maury County Public Schools",
+"county": "Maury",
+"fips": "119",
+"rank": 3,
+"employer": "Maury County Public Schools",
+"city": "Columbia",
+"employees": 1600,
+"source_url": "https://tnecd.com/counties/maury/"
+},
+{
+"key": "Maury | Ultium Cells LLC",
+"county": "Maury",
+"fips": "119",
+"rank": 4,
+"employer": "Ultium Cells LLC",
+"city": "Spring Hill",
+"employees": 1324,
+"source_url": "https://tnecd.com/counties/maury/"
+},
+{
+"key": "Maury | Ryder Integrated Logistics, Inc.",
+"county": "Maury",
+"fips": "119",
+"rank": 5,
+"employer": "Ryder Integrated Logistics, Inc.",
+"city": "Spring Hill",
+"employees": 1001,
+"source_url": "https://tnecd.com/counties/maury/"
+},
+{
+"key": "Maury | Columbia State Comm College",
+"county": "Maury",
+"fips": "119",
+"rank": 6,
+"employer": "Columbia State Comm College",
+"city": "Columbia",
+"employees": 500,
+"source_url": "https://tnecd.com/counties/maury/"
+},
+{
+"key": "Maury | Tennessee Farmers Mutual Insurance Company",
+"county": "Maury",
+"fips": "119",
+"rank": 7,
+"employer": "Tennessee Farmers Mutual Insurance Company",
+"city": "Columbia",
+"employees": 440,
+"source_url": "https://tnecd.com/counties/maury/"
+},
+{
+"key": "Maury | City of Columbia",
+"county": "Maury",
+"fips": "119",
+"rank": 8,
+"employer": "City of Columbia",
+"city": "Columbia",
+"employees": 430,
+"source_url": "https://tnecd.com/counties/maury/"
+},
+{
+"key": "Maury | Magna Seating of America, Inc.",
+"county": "Maury",
+"fips": "119",
+"rank": 9,
+"employer": "Magna Seating of America, Inc.",
+"city": "Spring Hill",
+"employees": 360,
+"source_url": "https://tnecd.com/counties/maury/"
+},
+{
+"key": "Maury | Armada Nutrition",
+"county": "Maury",
+"fips": "119",
+"rank": 10,
+"employer": "Armada Nutrition",
+"city": "Spring Hill",
+"employees": 350,
+"source_url": "https://tnecd.com/counties/maury/"
+},
+{
+"key": "Moore | Jack Daniel Distillery",
+"county": "Moore",
+"fips": "127",
+"rank": 1,
+"employer": "Jack Daniel Distillery",
+"city": "Lynchburg",
+"employees": 667,
+"source_url": "https://tnecd.com/counties/moore/"
+},
+{
+"key": "Moore | Brown-Forman Corporation",
+"county": "Moore",
+"fips": "127",
+"rank": 2,
+"employer": "Brown-Forman Corporation",
+"city": "Lynchburg",
+"employees": 638,
+"source_url": "https://tnecd.com/counties/moore/"
+},
+{
+"key": "Moore | Motlow State Community College",
+"county": "Moore",
+"fips": "127",
+"rank": 3,
+"employer": "Motlow State Community College",
+"city": "Tullahoma",
+"employees": 500,
+"source_url": "https://tnecd.com/counties/moore/"
+},
+{
+"key": "Moore | Moore County School District",
+"county": "Moore",
+"fips": "127",
+"rank": 4,
+"employer": "Moore County School District",
+"city": "Lynchburg",
+"employees": 161,
+"source_url": "https://tnecd.com/counties/moore/"
+},
+{
+"key": "Moore | Lynchburg Nursing Home",
+"county": "Moore",
+"fips": "127",
+"rank": 5,
+"employer": "Lynchburg Nursing Home",
+"city": "Lynchburg",
+"employees": 100,
+"source_url": "https://tnecd.com/counties/moore/"
+},
+{
+"key": "Perry | NYX Linden LLC",
+"county": "Perry",
+"fips": "135",
+"rank": 1,
+"employer": "NYX Linden LLC",
+"city": "Linden",
+"employees": 299,
+"source_url": "https://tnecd.com/counties/perry/"
+},
+{
+"key": "Perry | Perry County School District",
+"county": "Perry",
+"fips": "135",
+"rank": 2,
+"employer": "Perry County School District",
+"city": "Linden",
+"employees": 250,
+"source_url": "https://tnecd.com/counties/perry/"
+},
+{
+"key": "Perry | Perry County Government",
+"county": "Perry",
+"fips": "135",
+"rank": 3,
+"employer": "Perry County Government",
+"city": "Linden",
+"employees": 150,
+"source_url": "https://tnecd.com/counties/perry/"
+},
+{
+"key": "Perry | Perry Community Hospital",
+"county": "Perry",
+"fips": "135",
+"rank": 4,
+"employer": "Perry Community Hospital",
+"city": "Linden",
+"employees": 135,
+"source_url": "https://tnecd.com/counties/perry/"
+},
+{
+"key": "Perry | Quality Building Supply LLC",
+"county": "Perry",
+"fips": "135",
+"rank": 5,
+"employer": "Quality Building Supply LLC",
+"city": "Lobelville",
+"employees": 93,
+"source_url": "https://tnecd.com/counties/perry/"
+},
+{
+"key": "Perry | Graham Lumber Company, Inc.",
+"county": "Perry",
+"fips": "135",
+"rank": 6,
+"employer": "Graham Lumber Company, Inc.",
+"city": "Linden",
+"employees": 80,
+"source_url": "https://tnecd.com/counties/perry/"
+},
+{
+"key": "Perry | Dutch Tech, Inc.",
+"county": "Perry",
+"fips": "135",
+"rank": 7,
+"employer": "Dutch Tech, Inc.",
+"city": "Lobelville",
+"employees": 57,
+"source_url": "https://tnecd.com/counties/perry/"
+},
+{
+"key": "Wayne | Wayne Halfway Home, Inc.",
+"county": "Wayne",
+"fips": "181",
+"rank": 1,
+"employer": "Wayne Halfway Home, Inc.",
+"city": "Waynesboro",
+"employees": 550,
+"source_url": "https://tnecd.com/counties/wayne/"
+},
+{
+"key": "Wayne | Wayne County Board of Education",
+"county": "Wayne",
+"fips": "181",
+"rank": 2,
+"employer": "Wayne County Board of Education",
+"city": "Waynesboro",
+"employees": 400,
+"source_url": "https://tnecd.com/counties/wayne/"
+},
+{
+"key": "Wayne | FPMCM, LLC",
+"county": "Wayne",
+"fips": "181",
+"rank": 3,
+"employer": "FPMCM, LLC",
+"city": "Waynesboro",
+"employees": 300,
+"source_url": "https://tnecd.com/counties/wayne/"
+},
+{
+"key": "Wayne | South Central Correctional Facility",
+"county": "Wayne",
+"fips": "181",
+"rank": 4,
+"employer": "South Central Correctional Facility",
+"city": "Clifton",
+"employees": 230,
+"source_url": "https://tnecd.com/counties/wayne/"
+},
+{
+"key": "Wayne | Wayne County Government",
+"county": "Wayne",
+"fips": "181",
+"rank": 5,
+"employer": "Wayne County Government",
+"city": "Waynesboro",
+"employees": 150,
+"source_url": "https://tnecd.com/counties/wayne/"
+}
+]
