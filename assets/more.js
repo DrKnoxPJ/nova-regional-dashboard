@@ -1,0 +1,458 @@
+/* Sections added December 2026: self-employed businesses, SBA loans, county economy (BEA),
+   commuting (LEHD), population change, new homes (building permits), farms (USDA) and home internet.
+   Every section follows the county picker: one county when one is selected, else all 13. */
+(function () {
+  const f = (k, v) => window.smtnFmt(k, v);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; };
+  const pick = () => dash.params().county || '';
+  const where = () => (pick() ? window.smtnCountyName(pick()) + ' County' : 'the 13-county region');
+  const get = (id) => { const d = dash.data(id); return d.status === 'ok' ? d.data : null; };
+  const failed = (id) => dash.data(id).status === 'error';
+  const sum = (rows, k) => { let s = 0, n = 0; rows.forEach((r) => { if (r[k] !== null && r[k] !== undefined) { s += Number(r[k]); n++; } }); return n ? s : null; };
+  const pct = (a, b) => (a !== null && b ? Math.round((a - b) / b * 1000) / 10 : null);
+  const mine = (rows, key = 'fips') => rows.filter((r) => (pick() ? r[key] === pick() : r[key] !== '000'));
+  const empty = (box, id) => box.replaceChildren(el('div', 'smtn-note', failed(id) ? 'This section could not load.' : '—'));
+
+  function kpis(box, items) {
+    box.replaceChildren(...items.map(([label, val, sub]) => {
+      const c = el('div', 'smtn-card');
+      c.append(el('div', 'smtn-k-label', label), el('div', 'smtn-k-val', val));
+      if (sub) c.append(el('div', 'smtn-k-sub', sub));
+      return c;
+    }));
+  }
+
+  function bars(box, rows, color) {
+    rows = rows.filter((r) => r.value !== null && r.value !== undefined);
+    if (!rows.length) { box.replaceChildren(el('div', 'smtn-note', '—')); return; }
+    const max = Math.max(...rows.map((r) => Number(r.value) || 0)) || 1;
+    const p = pick();
+    box.replaceChildren(...rows.map((r) => {
+      const isHl = r.fips && p && r.fips === p;
+      const row = el('div', 'smtn-bar-row' + (isHl ? ' is-hl' : ''));
+      const lab = el('span', 'smtn-bar-label', r.label); lab.title = r.label;
+      const tr = el('div', 'smtn-bar-track'); const fill = el('div', 'smtn-bar-fill');
+      fill.style.width = ((Number(r.value) || 0) / max * 100) + '%';
+      fill.style.background = (r.fips && p && !isHl) ? 'var(--cds-chart-muted)' : (color || 'var(--nova-orange)');
+      tr.append(fill);
+      row.append(lab, tr, el('span', 'smtn-bar-val', r.text));
+      if (r.title) row.title = r.title;
+      if (r.fips) {
+        row.classList.add('is-click'); row.tabIndex = 0;
+        const go = () => dash.setParams({county: p === r.fips ? null : r.fips});
+        row.onclick = go;
+        row.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+      }
+      return row;
+    }));
+  }
+
+  /* Yearly columns. series: [{k, label, color}], stacked when more than one. */
+  function yearBars(box, rows, series, fmt, aria) {
+    if (!rows.length) { box.replaceChildren(el('div', 'smtn-note', '—')); return; }
+    const W = Math.max(280, box.clientWidth || 600), H = 230, m = {t: 10, r: 8, b: (box.clientWidth || 600) < 560 ? 44 : 26, l: 56};
+    const x = d3.scaleBand().domain(rows.map((d) => d.label || d.year)).range([m.l, W - m.r]).padding(0.2);
+    const tot = (d) => series.reduce((s, q) => s + Math.max(0, Number(d[q.k]) || 0), 0);
+    const lo = Math.min(0, d3.min(rows, (d) => series.reduce((s, q) => s + Math.min(0, Number(d[q.k]) || 0), 0)));
+    const y = d3.scaleLinear().domain([lo, d3.max(rows, tot) || 1]).nice().range([H - m.b, m.t]);
+    const tf = fmt === 'usdShort' ? (v) => f('usdShort', v) : d3.format('~s');
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', aria);
+    const ax = svg.append('g').attr('transform', `translate(0,${y(0)})`).call(d3.axisBottom(x).tickSizeOuter(0));
+    if (x.bandwidth() < 30) ax.selectAll('text').attr('transform', 'rotate(-45)').attr('text-anchor', 'end').attr('dx', '-0.4em').attr('dy', '0.5em');
+    if (lo < 0) ax.selectAll('text').attr('y', H - m.b - y(0) + 8);
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(tf).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove()).call((g) => g.selectAll('.tick line').attr('stroke-opacity', 0.6));
+    const tip = el('div', 'smtn-tip'); tip.hidden = true;
+    const g = svg.append('g');
+    rows.forEach((d) => {
+      let pos = 0, neg = 0;
+      series.forEach((q) => {
+        const v = Number(d[q.k]) || 0;
+        const base = v >= 0 ? pos : neg;
+        const top = Math.min(y(base), y(base + v)), h = Math.abs(y(base + v) - y(base));
+        g.append('rect').attr('x', x(d.label || d.year)).attr('width', x.bandwidth()).attr('y', top).attr('height', Math.max(0, h)).attr('rx', 1.5).attr('fill', q.color)
+          .on('mousemove', (ev) => {
+            tip.replaceChildren(el('b', null, String(d.label || d.year)), ...series.map((s) => el('div', null, s.label + ': ' + f(fmt, d[s.k]))), ...(d.note ? [el('div', null, d.note)] : []));
+            tip.hidden = false;
+            const [px, py] = d3.pointer(ev, box);
+            tip.style.left = Math.max(0, Math.min(px + 12, box.clientWidth - (tip.offsetWidth || 160))) + 'px';
+            tip.style.top = Math.max(0, py - 50) + 'px';
+          })
+          .on('mouseleave', () => { tip.hidden = true; });
+        if (series.length > 1) { if (v >= 0) pos += v; else neg += v; }
+      });
+    });
+    const out = [svg.node(), tip];
+    if (series.length > 1) {
+      const lg = el('div', 'smtn-legend');
+      series.forEach((s) => { const sw = el('span', 'smtn-sw'); sw.style.background = s.color; lg.append(sw, document.createTextNode(s.label + ' ')); });
+      out.push(lg);
+    }
+    box.replaceChildren(...out);
+  }
+
+  /* County table rows: cells are [text, sortValue]. Clicking a row selects the county. */
+  function rowsTable(tb, rows, cells, total) {
+    const p = pick();
+    const mk = (r, isTotal) => {
+      const tr = el('tr', isTotal ? 'is-total' : 'is-click' + (p && r.fips === p ? ' is-hl' : ''));
+      if (!isTotal && r.fips) {
+        tr.tabIndex = 0;
+        const go = () => dash.setParams({county: p === r.fips ? null : r.fips});
+        tr.onclick = go;
+        tr.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+      }
+      cells(r).forEach((c) => tr.append(el('td', null, c)));
+      return tr;
+    };
+    tb.replaceChildren(...rows.map((r) => mk(r, false)), ...(total ? [mk(total, true)] : []));
+  }
+  const pop = () => {
+    const p = get('popest');
+    if (!p) return {};
+    const out = {};
+    p.rows.filter((r) => r.year === p.vintage).forEach((r) => { out[r.fips] = r.population; });
+    out.region = Object.keys(out).filter((k) => k !== '000').reduce((s, k) => s + out[k], 0);
+    return out;
+  };
+  const popOf = () => { const P = pop(); return pick() ? P[pick()] : P.region; };
+  const NAMES = [];
+
+  /* ---------- 1. Self-employed businesses (Census Nonemployer Statistics) ---------- */
+  dash.draw('nes-kpis', (box) => {
+    const d = get('nes'); if (!d) return empty(box, 'nes');
+    const tot = d.filter((r) => r.naics === '00');
+    const last = Math.max(...tot.map((r) => r.year)), first = Math.min(...tot.map((r) => r.year));
+    const at = (y) => mine(tot.filter((r) => r.year === y));
+    const b = sum(at(last), 'businesses'), b1 = sum(at(last - 1), 'businesses'), b0 = sum(at(first), 'businesses');
+    const rc = sum(at(last), 'receipts');
+    const P = popOf();
+    kpis(box, [
+      ['Self-employed businesses, ' + last, f('int', b), f('spct', pct(b, b1)) + ' vs. ' + (last - 1)],
+      ['Change since ' + first, f('spct', pct(b, b0)), f('signed', b !== null && b0 !== null ? b - b0 : null) + ' businesses'],
+      ['Their total sales', f('usdShort', rc), 'Receipts in ' + last],
+      ['Average sales per business', f('usd', b ? rc / b : null), 'Per year'],
+      ['Per 1,000 residents', f('dec1', P && b ? b / P * 1000 : null), 'Self-employment density']
+    ]);
+  });
+  dash.draw('nes-chart', (box) => {
+    const d = get('nes'); if (!d) return empty(box, 'nes');
+    const tot = mine(d.filter((r) => r.naics === '00'));
+    const years = [...new Set(tot.map((r) => r.year))].sort();
+    yearBars(box, years.map((y) => ({year: y, businesses: sum(tot.filter((r) => r.year === y), 'businesses')})), [{k: 'businesses', label: 'Self-employed businesses', color: 'var(--nova-deep)'}], 'int', 'Self-employed businesses by year');
+  });
+  dash.draw('nes-sectors', (box) => {
+    const d = get('nes'); if (!d) return empty(box, 'nes');
+    const last = Math.max(...d.map((r) => r.year));
+    const rows = mine(d.filter((r) => r.year === last && r.naics !== '00'));
+    const by = {};
+    rows.forEach((r) => { if (r.businesses !== null) by[r.sector] = (by[r.sector] || 0) + r.businesses; });
+    const total = Object.values(by).reduce((a, b) => a + b, 0);
+    bars(box, Object.keys(by).sort((a, b) => by[b] - by[a]).map((k) => ({label: k, value: by[k], text: f('int', by[k]) + ' (' + (by[k] / total * 100).toFixed(1) + '%)'})), 'var(--nova-green)');
+  });
+  dash.draw('nes-rows', (tb) => {
+    const d = get('nes'); if (!d) return;
+    const tot = d.filter((r) => r.naics === '00');
+    const last = Math.max(...tot.map((r) => r.year)), first = Math.min(...tot.map((r) => r.year));
+    const P = pop();
+    const rows = tot.filter((r) => r.year === last).map((r) => {
+      const o = tot.find((q) => q.fips === r.fips && q.year === first);
+      return {fips: r.fips, county: r.county, b: r.businesses, rc: r.receipts, per: P[r.fips] ? r.businesses / P[r.fips] * 1000 : null, ch: o ? pct(r.businesses, o.businesses) : null};
+    });
+    const tb0 = tot.filter((r) => r.year === first);
+    const T = {county: '13-county region', b: sum(rows, 'b'), rc: sum(rows, 'rc')};
+    T.per = P.region ? T.b / P.region * 1000 : null; T.ch = pct(T.b, sum(tb0, 'businesses'));
+    rowsTable(tb, rows, (r) => [r.county, f('int', r.b), f('usdShort', r.rc), f('usd', r.b ? r.rc / r.b : null), f('dec1', r.per), f('spct', r.ch)], T);
+  });
+
+  /* ---------- 2. SBA-backed loans ---------- */
+  const sbaRows = () => { const d = get('sba_loans'); return d ? mine(d.loans) : null; };
+  const lastFY = () => { const d = get('sba_loans'); return d ? Math.max(...d.loans.map((r) => r.fy)) : null; };
+  dash.draw('sba-kpis', (box) => {
+    const L = sbaRows(); if (!L) return empty(box, 'sba_loans');
+    const fy = lastFY(), five = L.filter((r) => r.fy > fy - 5), one = L.filter((r) => r.fy === fy), prev = L.filter((r) => r.fy === fy - 1);
+    kpis(box, [
+      ['SBA loans, fiscal ' + fy, f('int', one.length), f('signed', one.length - prev.length) + ' vs. fiscal ' + (fy - 1)],
+      ['Loan dollars, fiscal ' + fy, f('usdShort', sum(one, 'amount')), 'Approved amount'],
+      ['Loans, past five fiscal years', f('int', five.length), f('usdShort', sum(five, 'amount')) + ' in total'],
+      ['Average loan, past five years', f('usd', five.length ? sum(five, 'amount') / five.length : null), 'Fiscal ' + (fy - 4) + ' to ' + fy],
+      ['Jobs supported, past five years', f('int', sum(five, 'jobs')), 'As reported on the loans']
+    ]);
+  });
+  dash.draw('sba-chart', (box) => {
+    const L = sbaRows(); if (!L) return empty(box, 'sba_loans');
+    const fy = lastFY(), rows = [];
+    for (let y = fy - 12; y <= fy; y++) {
+      const a = L.filter((r) => r.fy === y);
+      rows.push({year: y, label: 'FY' + String(y).slice(2), a7: a.filter((r) => r.program === '7(a)').length, a504: a.filter((r) => r.program === '504').length, note: 'Dollars: ' + f('usdShort', sum(a, 'amount') || 0)});
+    }
+    yearBars(box, rows, [{k: 'a7', label: '7(a) loans', color: 'var(--nova-orange)'}, {k: 'a504', label: '504 loans', color: 'var(--nova-deep)'}], 'int', 'SBA loans by fiscal year');
+  });
+  dash.draw('sba-industries', (box) => {
+    const L = sbaRows(); if (!L) return empty(box, 'sba_loans');
+    const fy = lastFY(), by = {};
+    L.filter((r) => r.fy > fy - 5 && r.industry).forEach((r) => { by[r.industry] = by[r.industry] || {n: 0, amt: 0}; by[r.industry].n++; by[r.industry].amt += r.amount || 0; });
+    bars(box, Object.keys(by).sort((a, b) => by[b].n - by[a].n || by[b].amt - by[a].amt).slice(0, 10).map((k) => ({label: k, value: by[k].n, text: by[k].n + ' (' + f('usdShort', by[k].amt) + ')'})), 'var(--nova-green)');
+  });
+  dash.draw('sba-lenders', (tb) => {
+    const L = sbaRows(); if (!L) return;
+    const fy = lastFY(), by = {};
+    L.filter((r) => r.fy > fy - 5 && r.lender).forEach((r) => { const k = r.lender; by[k] = by[k] || {n: 0, amt: 0, p: r.program}; by[k].n++; by[k].amt += r.amount || 0; });
+    const rows = Object.keys(by).sort((a, b) => by[b].n - by[a].n || by[b].amt - by[a].amt).slice(0, 10);
+    rowsTable(tb, rows.map((k) => ({lender: k, ...by[k]})), (r) => [r.lender, r.p === '504' ? '504' : '7(a)', f('int', r.n), f('usdShort', r.amt)]);
+  });
+  dash.draw('sba-rows', (tb) => {
+    const d = get('sba_loans'); if (!d) return;
+    const fy = lastFY(), P = pop();
+    const five = d.loans.filter((r) => r.fy > fy - 5);
+    const rows = NAMES.map(([fips, county]) => {
+      const a = five.filter((r) => r.fips === fips);
+      return {fips, county, n: a.length, amt: sum(a, 'amount') || 0, jobs: sum(a, 'jobs'), per: P[fips] ? a.length / P[fips] * 10000 : null};
+    });
+    const T = {county: '13-county region', n: five.length, amt: sum(five, 'amount'), jobs: sum(five, 'jobs')};
+    T.per = P.region ? T.n / P.region * 10000 : null;
+    rowsTable(tb, rows, (r) => [r.county, f('int', r.n), f('usdShort', r.amt), f('usd', r.n ? r.amt / r.n : null), f('int', r.jobs), f('dec1', r.per)], T);
+  });
+
+  /* ---------- 3. County economy (BEA) ---------- */
+  dash.draw('bea-kpis', (box) => {
+    const d = get('bea'); if (!d) return empty(box, 'bea');
+    const y = d.latest_year;
+    const at = (yr) => mine(d.years.filter((r) => r.year === yr));
+    const g = sum(at(y), 'gdp'), rg = sum(at(y), 'real_gdp'), rg1 = sum(at(y - 1), 'real_gdp'), rg5 = sum(at(y - 5), 'real_gdp');
+    const pi = sum(at(y), 'personal_income'), pp = sum(at(y), 'population');
+    const tn = d.years.find((r) => r.fips === '000' && r.year === y);
+    const pci = pp ? pi / pp : null;
+    kpis(box, [
+      ['Economic output (GDP), ' + y, f('usdShort', g), 'Current dollars'],
+      ['Real GDP growth, past year', f('spct', pct(rg, rg1)), 'After inflation, ' + (y - 1) + ' to ' + y],
+      ['Real GDP growth, five years', f('spct', pct(rg, rg5)), 'After inflation, since ' + (y - 5)],
+      ['Personal income per resident', f('usd', pci), tn && pci ? (pci / tn.per_capita_income * 100).toFixed(0) + '% of the Tennessee average (BEA measure)' : ''],
+      ['Total personal income', f('usdShort', pi), f('spct', pct(pi, sum(at(y - 1), 'personal_income'))) + ' vs. ' + (y - 1)]
+    ]);
+  });
+  dash.draw('bea-chart', (box) => {
+    const d = get('bea'); if (!d) return empty(box, 'bea');
+    const rows = [];
+    for (let y = d.latest_year - 10; y <= d.latest_year; y++) rows.push({year: y, gdp: sum(mine(d.years.filter((r) => r.year === y)), 'gdp')});
+    yearBars(box, rows, [{k: 'gdp', label: 'GDP, current dollars', color: 'var(--nova-deep)'}], 'usdShort', 'GDP by year');
+  });
+  dash.draw('bea-sectors', (box) => {
+    const d = get('bea'); if (!d) return empty(box, 'bea');
+    const rows = mine(d.gdp_by_industry).filter((r) => r.line !== 1);
+    const by = {}, withheld = {};
+    rows.forEach((r) => { if (r.gdp === null) withheld[r.sector] = true; else by[r.sector] = (by[r.sector] || 0) + r.gdp; });
+    const all = sum(mine(d.gdp_by_industry).filter((r) => r.line === 1), 'gdp');
+    bars(box, Object.keys(by).filter((k) => by[k] > 0).sort((a, b) => by[b] - by[a]).map((k) => ({label: k + (withheld[k] ? ' *' : ''), value: by[k], text: f('usdShort', by[k]) + (all ? ' (' + (by[k] / all * 100).toFixed(1) + '%)' : '')})), 'var(--nova-green)');
+  });
+  dash.draw('bea-rows', (tb) => {
+    const d = get('bea'); if (!d) return;
+    const y = d.latest_year;
+    const rows = d.years.filter((r) => r.year === y && r.fips !== '000').map((r) => {
+      const p1 = d.years.find((q) => q.fips === r.fips && q.year === y - 1), p5 = d.years.find((q) => q.fips === r.fips && q.year === y - 5);
+      return {fips: r.fips, county: r.county, gdp: r.gdp, g1: p1 ? pct(r.real_gdp, p1.real_gdp) : null, g5: p5 ? pct(r.real_gdp, p5.real_gdp) : null, pci: r.per_capita_income, pi: r.personal_income};
+    });
+    const tn = d.years.find((r) => r.fips === '000' && r.year === y);
+    const tn1 = d.years.find((r) => r.fips === '000' && r.year === y - 1), tn5 = d.years.find((r) => r.fips === '000' && r.year === y - 5);
+    const T = tn ? {county: 'Tennessee', gdp: tn.gdp, g1: pct(tn.real_gdp, tn1 && tn1.real_gdp), g5: pct(tn.real_gdp, tn5 && tn5.real_gdp), pci: tn.per_capita_income, pi: tn.personal_income} : null;
+    rowsTable(tb, rows, (r) => [r.county, f('usdShort', r.gdp), f('spct', r.g1), f('spct', r.g5), f('usd', r.pci), f('usdShort', r.pi)], T);
+  });
+
+  /* ---------- 4. Commuting (LEHD) ---------- */
+  const commute = () => { const d = get('commuting'); return d ? d.counties.find((c) => c.fips === (pick() || '000')) : null; };
+  dash.draw('commute-kpis', (box) => {
+    const c = commute(); if (!c) return empty(box, 'commuting');
+    const home = pick() ? 'their home county' : 'the region';
+    kpis(box, [
+      ['Jobs located here', f('int', c.jobs_here), 'Held by people living anywhere'],
+      ['Working residents', f('int', c.residents_working), 'Jobs held by people who live here'],
+      ['Residents who work in ' + home, f('pct', c.residents_working ? c.live_and_work / c.residents_working * 100 : null), f('int', c.live_and_work) + ' jobs'],
+      ['Commute out each day', f('int', c.commute_out), 'Residents working elsewhere'],
+      ['Commute in each day', f('int', c.commute_in), 'Workers living elsewhere']
+    ]);
+  });
+  const flowBars = (box, key, color) => {
+    const c = commute(); if (!c) return empty(box, 'commuting');
+    bars(box, c[key].slice(0, 8).map((r) => ({label: r.name.replace(', TN', ''), value: r.jobs, text: f('int', r.jobs), title: r.name + (r.in_region ? ' (in the NOVA region)' : '')})), color);
+  };
+  dash.draw('commute-out', (box) => flowBars(box, 'work_destinations', 'var(--nova-orange)'));
+  dash.draw('commute-in', (box) => flowBars(box, 'worker_origins', 'var(--nova-green)'));
+  dash.draw('commute-rows', (tb) => {
+    const d = get('commuting'); if (!d) return;
+    const rows = d.counties.filter((c) => c.fips !== '000');
+    const R = d.counties.find((c) => c.fips === '000');
+    const cells = (r) => [r.county, f('int', r.residents_working), f('int', r.jobs_here), f('pct', r.residents_working ? r.live_and_work / r.residents_working * 100 : null), f('int', r.commute_out), f('int', r.commute_in), f('signed', r.commute_in - r.commute_out)];
+    rowsTable(tb, rows, cells, R);
+  });
+
+  /* ---------- 5. Population change (Census estimates) ---------- */
+  dash.draw('pop-kpis', (box) => {
+    const d = get('popest'); if (!d) return empty(box, 'popest');
+    const v = d.vintage, R = mine(d.rows);
+    const at = (y) => R.filter((r) => r.year === y);
+    const p = sum(at(v), 'population'), p1 = sum(at(v - 1), 'population'), p0 = sum(at(2020), 'population');
+    const later = R.filter((r) => r.year > 2020);
+    const moved = sum(later, 'domestic_moves') + sum(later, 'international_moves');
+    const nat = sum(later, 'births') - sum(later, 'deaths');
+    kpis(box, [
+      ['Population, July ' + v, f('int', p), f('signed', p - p1) + ' in the past year'],
+      ['Growth since 2020', f('spct', pct(p, p0)), f('signed', p - p0) + ' residents'],
+      ['Net people moving in', f('signed', moved), 'July 2020 to July ' + v],
+      ['Births minus deaths', f('signed', nat), 'July 2020 to July ' + v]
+    ]);
+  });
+  dash.draw('pop-chart', (box) => {
+    const d = get('popest'); if (!d) return empty(box, 'popest');
+    const R = mine(d.rows), rows = [];
+    for (let y = 2021; y <= d.vintage; y++) {
+      const a = R.filter((r) => r.year === y);
+      rows.push({year: y, moves: sum(a, 'domestic_moves') + sum(a, 'international_moves'), natural: sum(a, 'births') - sum(a, 'deaths'), note: 'Total change: ' + f('signed', sum(a, 'change'))});
+    }
+    yearBars(box, rows, [{k: 'moves', label: 'Net moving in', color: 'var(--nova-orange)'}, {k: 'natural', label: 'Births minus deaths', color: 'var(--nova-deep)'}], 'signed', 'Population change by year and cause');
+  });
+  dash.draw('pop-rows', (tb) => {
+    const d = get('popest'); if (!d) return;
+    const v = d.vintage;
+    const row = (fips, county, R) => {
+      const at = (y) => sum(R.filter((r) => r.year === y), 'population');
+      const later = R.filter((r) => r.year > 2020);
+      return {fips, county, p0: at(2020), p: at(v), mv: sum(later, 'domestic_moves') + sum(later, 'international_moves'), nat: sum(later, 'births') - sum(later, 'deaths')};
+    };
+    const rows = NAMES.map(([fips, county]) => row(fips, county, d.rows.filter((r) => r.fips === fips)));
+    const T = row(null, '13-county region', d.rows.filter((r) => r.fips !== '000'));
+    rowsTable(tb, rows, (r) => [r.county, f('int', r.p0), f('int', r.p), f('signed', r.p - r.p0), f('spct', pct(r.p, r.p0)), f('signed', r.mv), f('signed', r.nat)], T);
+  });
+
+  /* ---------- 6. New homes (building permits) ---------- */
+  dash.draw('permit-kpis', (box) => {
+    const d = get('permits'); if (!d) return empty(box, 'permits');
+    const R = mine(d.rows), full = R.filter((r) => r.period === 'year');
+    const y = Math.max(...full.map((r) => r.year));
+    const at = (yr) => full.filter((r) => r.year === yr);
+    const u = sum(at(y), 'units'), u1 = sum(at(y - 1), 'units'), sf = sum(at(y), 'single_family');
+    const ytd = R.filter((r) => r.period !== 'year');
+    const P = popOf();
+    const items = [
+      ['New homes permitted, ' + y, f('int', u), f('spct', pct(u, u1)) + ' vs. ' + (y - 1)],
+      ['Single-family share', f('pct', u ? sf / u * 100 : null), f('int', sf) + ' single-family homes'],
+      ['Construction value, ' + y, f('usdShort', sum(at(y), 'value')), 'Permitted value'],
+      ['Per 1,000 residents', f('dec1', P && u ? u / P * 1000 : null), 'Homes permitted in ' + y]
+    ];
+    if (ytd.length) {
+      items.push([ytd[0].year + ' so far', f('int', sum(ytd, 'units')), 'January ' + ytd[0].period]);
+    }
+    kpis(box, items);
+  });
+  dash.draw('permit-chart', (box) => {
+    const d = get('permits'); if (!d) return empty(box, 'permits');
+    const R = mine(d.rows), years = [...new Set(R.map((r) => r.year))].sort();
+    yearBars(box, years.map((y) => {
+      const a = R.filter((r) => r.year === y);
+      const part = a[0] && a[0].period !== 'year';
+      return {year: y, label: part ? y + '*' : String(y), sf: sum(a, 'single_family'), mf: sum(a, 'multi_family'), note: part ? 'Partial year, ' + a[0].period : null};
+    }), [{k: 'sf', label: 'Single-family', color: 'var(--nova-green)'}, {k: 'mf', label: 'Apartments and multi-family', color: 'var(--nova-orange)'}], 'int', 'New housing units permitted by year');
+  });
+  dash.draw('permit-rows', (tb) => {
+    const d = get('permits'); if (!d) return;
+    const full = d.rows.filter((r) => r.period === 'year');
+    const y = Math.max(...full.map((r) => r.year)), P = pop();
+    const rows = full.filter((r) => r.year === y).map((r) => {
+      const five = full.filter((q) => q.fips === r.fips && q.year > y - 5);
+      return {fips: r.fips, county: r.county, u: r.units, sf: r.single_family, mf: r.multi_family, v: r.value, five: sum(five, 'units'), per: P[r.fips] ? r.units / P[r.fips] * 1000 : null};
+    });
+    const T = {county: '13-county region', u: sum(rows, 'u'), sf: sum(rows, 'sf'), mf: sum(rows, 'mf'), v: sum(rows, 'v'), five: sum(rows, 'five')};
+    T.per = P.region ? T.u / P.region * 1000 : null;
+    rowsTable(tb, rows, (r) => [r.county, f('int', r.u), f('int', r.sf), f('int', r.mf), f('usdShort', r.v), f('dec1', r.per), f('int', r.five)], T);
+  });
+
+  /* ---------- 7. Farms (USDA Census of Agriculture) ---------- */
+  const farmVal = (rows, item) => sum(rows.filter((r) => r.item === item), 'value');
+  dash.draw('farm-kpis', (box) => {
+    const d = get('farms'); if (!d) return empty(box, 'farms');
+    const R = mine(d.rows);
+    const farms = farmVal(R, 'farms'), sales = farmVal(R, 'sales');
+    const prod = R.filter((r) => r.item === 'producers'), age = R.filter((r) => r.item === 'producer_age');
+    let avgAge = null, w = 0, s = 0;
+    age.forEach((a) => { const p = prod.find((q) => q.fips === a.fips); if (a.value !== null && p && p.value) { s += a.value * p.value; w += p.value; } });
+    if (w) avgAge = s / w;
+    kpis(box, [
+      ['Farms, ' + d.year, f('int', farms), f('int', farmVal(R, 'acres')) + ' acres'],
+      ['Farm product sales', f('usdShort', sales), 'Crops ' + f('usdShort', farmVal(R, 'crop_sales')) + ', livestock ' + f('usdShort', farmVal(R, 'animal_sales'))],
+      ['Average sales per farm', f('usd', farms ? sales / farms : null), 'Most farms are small'],
+      ['Net cash farm income', f('usdShort', farmVal(R, 'net_cash_income')), 'All farms combined'],
+      ['Average producer age', avgAge ? avgAge.toFixed(1) + ' years' : '—', f('int', farmVal(R, 'producers')) + ' producers']
+    ]);
+  });
+  dash.draw('farm-products', (box) => {
+    const d = get('farms'); if (!d) return empty(box, 'farms');
+    const R = mine(d.rows).filter((r) => r.item === 'product');
+    const by = {}, wh = {};
+    R.forEach((r) => { if (r.value === null) { if (r.withheld) wh[r.product] = true; } else by[r.product] = (by[r.product] || 0) + r.value; });
+    const tot = Object.values(by).reduce((a, b) => a + b, 0);
+    bars(box, Object.keys(by).filter((k) => by[k] > 0).sort((a, b) => by[b] - by[a]).map((k) => ({label: k + (wh[k] ? ' *' : ''), value: by[k], text: f('usdShort', by[k]) + ' (' + (by[k] / tot * 100).toFixed(1) + '%)'})), 'var(--nova-green)');
+  });
+  dash.draw('farm-rows', (tb) => {
+    const d = get('farms'); if (!d) return;
+    const rows = NAMES.map(([fips, county]) => {
+      const R = d.rows.filter((r) => r.fips === fips);
+      const v = (k) => farmVal(R, k);
+      return {fips, county, farms: v('farms'), acres: v('acres'), sales: v('sales'), net: v('net_cash_income'), cattle: v('cattle'), direct: v('direct_sales')};
+    });
+    const T = {county: '13-county region'};
+    ['farms', 'acres', 'sales', 'net', 'cattle', 'direct'].forEach((k) => { T[k] = sum(rows, k); });
+    rowsTable(tb, rows, (r) => [r.county, f('int', r.farms), f('int', r.acres), f('usdShort', r.sales), f('usd', r.farms ? r.sales / r.farms : null), f('usdShort', r.net), f('int', r.cattle), f('usdShort', r.direct)], T);
+  });
+
+  /* ---------- 8. Home internet (Census ACS) ---------- */
+  const bb = () => {
+    const d = get('broadband'); if (!d) return null;
+    const rows = d.counties.slice(1).map((r) => ({fips: r[6], county: (r[0] || '').replace(' County, Tennessee', ''), hh: +r[1], pc: +r[2], bb: +r[3]}));
+    const one = (t) => (t && t[1] ? {hh: +t[1][1], pc: +t[1][2], bb: +t[1][3]} : null);
+    return {year: d.year, rows, tn: one(d.state), us: one(d.us)};
+  };
+  dash.draw('bb-kpis', (box) => {
+    const B = bb(); if (!B) return empty(box, 'broadband');
+    const R = mine(B.rows), hh = sum(R, 'hh'), b = sum(R, 'bb'), pc = sum(R, 'pc');
+    kpis(box, [
+      ['Households with broadband', f('pct', hh ? b / hh * 100 : null), 'Tennessee ' + f('pct', B.tn ? B.tn.bb / B.tn.hh * 100 : null) + ', U.S. ' + f('pct', B.us ? B.us.bb / B.us.hh * 100 : null)],
+      ['Households without broadband', f('int', hh - b), 'Any type: cable, fiber, DSL, satellite or a cell data plan'],
+      ['Households with a computer', f('pct', hh ? pc / hh * 100 : null), 'Desktop, laptop, tablet or smartphone'],
+      ['Total households', f('int', hh), 'Census ACS ' + (B.year - 4) + ' to ' + B.year]
+    ]);
+  });
+  dash.draw('bb-bars', (box) => {
+    const B = bb(); if (!B) return empty(box, 'broadband');
+    bars(box, B.rows.slice().sort((a, b) => b.bb / b.hh - a.bb / a.hh).map((r) => ({label: r.county, value: r.bb / r.hh * 100, text: f('pct', r.bb / r.hh * 100), fips: r.fips})), 'var(--nova-orange)');
+  });
+
+  /* Names for county lists, from the population estimates file. */
+  dash.onData(() => {
+    const d = get('popest');
+    if (d && !NAMES.length) d.rows.filter((r) => r.fips !== '000' && r.year === d.vintage).sort((a, b) => a.county.localeCompare(b.county)).forEach((r) => NAMES.push([r.fips, r.county]));
+  });
+
+  /* ---------- Focus cards that follow the county picker ---------- */
+  const SPACE = ['031', '051'];
+  dash.draw('focus-third', (box) => {
+    const p = pick();
+    const h = el('h3'), t = el('p');
+    if (!p || SPACE.includes(p)) {
+      h.textContent = 'Space and aerospace';
+      t.textContent = p ? 'Arnold Air Force Base (AEDC) sits in ' + (p === '031' ? 'Coffee and Franklin counties, next to Tullahoma' : 'Franklin and Coffee counties, next to Tullahoma') + ', with the UT Space Institute nearby'
+        : 'Home to Arnold Air Force Base (AEDC) and the UT Space Institute in the Tullahoma area';
+    } else {
+      const E = (get('tnecd_employers') || []).filter((r) => r.fips === p).sort((a, b) => a.rank - b.rank).slice(0, 2);
+      h.textContent = 'Largest employers';
+      if (E.length) {
+        t.append(...E.flatMap((e, i) => [i ? document.createTextNode(' and ') : document.createTextNode(''), el('b', null, e.employer), document.createTextNode(' (' + f('int', e.employees) + ')')]));
+        t.append(document.createTextNode(', from TNECD'));
+      } else t.textContent = '—';
+    }
+    box.replaceChildren(h, t);
+  });
+  dash.draw('focus-farms', (box) => {
+    const d = get('farms');
+    if (!d) { box.textContent = ''; return; }
+    const n = farmVal(mine(d.rows), 'farms');
+    box.textContent = n ? ', plus ' + f('int', n) + ' farms in the ' + d.year + ' Census of Agriculture' : '';
+  });
+})();

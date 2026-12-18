@@ -81,6 +81,8 @@
     {k: 'median_hh_income', label: 'Median household income', fmt: 'usd'},
     {k: 'per_capita_income', label: 'Income per person', fmt: 'usd'},
     {k: 'establishments', label: 'Private businesses with payroll', fmt: 'int'},
+    {k: 'self_employed', label: 'Self-employed residents', fmt: 'int'},
+    {k: 'self_emp_rate', label: 'Self-employment rate', fmt: 'pct'},
     {k: 'est_per_1k', label: 'Businesses per 1,000 residents', fmt: 'dec1'},
     {k: 'est_change_pct', label: 'Business growth, past year', fmt: 'spct'},
     {k: 'private_jobs', label: 'Private sector jobs', fmt: 'int'},
@@ -506,7 +508,7 @@
       th.title = 'Sort by ' + th.textContent.trim();
       const go = () => {
         const cur = table._sort;
-        const isText = i === 0 || /county|employer|city|industry|interstate|airport/i.test(th.textContent) && !/miles|minutes|rate|tax/i.test(th.textContent);
+        const isText = i === 0 || /county|employer|city|industry|interstate|airport|lender|program/i.test(th.textContent) && !/miles|minutes|rate|tax/i.test(th.textContent);
         const dir = cur && cur.col === i ? (cur.dir === 'desc' ? 'asc' : 'desc') : (isText ? 'asc' : 'desc');
         table._sort = {col: i, dir};
         ths.forEach((h) => { h.removeAttribute('aria-sort'); h.classList.remove('is-asc', 'is-desc'); });

@@ -29,7 +29,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="assets/d3.v7.9.2.min.js"></script>
-<link rel="stylesheet" href="assets/extras.css?v=20261218h">
+<link rel="stylesheet" href="assets/extras.css?v=20261218i">
 <style>
 :root{--color-fg:#1a1a1a;--color-fg-muted:#5d5d5d;--color-bg:#fafaf7;--color-panel:#ffffff;--color-border-line:#e4e2da;
 --font-anthropic-sans:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
@@ -169,6 +169,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .smtn-title{font-weight:700;font-size:var(--cds-font-size-title);margin:4px 0 8px;color:#fff}
 .smtn-lede{font-size:var(--cds-font-size-body);max-width:70ch;margin:0;line-height:1.55;color:var(--nova-cream);position:relative;z-index:1}
 .smtn-lede b{color:var(--nova-orange);font-weight:700}
+.smtn-lede b.smtn-lede-link{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .smtn-hero .smtn-controls{color:var(--nova-cream);position:relative;z-index:1}
 .smtn-hills{display:block;width:calc(100% + 2*var(--cds-pad-xl));margin:var(--cds-gap-md) calc(-1*var(--cds-pad-xl)) 0;height:auto}
 .smtn-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;margin-top:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
@@ -327,6 +328,30 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     <div class="smtn-appmap" data-draw="appmap"></div>
   </section>
 
+  <section class="smtn-sec smtn-card" id="self-employed" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>Self-employed businesses with no payroll<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
+    <p class="smtn-note">Businesses with no paid employees that file a federal tax return and earn at least $1,000 a year: sole owners, freelancers, contractors, side businesses and partnerships, from the Census Bureau's Nonemployer Statistics. <b>None of these are in the payroll business counts above</b>, so the two together give the full picture. Census publishes them about two years after the fact.</p>
+    <div class="smtn-grid smtn-dyn-kpis" data-draw="nes-kpis"></div>
+    <div class="smtn-two">
+      <div><h3 class="smtn-h3">Self-employed businesses by year</h3><div class="smtn-dyn-chart" data-draw="nes-chart"></div></div>
+      <div><h3 class="smtn-h3">By industry, latest year</h3><div class="smtn-bars" data-draw="nes-sectors"></div></div>
+    </div>
+    <h3 class="smtn-h3">By county, latest year</h3>
+    <div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Self-employed businesses</th><th>Total sales</th><th>Average sales</th><th>Per 1,000 residents</th><th>Change since 2018</th></tr></thead><tbody data-draw="nes-rows"></tbody></table></div>
+  </section>
+
+  <section class="smtn-sec smtn-card" id="sba-loans" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>SBA-backed small business loans<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
+    <p class="smtn-note">Loans approved under the U.S. Small Business Administration's 7(a) and 504 programs for projects located in each county, from SBA's public loan files. Federal fiscal years run October to September. 7(a) loans are made by banks with an SBA guarantee; 504 loans finance buildings and equipment through a Certified Development Company. Borrower names are public in SBA's files but are not shown here.</p>
+    <div class="smtn-grid smtn-dyn-kpis" data-draw="sba-kpis"></div>
+    <div class="smtn-two">
+      <div><h3 class="smtn-h3">Loans by fiscal year</h3><div class="smtn-dyn-chart" data-draw="sba-chart"></div></div>
+      <div><h3 class="smtn-h3">Top industries, past five fiscal years</h3><div class="smtn-bars" data-draw="sba-industries"></div></div>
+    </div>
+    <h3 class="smtn-h3">By county, past five fiscal years</h3><div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Loans</th><th>Loan dollars</th><th>Average loan</th><th>Jobs supported</th><th>Loans per 10,000 residents</th></tr></thead><tbody data-draw="sba-rows"></tbody></table></div>
+    <h3 class="smtn-h3">Most active lenders, past five fiscal years</h3><div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>Lender</th><th>Program</th><th>Loans</th><th>Loan dollars</th></tr></thead><tbody data-draw="sba-lenders"></tbody></table></div>
+  </section>
+
   <section id="focus" class="smtn-focus" aria-label="NOVA focus sectors">
     <div class="smtn-focus-card" id="focus-mfg">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#145233"/><path d="M10 50V30l12 8v-8l12 8v-8l12 8V18h8v32z" fill="#FCFBF0"/><rect x="46" y="12" width="8" height="6" fill="#FF8200"/><rect x="15" y="42" width="5" height="5" fill="#145233"/><rect x="27" y="42" width="5" height="5" fill="#145233"/><rect x="39" y="42" width="5" height="5" fill="#145233"/></svg>
@@ -334,11 +359,11 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     </div>
     <div class="smtn-focus-card" id="focus-ag">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1F7A3D"/><path d="M8 46c8-6 16-6 24 0s16 6 24 0v10H8z" fill="#145233"/><path d="M32 44V22" stroke="#FCFBF0" stroke-width="3" stroke-linecap="round"/><path d="M32 30c-8 0-12-5-12-11 7 0 12 4 12 11zM32 26c0-7 5-11 12-11 0 6-4 11-12 11z" fill="#FCFBF0"/><circle cx="50" cy="14" r="5" fill="#FF8200"/></svg>
-      <div><h3>Agriculture and agtech</h3><p><b data-draw="kpi" data-source="biz_industries" data-field="establishments" data-where="key=natural_resources" data-fmt="int">&mdash;</b> farm, forestry and mining businesses with payroll</p></div>
+      <div><h3>Agriculture and agtech</h3><p><b data-draw="kpi" data-source="biz_industries" data-field="establishments" data-where="key=natural_resources" data-fmt="int">&mdash;</b> farm, forestry and mining businesses with payroll<span data-draw="focus-farms"></span></p></div>
     </div>
     <div class="smtn-focus-card" id="focus-space">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#050505"/><circle cx="14" cy="14" r="1.5" fill="#FCFBF0"/><circle cx="50" cy="22" r="1.2" fill="#FCFBF0"/><circle cx="20" cy="48" r="1.2" fill="#FCFBF0"/><path d="M40 12c6 0 12 6 12 12L34 42l-12-12z" fill="#FCFBF0"/><circle cx="42" cy="22" r="4" fill="#050505"/><path d="M22 30l-8 2 6 6zM34 42l-2 8-6-6z" fill="#FF8200"/><path d="M24 40c-4 2-6 8-6 8s6-2 8-6z" fill="#FF8200"/></svg>
-      <div><h3>Space and aerospace</h3><p>Home to Arnold Air Force Base (AEDC) and the UT Space Institute in the Tullahoma area</p></div>
+      <div data-draw="focus-third"><h3>Space and aerospace</h3><p>Home to Arnold Air Force Base (AEDC) and the UT Space Institute in the Tullahoma area</p></div>
     </div>
   </section>
 
@@ -349,10 +374,10 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 
   <section class="smtn-sec smtn-card" id="biz-industries">
     <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Businesses by industry<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
-    <p class="smtn-note">Private-sector businesses, jobs and wages located in the selected area, latest quarter from BLS. Click a row to map that sector's business count by county. Government employers are not included. "Not disclosed" means BLS withholds the figure so individual employers can't be identified. An asterisk (*) marks a total that leaves out one or more counties whose figures BLS withholds.</p>
+    <p class="smtn-note">Private-sector businesses, jobs and wages located in the selected area, latest quarter from BLS. Click a row to map that sector's business count by county. Government employers (federal, state and local, including public schools and hospitals) are shown on their own line and are not in the private total. "Not disclosed" means BLS withholds the figure so individual employers can't be identified. An asterisk (*) marks a total that leaves out one or more counties whose figures BLS withholds.</p>
     <div class="smtn-tablewrap">
       <table class="smtn-table" data-source="biz_industries" data-row-key="industry">
-        <thead><tr><th data-field="industry">Industry</th><th data-field="establishments">Businesses</th><th data-field="employees">Employees</th><th data-field="wages">Wages, quarter</th><th data-field="avg_weekly_wage">Avg. yearly wage</th></tr></thead>
+        <thead><tr><th data-field="industry">Industry</th><th data-field="establishments">Businesses</th><th data-field="employees">Employees</th><th data-field="wages">Wages, quarter</th><th data-field="avg_yearly_wage">Avg. yearly wage</th></tr></thead>
         <tbody data-draw="bizrows"></tbody>
       </table>
     </div>
@@ -378,6 +403,18 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
         <tbody data-draw="climaterows"></tbody>
       </table>
     </div>
+  </section>
+
+  <section class="smtn-sec smtn-card" id="economy" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16V11M12 16V7M17 16v-3"/></svg>Economic output and income<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
+    <p class="smtn-note">Gross domestic product (the value of everything produced in the county) and personal income, from the U.S. Bureau of Economic Analysis. Growth is measured after inflation. Personal income includes wages, business income, investments and government payments such as Social Security.</p>
+    <div class="smtn-grid smtn-dyn-kpis" data-draw="bea-kpis"></div>
+    <div class="smtn-two">
+      <div><h3 class="smtn-h3">GDP by year</h3><div class="smtn-dyn-chart" data-draw="bea-chart"></div></div>
+      <div><h3 class="smtn-h3">GDP by industry, latest year</h3><div class="smtn-bars" data-draw="bea-sectors"></div><p class="smtn-note">* BEA withholds this industry for at least one county to protect individual businesses, so the total shown is incomplete.</p></div>
+    </div>
+    <h3 class="smtn-h3">By county, latest year</h3>
+    <div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>GDP</th><th>Real growth, 1 year</th><th>Real growth, 5 years</th><th>Income per resident</th><th>Total personal income</th></tr></thead><tbody data-draw="bea-rows"></tbody></table></div>
   </section>
 
   <section class="smtn-sec smtn-card" id="compare" data-embeddable>
@@ -451,6 +488,54 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     </div>
   </section>
 
+  <section class="smtn-sec smtn-card" id="commuting" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M5 17a2 2 0 1 0 4 0M15 17a2 2 0 1 0 4 0M3 13l2-6h14l2 6v4H3z"/></svg>Commuting: where people work and live<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
+    <p class="smtn-note">Where the people who live here work, and where the people who work here live, from the Census Bureau's LEHD Origin-Destination Employment Statistics (all jobs, including across state lines; Michigan is not in the latest file). These count jobs, not people, so someone with two jobs counts twice. Federal, military and self-employed jobs are not included.</p>
+    <div class="smtn-grid smtn-dyn-kpis" data-draw="commute-kpis"></div>
+    <div class="smtn-two">
+      <div><h3 class="smtn-h3">Where working residents go</h3><div class="smtn-bars" data-draw="commute-out"></div></div>
+      <div><h3 class="smtn-h3">Where the local workforce comes from</h3><div class="smtn-bars" data-draw="commute-in"></div></div>
+    </div>
+    <h3 class="smtn-h3">By county</h3>
+    <div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Working residents</th><th>Jobs located here</th><th>Work in home county</th><th>Commute out</th><th>Commute in</th><th>Net daily commuters</th></tr></thead><tbody data-draw="commute-rows"></tbody></table></div>
+  </section>
+
+  <section class="smtn-sec smtn-card" id="pop-change" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Population growth<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
+    <p class="smtn-note">Yearly population estimates as of July 1, from the Census Bureau's Population Estimates Program, and what drives the change: people moving in from other places (minus those leaving) and births minus deaths. 2020 is the starting point.</p>
+    <div class="smtn-grid smtn-dyn-kpis" data-draw="pop-kpis"></div>
+    <h3 class="smtn-h3">Population change by year</h3>
+    <div class="smtn-dyn-chart" data-draw="pop-chart"></div>
+    <h3 class="smtn-h3">By county</h3>
+    <div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>July 2020</th><th>Latest</th><th>Change</th><th>Change, percent</th><th>Net moving in</th><th>Births minus deaths</th></tr></thead><tbody data-draw="pop-rows"></tbody></table></div>
+  </section>
+
+  <section class="smtn-sec smtn-card" id="new-homes" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>New homes being built<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
+    <p class="smtn-note">New housing units authorized by building permits, from the Census Bureau's Building Permits Survey. Values are construction cost as reported on the permit. The current year (marked *) is partial. Only places that issue building permits are counted, so counties where few places require permits, such as Wayne, show far fewer homes than are actually built.</p>
+    <div class="smtn-grid smtn-dyn-kpis" data-draw="permit-kpis"></div>
+    <h3 class="smtn-h3">Housing units permitted by year</h3>
+    <div class="smtn-dyn-chart" data-draw="permit-chart"></div>
+    <h3 class="smtn-h3">By county, latest full year</h3>
+    <div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Homes permitted</th><th>Single-family</th><th>Multi-family</th><th>Construction value</th><th>Per 1,000 residents</th><th>Past five years</th></tr></thead><tbody data-draw="permit-rows"></tbody></table></div>
+  </section>
+
+  <section class="smtn-sec smtn-card" id="farms" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V10l5-4 5 4v11"/><path d="M15 21V8h4v13"/><path d="M8 21v-5h4v5"/></svg>Farms and agriculture<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
+    <p class="smtn-note">From the USDA Census of Agriculture, taken every five years (the next one covers 2027). A farm is any place that sold, or normally would sell, at least $1,000 of farm products in the year. Sales are before expenses.</p>
+    <div class="smtn-grid smtn-dyn-kpis" data-draw="farm-kpis"></div>
+    <h3 class="smtn-h3">Sales by product</h3><div class="smtn-bars" data-draw="farm-products"></div><p class="smtn-note">* USDA withholds this product for at least one county to protect individual farms, so the total shown is incomplete.</p>
+    <h3 class="smtn-h3">By county</h3><div class="smtn-tablewrap"><table class="smtn-table"><thead><tr><th>County</th><th>Farms</th><th>Acres</th><th>Sales</th><th>Sales per farm</th><th>Net cash income</th><th>Cattle</th><th>Direct-to-consumer sales</th></tr></thead><tbody data-draw="farm-rows"></tbody></table></div>
+  </section>
+
+  <section class="smtn-sec smtn-card" id="internet" data-embeddable>
+    <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/></svg>Home internet<span class="smtn-where" data-draw="where" data-mode="compare"></span></h2>
+    <p class="smtn-note">Households that pay for any broadband internet service, from Census ACS five-year estimates. This measures who subscribes, not where service is available; the FCC's National Broadband Map covers availability address by address.</p>
+    <div class="smtn-grid smtn-dyn-kpis" data-draw="bb-kpis"></div>
+    <h3 class="smtn-h3">Share of households with broadband, by county</h3>
+    <div class="smtn-bars" data-draw="bb-bars"></div>
+  </section>
+
   <section class="smtn-sec smtn-card" id="app-types" data-embeddable>
     <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>What kinds of businesses are starting? Tennessee and U.S.</h2>
     <p class="smtn-note">Census doesn't break new business applications down by type or industry for individual counties, so this section gives statewide and national context. Corporations here are applications filed by C or S corporations. Most LLCs and sole owners fall in the rest. "Likely to hire" marks applications Census judges likely to become employers. Full calendar years, from the Census Bureau's Business Formation Statistics.</p>
@@ -490,7 +575,16 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
       <li>Net new businesses compares the latest quarter with the same quarter a year earlier. It is openings minus closings, not a count of startups.</li>
       <li>Census figures are 5-year American Community Survey estimates (2020 to 2024) and carry margins of error, which are widest in the smallest counties. Self-employed means residents working in their own unincorporated business.</li>
       <li>Regional median household income and median home value are weighted averages of county medians, not true regional medians. Total personal income is income per capita times population.</li>
-      <li>Not yet included: commuter flows (Census LEHD), venture deals (PitchBook), job postings and skills (Lightcast).</li>
+      <li>Government jobs on the Businesses by industry table come from the same BLS QCEW file (federal, state and local ownership), latest quarter.</li>
+      <li>Self-employed businesses come from Census Nonemployer Statistics (county files, 2018 to latest). Receipts are in dollars.</li>
+      <li>SBA loans come from SBA's 7(a) and 504 FOIA loan files on data.sba.gov, matched to counties by the project county SBA records. Amounts are gross approved amounts. The files are refreshed quarterly; borrower names are left out.</li>
+      <li>GDP and personal income come from BEA's county tables CAGDP1, CAGDP2 and CAINC1. Real growth uses chained 2017 dollars. BEA's personal income per resident runs higher than Census income per person because it also counts employer benefits, investment income and government payments.</li>
+      <li>Commuting comes from Census LEHD LODES 8 origin-destination files, all jobs, using Tennessee's file plus every other state's cross-border file (Michigan has no file for the latest year).</li>
+      <li>Population change comes from the Census Bureau's county population estimates (latest vintage). 2020 is a partial year (April to July) and is used only as the starting point.</li>
+      <li>New homes come from the Census Building Permits Survey county annual files, plus the latest year-to-date file for the current year.</li>
+      <li>Farm figures come from the USDA NASS 2022 Census of Agriculture bulk file. "(D)" values withheld by USDA are left out of the totals.</li>
+      <li>Home internet comes from Census ACS table DP02 (households with a computer and with a broadband subscription).</li>
+      <li>Not yet included: venture deals (PitchBook), job postings and skills (Lightcast).</li>
       <li>New business applications come from the Census Bureau's Business Formation Statistics, county file released June 2026. Census adds small random noise to county figures to protect privacy, so the smallest counties' yearly numbers can be off by a few.</li>
       <li>Top employers and the county business climate table come from TNECD county profiles (tnecd.com/counties), copied in December 2026. Employer headcounts are TNECD's estimates and include public employers. These figures are updated by hand when TNECD revises its profiles. Some counties list fewer than 10 employers.</li>
       <li>Labor force and unemployment come from BLS Local Area Unemployment Statistics, latest month, preliminary.</li>
@@ -583,16 +677,16 @@ const smtnQcewLoader = ({answer}) => {
   const rows = [];
   for (const s of series) {
     const id = String(s.seriesID);
-    const fips = id.slice(5, 8), dtype = id.charAt(8), ind = id.slice(11);
+    const fips = id.slice(5, 8), dtype = id.charAt(8), own = id.charAt(10), ind = id.slice(11);
     for (const d of (s.data || [])) {
       const hidden = d.value === '-' || d.value === '' || d.value === undefined;
       const scale = dtype === '3' ? 1000 : 1;
-      rows.push({county: NAMES[fips] || fips, fips, measure: TYPE[dtype] || dtype, sector: SECT[ind] || ind, year: Number(d.year), period: d.period, period_name: d.periodName + ' ' + d.year, value: hidden ? null : Number(d.value) * scale, hidden});
+      rows.push({county: NAMES[fips] || fips, fips, measure: TYPE[dtype] || dtype, sector: own === '5' ? (SECT[ind] || ind) : 'government', owner: own, year: Number(d.year), period: d.period, period_name: d.periodName + ' ' + d.year, value: hidden ? null : Number(d.value) * scale, hidden});
     }
   }
   return {data: rows, columns: ['county', 'fips', 'measure', 'sector', 'year', 'period', 'period_name', 'value', 'hidden'], truncated: false};
 };
-['qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8'].forEach((id) => dash.loader(id, {description: 'Turns the BLS series list into one row per county, measure (employees, establishments or wages), industry sector and period. BLS reports wages in thousands of dollars, so wages are multiplied by 1,000 to give dollars. Values BLS does not disclose become empty.', fn: smtnQcewLoader}));
+['qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'qcew_gov_1', 'qcew_gov_2', 'qcew_gov_3'].forEach((id) => dash.loader(id, {description: 'Turns the BLS series list into one row per county, measure (employees, establishments or wages), industry sector and period. BLS reports wages in thousands of dollars, so wages are multiplied by 1,000 to give dollars. Values BLS does not disclose become empty.', fn: smtnQcewLoader}));
 
 dash.calc('region', {inputs: ['acs_profile', 'laus'], title: 'Selected area totals', description: 'Sums the selected counties. Medians are weighted averages of county medians; unemployment rate is total unemployed over total labor force.', fn: (profile, laus) => {
   const pick = (dash.params().county || '');
@@ -663,7 +757,7 @@ dash.calc('business', {inputs: ['qcew_trend', 'acs_profile'], title: 'Business a
   }];
 }});
 
-dash.calc('biz_industries', {inputs: ['qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8'], title: 'Businesses by industry, selected area', description: 'Private establishments, jobs and quarterly wages by industry sector, summed over the selected counties for the latest period. Hidden (not disclosed) county values are left out. Average weekly wage is wages over jobs over 13 weeks, using counties where both are shown. The first row totals the sectors.', fn: (p1, p2, p3, p4, p5, p6, p7, p8) => {
+dash.calc('biz_industries', {inputs: ['qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8'], title: 'Businesses by industry, selected area', description: 'Private establishments, jobs and quarterly wages by industry sector, summed over the selected counties for the latest period. Hidden (not disclosed) county values are left out. Average yearly wage is quarterly wages divided by jobs, times four, using counties where both are shown. The first row totals the sectors.', fn: (p1, p2, p3, p4, p5, p6, p7, p8) => {
   const pick = (dash.params().county || '');
   const all = [].concat(p1, p2, p3, p4, p5, p6, p7, p8).filter((r) => !pick || r.fips === pick);
   const LABELS = {natural_resources: 'Agriculture, forestry and mining', construction: 'Construction', manufacturing: 'Manufacturing', trade_transport: 'Trade, transportation and utilities', information: 'Information', financial: 'Finance, insurance and real estate', professional_business: 'Professional and business services', education_health: 'Education and health services', leisure_hospitality: 'Leisure and hospitality', other_services: 'Other services'};
@@ -680,13 +774,32 @@ dash.calc('biz_industries', {inputs: ['qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 
     });
     const out = (m) => (S[m][1] ? S[m][0] : null);
     const part = (m) => S[m][1] > 0 && S[m][2] > 0;
-    return {key: k, industry: LABELS[k], establishments: out('establishments'), employees: out('employees'), wages: out('wages'), avg_weekly_wage: both ? Math.round(bothWag / both * 4) : null, est_partial: part('establishments'), emp_partial: part('employees'), wag_partial: part('wages'), hidden_cells: hidden};
+    return {key: k, industry: LABELS[k], establishments: out('establishments'), employees: out('employees'), wages: out('wages'), avg_yearly_wage: both ? Math.round(bothWag / both * 4) : null, est_partial: part('establishments'), emp_partial: part('employees'), wag_partial: part('wages'), hidden_cells: hidden};
   }).sort((a, b) => (b.employees ?? -1) - (a.employees ?? -1));
   const anyHidden = (m, pm) => rows.some((r) => r[m] === null || r[pm]);
-  const tot = {key: 'all', industry: 'Total, sectors shown', establishments: d3.sum(rows, (r) => r.establishments), employees: d3.sum(rows, (r) => r.employees), wages: d3.sum(rows, (r) => r.wages), avg_weekly_wage: null, est_partial: anyHidden('establishments', 'est_partial'), emp_partial: anyHidden('employees', 'emp_partial'), wag_partial: anyHidden('wages', 'wag_partial'), hidden_cells: d3.sum(rows, (r) => r.hidden_cells)};
-  const bw = rows.filter((r) => r.avg_weekly_wage !== null);
+  const tot = {key: 'all', industry: 'Total, private sectors shown', establishments: d3.sum(rows, (r) => r.establishments), employees: d3.sum(rows, (r) => r.employees), wages: d3.sum(rows, (r) => r.wages), avg_yearly_wage: null, est_partial: anyHidden('establishments', 'est_partial'), emp_partial: anyHidden('employees', 'emp_partial'), wag_partial: anyHidden('wages', 'wag_partial'), hidden_cells: d3.sum(rows, (r) => r.hidden_cells)};
+  const bw = rows.filter((r) => r.avg_yearly_wage !== null);
   const bwEmp = d3.sum(bw, (r) => r.employees);
-  tot.avg_weekly_wage = bwEmp ? Math.round(d3.sum(bw, (r) => r.avg_weekly_wage * r.employees) / bwEmp) : null;
+  tot.avg_yearly_wage = bwEmp ? Math.round(d3.sum(bw, (r) => r.avg_yearly_wage * r.employees) / bwEmp) : null;
+  /* Government employers (federal, state and local, including public schools and hospitals), shown as their own line. */
+  const G = (dash.data('qcew_gov_1').data || []).concat(dash.data('qcew_gov_2').data || [], dash.data('qcew_gov_3').data || []).filter((r) => r && (!pick || r.fips === pick));
+  if (G.length) {
+    const gs = {establishments: [0, 0, 0], employees: [0, 0, 0], wages: [0, 0, 0]};
+    let both = 0, bothWag = 0;
+    Array.from(new Set(G.map((x) => x.fips))).forEach((fp) => {
+      const v = {};
+      Object.keys(gs).forEach((m) => {
+        const cells = G.filter((x) => x.fips === fp && x.measure === m);
+        const shown = cells.filter((x) => x.value !== null);
+        v[m] = shown.length === cells.length && cells.length ? d3.sum(shown, (x) => x.value) : null;
+        gs[m][0] += d3.sum(shown, (x) => x.value); if (shown.length) gs[m][1]++; if (shown.length < cells.length) gs[m][2]++;
+      });
+      if (v.employees !== null && v.wages !== null) { both += v.employees; bothWag += v.wages; }
+    });
+    const out = (m) => (gs[m][1] ? gs[m][0] : null);
+    const part = (m) => gs[m][1] > 0 && gs[m][2] > 0;
+    rows.push({key: 'government', industry: 'Government: federal, state and local', establishments: out('establishments'), employees: out('employees'), wages: out('wages'), avg_yearly_wage: both ? Math.round(bothWag / both * 4) : null, est_partial: part('establishments'), emp_partial: part('employees'), wag_partial: part('wages'), is_gov: true});
+  }
   return [tot].concat(rows);
 }});
 
@@ -919,13 +1032,13 @@ dash.draw('bizrows', (tb) => {
     const tr = document.createElement('tr');
     tr.dataset.key = d.industry;
     const mk = d.key === 'all' ? 'establishments' : 'biz_' + d.key;
-    tr.className = 'is-click' + (d.key === 'all' ? ' is-total' : '') + (window.smtnMapMetric === mk ? ' is-active' : '');
+    tr.className = (d.is_gov ? 'is-gov' : 'is-click') + (d.key === 'all' ? ' is-total' : '') + (window.smtnMapMetric === mk ? ' is-active' : '');
     tr.tabIndex = 0;
-    tr.title = 'Map ' + d.industry.toLowerCase() + ' businesses by county';
+    tr.title = d.is_gov ? 'Public employers: not included in the private total above' : 'Map ' + d.industry.toLowerCase() + ' businesses by county';
     tr.onclick = () => window.smtnSetMetric(mk);
     tr.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.smtnSetMetric(mk); } };
     const cell = (kind, v, partial) => (v === null || v === undefined ? 'Not disclosed' : f(kind, v) + (partial ? '*' : ''));
-    [d.industry, cell('int', d.establishments, d.est_partial), cell('int', d.employees, d.emp_partial), cell('usdShort', d.wages, d.wag_partial), d.avg_weekly_wage === null ? '—' : f('usd', d.avg_weekly_wage)].forEach((t) => {
+    [d.industry, cell('int', d.establishments, d.est_partial), cell('int', d.employees, d.emp_partial), cell('usdShort', d.wages, d.wag_partial), d.avg_yearly_wage === null ? '—' : f('usd', d.avg_yearly_wage)].forEach((t) => {
       const td = document.createElement('td');
       td.textContent = t;
       tr.appendChild(td);
@@ -979,6 +1092,16 @@ document.querySelectorAll('.smtn-k-val[data-source="region"], .smtn-k-val[data-s
   box.addEventListener('click', () => window.smtnSetMetric(key));
   box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.smtnSetMetric(key); } });
   window.smtnFieldBoxes.push({key, box});
+});
+/* Numbers in the banner sentence also map their measure by county. */
+document.querySelectorAll('.smtn-lede b[data-field]').forEach((b) => {
+  const key = b.getAttribute('data-field');
+  if (!window.smtnMetrics[key]) return;
+  b.classList.add('is-click', 'smtn-lede-link');
+  b.tabIndex = 0;
+  b.title = 'Show ' + window.smtnMetrics[key].label.toLowerCase() + ' by county on the map';
+  b.addEventListener('click', () => window.smtnSetMetric(key));
+  b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.smtnSetMetric(key); } });
 });
 
 dash.draw('mapmetric', (sel) => {
@@ -1195,7 +1318,15 @@ dash.draw('asof-list', (el) => {
     ['Businesses, jobs and wages', 'BLS, quarterly', one('business', 'est_period')],
     ['Population, income and education', 'Census ACS, yearly', acs ? (acs - 4) + ' to ' + acs : null],
     ['New business applications', 'Census BFS, yearly', bfsYear ? String(bfsYear) : null],
-    ['Top employers and county climate', 'TNECD county profiles', 'December 2026']
+    ['Top employers and county climate', 'TNECD county profiles', 'December 2026'],
+    ['Self-employed businesses', 'Census Nonemployer Statistics, yearly', (() => { const d = dash.data('nes'); return d.status === 'ok' && d.data.length ? String(d3.max(d.data, (r) => r.year)) : null; })()],
+    ['SBA 7(a) and 504 loans', 'SBA FOIA files, quarterly', (() => { const d = dash.data('sba_loans'); return d.status === 'ok' && d.data.asof ? 'through ' + new Date(2000 + +d.data.asof.slice(0, 2), +d.data.asof.slice(2, 4) - 1, 1).toLocaleString('en-US', {month: 'long', year: 'numeric'}) : null; })()],
+    ['GDP and personal income', 'BEA, yearly', (() => { const d = dash.data('bea'); return d.status === 'ok' ? String(d.data.latest_year) : null; })()],
+    ['Commuting', 'Census LEHD, yearly', (() => { const d = dash.data('commuting'); return d.status === 'ok' ? String(d.data.year) : null; })()],
+    ['Population change', 'Census estimates, yearly', (() => { const d = dash.data('popest'); return d.status === 'ok' ? 'July ' + d.data.vintage : null; })()],
+    ['New homes', 'Census building permits, monthly', (() => { const d = dash.data('permits'); if (d.status !== 'ok') return null; const r = d.data.rows[d.data.rows.length - 1]; return r.period === 'year' ? String(r.year) : r.year + ', ' + r.period; })()],
+    ['Farms', 'USDA Census of Agriculture, every five years', (() => { const d = dash.data('farms'); return d.status === 'ok' ? String(d.data.year) : null; })()],
+    ['Home internet', 'Census ACS, yearly', (() => { const d = dash.data('broadband'); return d.status === 'ok' ? (d.data.year - 4) + ' to ' + d.data.year : null; })()]
   ];
   el.replaceChildren(...items.map(([what, src, when]) => {
     const li = document.createElement('li');
@@ -1259,9 +1390,10 @@ dash.draw('appchart', (el) => {
   el.replaceChildren(svg.node(), tip);
 });
 </script>
-<script src="assets/extras.js?v=20261218h"></script>
+<script src="assets/extras.js?v=20261218i"></script>
+<script src="assets/more.js?v=20261218i"></script>
 <script>
-dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bfs_apps', 'manifest', 'laus_history', 'qcew_history', 'bfs_tn_types', 'bfs_us_industry']);
+dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bfs_apps', 'manifest', 'laus_history', 'qcew_history', 'bfs_tn_types', 'bfs_us_industry', 'nes', 'sba_loans', 'bea', 'commuting', 'popest', 'permits', 'farms', 'broadband', 'qcew_gov_1', 'qcew_gov_2', 'qcew_gov_3']);
 </script>
 </body>
 </html>

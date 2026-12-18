@@ -73,3 +73,6 @@
 .smtn-table th.smtn-sortable::after{content:"\2195";margin-left:4px;opacity:.35;font-size:11px}
 .smtn-table th.is-desc::after{content:"\2193";opacity:1;color:#FF8200}
 .smtn-table th.is-asc::after{content:"\2191";opacity:1;color:#FF8200}
+.smtn-sec .smtn-legend + h3,.smtn-sec .smtn-two + h3,.smtn-sec .smtn-dyn-chart + h3,.smtn-sec .smtn-tablewrap + h3{margin-top:var(--cds-gap-lg,20px)}
+.smtn-sec .smtn-two{margin-bottom:var(--cds-gap-md,12px)}
+.smtn-table tr.is-gov td{border-top:2px solid var(--nova-green);font-style:italic}

@@ -39,6 +39,15 @@ You can also embed the page inside a WordPress page with an iframe.
 - Businesses, jobs and wages (BLS QCEW): quarterly, about five to six months after each quarter
 - Population, income, education, self-employment (Census ACS 5-year): yearly, usually in December
 - New business applications (Census Business Formation Statistics): yearly; the latest release covers 2025
+- Government jobs (BLS QCEW, federal, state and local): quarterly
+- Self-employed businesses (Census Nonemployer Statistics): yearly, about two years behind
+- SBA 7(a) and 504 loans (data.sba.gov FOIA files): quarterly; the 500 MB files are only downloaded when SBA posts a new quarter
+- GDP and personal income (BEA county tables): yearly, usually in December
+- Commuting (Census LEHD LODES): yearly
+- Population estimates (Census): yearly, usually in March
+- Building permits (Census Building Permits Survey): monthly year-to-date, final yearly
+- Farms (USDA Census of Agriculture): every five years; only downloaded when a new census is published
+- Home internet (Census ACS): yearly
 - Top employers and county business climate (TNECD county profiles): copied by hand in December 2026. To refresh, edit `data/tnecd_employers.json` and `data/tnecd_facts.json` from https://tnecd.com/county-profiles/
 
 If a source fails during an update, the previous file is kept and the failure is listed in `data/manifest.json`.
