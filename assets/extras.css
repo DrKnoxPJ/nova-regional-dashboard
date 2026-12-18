@@ -62,8 +62,8 @@
 .smtn-profile-fig{margin:0}.smtn-profile-fig figcaption{margin-top:4px;font-size:11px}.smtn-profile-fig figcaption a{color:inherit}
 @media (max-width:560px){.smtn-hero-credit{top:auto;bottom:6px;left:12px;right:12px;font-size:10px}}
 
-.smtn-hero-county{position:absolute;right:28px;top:50%;transform:translateY(-60%);z-index:2;text-align:right;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 2px #000;display:flex;flex-direction:column;gap:2px;max-width:45%}
+.smtn-hero-county{position:absolute;right:28px;bottom:22px;z-index:2;text-align:right;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 2px #000;display:flex;flex-direction:column;gap:2px;max-width:45%}
 .smtn-hero-county b{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:800;font-size:clamp(28px,4.2vw,52px);line-height:1.05;letter-spacing:-.01em}
-.smtn-hero-county span{font-size:15px;color:#FF8200;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.smtn-hero-county span{font-size:15px;color:#fff;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .smtn-hero.has-photo{min-height:430px}
-@media (max-width:760px){.smtn-hero-county{top:14px;left:16px;right:16px;transform:none;max-width:none;text-align:left;flex-direction:row;align-items:baseline;gap:8px;flex-wrap:wrap}.smtn-hero-county b{font-size:24px}.smtn-hero-county span{font-size:11px}.smtn-hero.has-photo{min-height:0;padding-top:84px}.smtn-hero.has-photo .smtn-hero-photo::before{background:linear-gradient(180deg,rgba(5,5,5,.55),rgba(5,5,5,.8))}}
+@media (max-width:760px){.smtn-hero-county{bottom:38px;right:16px;left:auto;max-width:70%}.smtn-hero-county b{font-size:24px}.smtn-hero-county span{font-size:11px}.smtn-hero.has-photo{min-height:0;padding-bottom:70px}.smtn-hero.has-photo .smtn-hero-photo::before{background:linear-gradient(180deg,rgba(5,5,5,.55),rgba(5,5,5,.8))}}
