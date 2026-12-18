@@ -47,3 +47,4 @@
   body.print-profile #profile{border:0;box-shadow:none}
   body.print-profile .smtn-profile-btns,body.print-profile .smtn-profile-empty{display:none!important}
 }
+.smtn-h3{font-size:14px;margin:4px 0 8px}

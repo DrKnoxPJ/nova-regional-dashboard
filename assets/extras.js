@@ -307,3 +307,67 @@
     }, 700);
   });
 })();
+
+/* ---------- Tennessee applications by type, U.S. by industry ---------- */
+(function () {
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const SERIES = [
+    {k: 'total', label: 'All applications', color: 'var(--nova-deep)'},
+    {k: 'likely_employers', label: 'Likely to hire employees', color: 'var(--nova-orange)'},
+    {k: 'corporations', label: 'Filed as corporations', color: '#050505'}
+  ];
+  dash.draw('tntypes', (box) => {
+    const d = dash.data('bfs_tn_types');
+    const rows = d.status === 'ok' && Array.isArray(d.data) ? d.data : [];
+    if (!rows.length) { box.replaceChildren(el('div', 'smtn-note', d.status === 'error' ? 'This chart could not load.' : '—')); return; }
+    const W = Math.max(280, box.clientWidth || 600), H = 260, m = {t: 10, r: 10, b: 26, l: 56};
+    const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.year)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.total)]).nice().range([H - m.b, m.t]);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Tennessee new business applications by type, by year');
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 520 ? 5 : 10).tickFormat(d3.format('d')).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(',')).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove()).call((g) => g.selectAll('.tick line').attr('stroke-opacity', 0.6));
+    SERIES.forEach((s) => {
+      svg.append('path').datum(rows.filter((r) => r[s.k] != null)).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', 2.2)
+        .attr('d', d3.line().x((r) => x(r.year)).y((r) => y(r[s.k])));
+    });
+    const tip = el('div', 'smtn-tip'); tip.hidden = true;
+    const guide = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', '#999').attr('stroke-dasharray', '3,3').style('display', 'none');
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('mousemove', (ev) => {
+        const [mx] = d3.pointer(ev);
+        const yr = Math.round(x.invert(mx)); const r = rows.find((q) => q.year === yr); if (!r) return;
+        guide.attr('x1', x(yr)).attr('x2', x(yr)).style('display', null);
+        tip.replaceChildren(el('b', null, String(yr)), ...SERIES.map((s) => el('div', null, `${s.label}: ${d3.format(',')(r[s.k])}`)));
+        tip.hidden = false;
+        const [px, py] = d3.pointer(ev, box);
+        tip.style.left = Math.max(0, Math.min(px + 12, box.clientWidth - tip.offsetWidth)) + 'px';
+        tip.style.top = Math.max(0, py - 70) + 'px';
+      })
+      .on('mouseleave', () => { tip.hidden = true; guide.style('display', 'none'); });
+    const lg = el('div', 'smtn-legend');
+    SERIES.forEach((s) => { const sw = el('span', 'smtn-sw'); sw.style.background = s.color; lg.append(sw, document.createTextNode(s.label + ' ')); });
+    box.replaceChildren(svg.node(), tip, lg);
+  });
+  dash.calc('tn_types_latest', {inputs: ['bfs_tn_types'], fn: (rows) => {
+    const r = rows[rows.length - 1], p = rows[rows.length - 2];
+    if (!r) return [];
+    return [{year: String(r.year), total: r.total, total_change: p ? Math.round((r.total - p.total) / p.total * 1000) / 10 : null,
+      employer_share: Math.round(r.likely_employers / r.total * 1000) / 10, corp_share: Math.round(r.corporations / r.total * 1000) / 10}];
+  }});
+  dash.draw('usind', (box) => {
+    const d = dash.data('bfs_us_industry');
+    const rows = d.status === 'ok' && Array.isArray(d.data) ? d.data.filter((r) => r.applications != null) : [];
+    if (!rows.length) { box.replaceChildren(el('div', 'smtn-note', '—')); return; }
+    const total = d3.sum(rows, (r) => r.applications);
+    const sorted = rows.slice().sort((a, b) => b.applications - a.applications);
+    const max = sorted[0].applications;
+    box.replaceChildren(...sorted.map((r) => {
+      const row = el('div', 'smtn-bar-row');
+      const lab = el('span', 'smtn-bar-label', r.sector); lab.title = r.sector;
+      const tr = el('div', 'smtn-bar-track'); const f = el('div', 'smtn-bar-fill'); f.style.width = (r.applications / max * 100) + '%'; f.style.background = 'var(--nova-green)'; tr.append(f);
+      row.append(lab, tr, el('span', 'smtn-bar-val', `${(r.applications / total * 100).toFixed(1)}%`));
+      row.title = `${r.sector}: ${d3.format(',')(r.applications)} applications in ${r.year}`;
+      return row;
+    }));
+  });
+})();

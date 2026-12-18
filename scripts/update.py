@@ -178,6 +178,43 @@ def bfs():
     return rows
 
 
+BFS_MONTHLY_URL = "https://www.census.gov/econ/bfs/csv/bfs_monthly.csv"
+SECTOR_NAMES = {"NAICS11": "Agriculture, forestry, fishing", "NAICS21": "Mining, oil and gas", "NAICS22": "Utilities",
+                "NAICS23": "Construction", "NAICSMNF": "Manufacturing", "NAICS42": "Wholesale trade", "NAICSRET": "Retail trade",
+                "NAICSTW": "Transportation and warehousing", "NAICS51": "Information", "NAICS52": "Finance and insurance",
+                "NAICS53": "Real estate", "NAICS54": "Professional and technical services", "NAICS55": "Management of companies",
+                "NAICS56": "Administrative and support services", "NAICS61": "Educational services",
+                "NAICS62": "Health care and social assistance", "NAICS71": "Arts and recreation",
+                "NAICS72": "Accommodation and food services", "NAICS81": "Other services", "NONAICS": "Industry not given"}
+
+
+def bfs_state():
+    """Tennessee applications by type and U.S. applications by industry, full calendar years, not seasonally adjusted."""
+    req = urllib.request.Request(BFS_MONTHLY_URL, headers={"User-Agent": "Mozilla/5.0 (nova-regional-dashboard)"})
+    with urllib.request.urlopen(req, timeout=300) as r:
+        recs = list(csv.DictReader(io.StringIO(r.read().decode())))
+    months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+
+    def annual(geo, naics, series):
+        out = {}
+        for x in recs:
+            if x["sa"] == "U" and x["geo"] == geo and x["naics_sector"] == naics and x["series"] == series:
+                vals = [x[m] for m in months]
+                if all(v not in ("", None) for v in vals):
+                    out[int(x["year"])] = sum(int(float(v)) for v in vals)
+        return out
+
+    tot, hba, wba, cba = (annual("TN", "TOTAL", s) for s in ("BA_BA", "BA_HBA", "BA_WBA", "BA_CBA"))
+    tn = [{"year": y, "total": tot[y], "likely_employers": hba.get(y), "planned_wages": wba.get(y), "corporations": cba.get(y)}
+          for y in sorted(tot)]
+    last = max(tot)
+    us = [{"year": last, "sector": name, "applications": annual("US", code, "BA_BA").get(last)}
+          for code, name in SECTOR_NAMES.items()]
+    if not tn or not any(r["applications"] for r in us):
+        raise RuntimeError("BFS monthly file had no Tennessee or industry rows")
+    return tn, us
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     errors = []
@@ -237,11 +274,19 @@ def main():
     except Exception as e:
         errors.append(f"BFS: {scrub(e)}")
 
+    # Census BFS: Tennessee applications by type, U.S. by industry
+    try:
+        tn, us = bfs_state()
+        write("bfs_tn_types", tn)
+        write("bfs_us_industry", us)
+    except Exception as e:
+        errors.append(f"BFS state: {scrub(e)}")
+
     write("manifest", {"updated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"),
                        "acs_year": acs_year, "errors": errors})
     if errors:
         print("Some datasets failed and kept their previous file:", *errors, sep="\n  ")
-        sys.exit(1 if len(errors) >= 15 else 0)
+        sys.exit(1 if len(errors) >= 16 else 0)
 
 
 if __name__ == "__main__":
