@@ -283,8 +283,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 
   <section id="startups" class="smtn-sec">
     <div class="smtn-band">
-      <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0"/><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg>Startups and small business<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
-      <p class="smtn-note">Private-sector businesses (establishments) and jobs from the BLS Quarterly Census of Employment and Wages, compared with the same period a year earlier. Self-employment from Census ACS.</p>
+      <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0"/><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg>Startups, small businesses and large corporations<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
+      <p class="smtn-note">Every private-sector business location with employees, from small shops to large plants, and their jobs, from the BLS Quarterly Census of Employment and Wages, compared with the same period a year earlier. Self-employment from Census ACS.</p>
     </div>
     <div class="smtn-grid">
       <div class="smtn-card" id="k-est"><div class="smtn-k-label">Private businesses</div><div class="smtn-k-val dash-skeleton" data-draw="kpi" data-source="business" data-field="establishments" data-row="0" data-fmt="int"></div><div class="smtn-k-sub">BLS, <span data-draw="kpi" data-source="business" data-field="est_period" data-row="0" data-fmt="text">&mdash;</span></div><div class="smtn-spark" data-draw="spark" data-series="est" data-fmt="int"></div></div>
@@ -322,7 +322,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   <section id="focus" class="smtn-focus" aria-label="NOVA focus sectors">
     <div class="smtn-focus-card" id="focus-mfg">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#145233"/><path d="M10 50V30l12 8v-8l12 8v-8l12 8V18h8v32z" fill="#FCFBF0"/><rect x="46" y="12" width="8" height="6" fill="#FF8200"/><rect x="15" y="42" width="5" height="5" fill="#145233"/><rect x="27" y="42" width="5" height="5" fill="#145233"/><rect x="39" y="42" width="5" height="5" fill="#145233"/></svg>
-      <div><h3>Advanced manufacturing</h3><p><b data-draw="kpi" data-source="biz_industries" data-field="establishments" data-where="key=manufacturing" data-fmt="int">&mdash;</b> manufacturers employing <b data-draw="kpi" data-source="biz_industries" data-field="employees" data-where="key=manufacturing" data-fmt="int">&mdash;</b> people</p></div>
+      <div><h3>Advanced manufacturing</h3><p><b data-draw="kpi" data-source="biz_industries" data-field="establishments" data-where="key=manufacturing" data-fmt="int">&mdash;</b> manufacturers employing at least <b data-draw="kpi" data-source="biz_industries" data-field="employees" data-where="key=manufacturing" data-fmt="int">&mdash;</b> people</p></div>
     </div>
     <div class="smtn-focus-card" id="focus-ag">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#1F7A3D"/><path d="M8 46c8-6 16-6 24 0s16 6 24 0v10H8z" fill="#145233"/><path d="M32 44V22" stroke="#FCFBF0" stroke-width="3" stroke-linecap="round"/><path d="M32 30c-8 0-12-5-12-11 7 0 12 4 12 11zM32 26c0-7 5-11 12-11 0 6-4 11-12 11z" fill="#FCFBF0"/><circle cx="50" cy="14" r="5" fill="#FF8200"/></svg>
@@ -341,7 +341,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 
   <section class="smtn-sec smtn-card" id="biz-industries">
     <h2><svg class="smtn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Businesses by industry<span class="smtn-where" data-draw="where" data-mode="filter"></span></h2>
-    <p class="smtn-note">Private-sector businesses, jobs and wages located in the selected area, latest quarter from BLS. Click a row to map that sector's business count by county. Government employers are not included.</p>
+    <p class="smtn-note">Private-sector businesses, jobs and wages located in the selected area, latest quarter from BLS. Click a row to map that sector's business count by county. Government employers are not included. "Not disclosed" means BLS withholds the figure so individual employers can't be identified. An asterisk (*) marks a total that leaves out one or more counties whose figures BLS withholds.</p>
     <div class="smtn-tablewrap">
       <table class="smtn-table" data-source="biz_industries" data-row-key="industry">
         <thead><tr><th data-field="industry">Industry</th><th data-field="establishments">Businesses</th><th data-field="employees">Employees</th><th data-field="wages">Wages, quarter</th><th data-field="avg_weekly_wage">Avg. weekly wage</th></tr></thead>
@@ -662,17 +662,19 @@ dash.calc('biz_industries', {inputs: ['qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 
     const r = all.filter((x) => x.sector === k);
     const val = (m, fips) => { const x = r.find((y) => y.measure === m && y.fips === fips); return x ? x.value : null; };
     const fipsList = Array.from(new Set(r.map((x) => x.fips)));
-    let est = 0, emp = 0, wag = 0, both = 0, bothWag = 0, hidden = 0;
+    const S = {establishments: [0, 0, 0], employees: [0, 0, 0], wages: [0, 0, 0]};
+    let both = 0, bothWag = 0, hidden = 0;
     fipsList.forEach((f) => {
-      const e = val('establishments', f), j = val('employees', f), w = val('wages', f);
-      if (e !== null) est += e; else hidden++;
-      if (j !== null) emp += j; else hidden++;
-      if (w !== null) wag += w; else hidden++;
-      if (j !== null && w !== null) { both += j; bothWag += w; }
+      const v = {establishments: val('establishments', f), employees: val('employees', f), wages: val('wages', f)};
+      Object.keys(S).forEach((m) => { if (v[m] !== null) { S[m][0] += v[m]; S[m][1]++; } else { S[m][2]++; hidden++; } });
+      if (v.employees !== null && v.wages !== null) { both += v.employees; bothWag += v.wages; }
     });
-    return {key: k, industry: LABELS[k], establishments: est, employees: emp, wages: wag, avg_weekly_wage: both ? Math.round(bothWag / both / 13) : null, hidden_cells: hidden};
-  }).sort((a, b) => b.employees - a.employees);
-  const tot = {key: 'all', industry: 'Total, sectors shown', establishments: d3.sum(rows, (r) => r.establishments), employees: d3.sum(rows, (r) => r.employees), wages: d3.sum(rows, (r) => r.wages), avg_weekly_wage: null, hidden_cells: d3.sum(rows, (r) => r.hidden_cells)};
+    const out = (m) => (S[m][1] ? S[m][0] : null);
+    const part = (m) => S[m][1] > 0 && S[m][2] > 0;
+    return {key: k, industry: LABELS[k], establishments: out('establishments'), employees: out('employees'), wages: out('wages'), avg_weekly_wage: both ? Math.round(bothWag / both / 13) : null, est_partial: part('establishments'), emp_partial: part('employees'), wag_partial: part('wages'), hidden_cells: hidden};
+  }).sort((a, b) => (b.employees ?? -1) - (a.employees ?? -1));
+  const anyHidden = (m, pm) => rows.some((r) => r[m] === null || r[pm]);
+  const tot = {key: 'all', industry: 'Total, sectors shown', establishments: d3.sum(rows, (r) => r.establishments), employees: d3.sum(rows, (r) => r.employees), wages: d3.sum(rows, (r) => r.wages), avg_weekly_wage: null, est_partial: anyHidden('establishments', 'est_partial'), emp_partial: anyHidden('employees', 'emp_partial'), wag_partial: anyHidden('wages', 'wag_partial'), hidden_cells: d3.sum(rows, (r) => r.hidden_cells)};
   const bw = rows.filter((r) => r.avg_weekly_wage !== null);
   const bwEmp = d3.sum(bw, (r) => r.employees);
   tot.avg_weekly_wage = bwEmp ? Math.round(d3.sum(bw, (r) => r.avg_weekly_wage * r.employees) / bwEmp) : null;
@@ -913,7 +915,8 @@ dash.draw('bizrows', (tb) => {
     tr.title = 'Map ' + d.industry.toLowerCase() + ' businesses by county';
     tr.onclick = () => window.smtnSetMetric(mk);
     tr.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.smtnSetMetric(mk); } };
-    [d.industry, f('int', d.establishments), f('int', d.employees), f('usdShort', d.wages), f('usd', d.avg_weekly_wage)].forEach((t) => {
+    const cell = (kind, v, partial) => (v === null || v === undefined ? 'Not disclosed' : f(kind, v) + (partial ? '*' : ''));
+    [d.industry, cell('int', d.establishments, d.est_partial), cell('int', d.employees, d.emp_partial), cell('usdShort', d.wages, d.wag_partial), d.avg_weekly_wage === null ? '—' : f('usd', d.avg_weekly_wage)].forEach((t) => {
       const td = document.createElement('td');
       td.textContent = t;
       tr.appendChild(td);
