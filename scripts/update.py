@@ -133,6 +133,16 @@ def bds():
     raise RuntimeError("No BDS county file found")
 
 
+def scrub(e):
+    """Error text goes into the public manifest, so never let an API key through."""
+    text = str(e)
+    for name in ("BLS_API_KEY", "CENSUS_API_KEY"):
+        secret = os.environ.get(name)
+        if secret:
+            text = text.replace(secret, "***")
+    return text[:300]
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     errors = []
@@ -148,21 +158,21 @@ def main():
                                                           "publisher": "U.S. Census Bureau"}})
     except Exception as e:
         acs_year = None
-        errors.append(f"Census: {e}")
+        errors.append(f"Census: {scrub(e)}")
 
     # BLS LAUS: unemployment rate (03), unemployed (04), labor force (06)
     laus = [f"LAUCN{STATE}{c}00000000{m}" for m in ("03", "04", "06") for c in COUNTIES]
     try:
         write("laus", bls(laus, year - 1, year, latest_only=True))
     except Exception as e:
-        errors.append(f"LAUS: {e}")
+        errors.append(f"LAUS: {scrub(e)}")
 
     # BLS QCEW totals, two years: employees (1) and establishments (2), private, all industries
     trend = [f"ENU{STATE}{c}{t}0510" for t in ("1", "2") for c in COUNTIES]
     try:
         write("qcew_trend", bls(trend, year - 2, year, latest_only=False))
     except Exception as e:
-        errors.append(f"QCEW trend: {e}")
+        errors.append(f"QCEW trend: {scrub(e)}")
 
     # BLS QCEW by sector, latest: employees (1), establishments (2), total wages in thousands (3)
     ind = [f"ENU{STATE}{c}{t}05{s}" for t in ("1", "2", "3") for s in SECTORS for c in COUNTIES]
@@ -171,13 +181,13 @@ def main():
         try:
             write(name, bls(ind[i:i + 50], year - 1, year, latest_only=True))
         except Exception as e:
-            errors.append(f"{name}: {e}")
+            errors.append(f"{name}: {scrub(e)}")
 
     # Census BDS: business openings and closings by year
     try:
         write("bds_entry_exit", bds())
     except Exception as e:
-        errors.append(f"BDS: {e}")
+        errors.append(f"BDS: {scrub(e)}")
 
     write("manifest", {"updated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"),
                        "acs_year": acs_year, "errors": errors})
