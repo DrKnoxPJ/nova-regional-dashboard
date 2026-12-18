@@ -437,6 +437,7 @@
     const hero = box.closest('.smtn-hero');
     const key = NAME[f];
     box.replaceChildren();
+    hero && hero.classList.toggle('is-county', !!key);
     if (!key) {
       box.style.backgroundImage = 'url("assets/counties/region.jpg")';
       hero && hero.classList.add('has-photo');

@@ -76,3 +76,13 @@
 .smtn-sec .smtn-legend + h3,.smtn-sec .smtn-two + h3,.smtn-sec .smtn-dyn-chart + h3,.smtn-sec .smtn-tablewrap + h3{margin-top:var(--cds-gap-lg,20px)}
 .smtn-sec .smtn-two{margin-bottom:var(--cds-gap-md,12px)}
 .smtn-table tr.is-gov td{border-top:2px solid var(--nova-green);font-style:italic}
+/* Phones: keep the county name and photo credit in their own space below the banner text and Area picker. */
+@media (max-width:760px){
+  .smtn-hero.has-photo{padding-bottom:72px}
+  .smtn-hero.has-photo.is-county{padding-bottom:140px}
+  .smtn-hero-county{left:20px;right:20px;bottom:56px;max-width:none}
+  .smtn-hero-credit{left:20px;right:20px;bottom:12px;top:auto;line-height:1.4}
+}
+#startups .smtn-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:1100px){#startups .smtn-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){#startups .smtn-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
