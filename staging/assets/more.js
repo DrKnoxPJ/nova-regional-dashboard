@@ -60,7 +60,7 @@
     const ax = svg.append('g').attr('transform', `translate(0,${dom ? H - m.b : y(0)})`).call(d3.axisBottom(x).tickSizeOuter(0));
     if (x.bandwidth() < 30) ax.selectAll('text').attr('transform', 'rotate(-45)').attr('text-anchor', 'end').attr('dx', '-0.4em').attr('dy', '0.5em');
     if (lo < 0) ax.selectAll('text').attr('y', H - m.b - y(0) + 8);
-    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(tf).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove()).call((g) => g.selectAll('.tick line').attr('stroke-opacity', 0.6));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call((dom ? (() => { const r = dom[1] - dom[0]; const st = [1, 2, 2.5, 5].flatMap((m) => [1e2, 1e3, 1e4, 1e5].map((p) => m * p)).sort((p, q) => p - q).find((v) => r % v === 0 && r / v >= 4 && r / v <= 8); return st ? d3.axisLeft(y).tickValues(d3.range(dom[0], dom[1] + st / 2, st)) : d3.axisLeft(y).ticks(5); })() : d3.axisLeft(y).ticks(5)).tickFormat(tf).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove()).call((g) => g.selectAll('.tick line').attr('stroke-opacity', 0.6));
     const tip = el('div', 'smtn-tip'); tip.hidden = true;
     const g = svg.append('g');
     rows.forEach((d) => {
@@ -302,10 +302,11 @@
     const R = mine(d.rows), rows = [];
     const at = (y) => sum(R.filter((r) => r.year === y), 'population');
     for (let y = 2020; y <= d.vintage; y++) rows.push({year: y, pop: at(y), note: y > 2020 ? 'Change from ' + (y - 1) + ': ' + f('signed', at(y) - at(y - 1)) : 'Starting point'});
-    // Axis does not start at zero, so year-to-year growth is visible: 400k to 600k for the region, a matching window for one county.
+    // Axis does not start at zero, so year-to-year growth is visible: 400k to 550k+ for the region, a matching window for one county.
     const lo0 = d3.min(rows, (r) => r.pop), hi0 = d3.max(rows, (r) => r.pop);
-    let dom = [400000, 600000];
-    if (lo0 < dom[0] || hi0 > dom[1]) { const st = Math.pow(10, Math.floor(Math.log10(hi0)) - 1); dom = [Math.floor(lo0 * 0.85 / st) * st, Math.ceil(hi0 * 1.1 / st) * st]; }
+    // Region: 400k to 550k, raised in 50k steps once the population passes 550k.
+    let dom = [400000, Math.max(550000, Math.ceil(hi0 / 50000) * 50000)];
+    if (lo0 < dom[0] || hi0 > 1000000) { const st = Math.pow(10, Math.floor(Math.log10(hi0)) - 1); dom = [Math.floor(lo0 * 0.85 / st) * st, Math.ceil(hi0 * 1.1 / st) * st]; }
     yearBars(box, rows, [{k: 'pop', label: 'Population', color: 'var(--nova-orange)'}], 'int', 'Total population by year', dom);
   });
   dash.draw('pop-rows', (tb) => {
