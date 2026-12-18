@@ -120,4 +120,5 @@ a.smtn-tile-link.smtn-jump-link{margin-top:auto;padding:8px 0 0;border:0;backgro
 .smtn-cta-guide .smtn-cta-img img{display:block;width:100%;height:auto;border-radius:8px}
 .smtn-cta-guide .smtn-cta-body{display:flex;flex-direction:column;gap:12px}
 @media (max-width:640px){#nova-cta.smtn-cta-guide,#rfe-cta.smtn-cta-guide{grid-template-columns:1fr}}
-#rfe-cta .smtn-cta-img img{aspect-ratio:16/10;object-fit:cover}
+#rfe-cta .smtn-cta-img img{aspect-ratio:16/10;object-fit:cover;object-position:center 35%;filter:grayscale(1)}
+#rfe-cta .smtn-cta-img{display:block;border:3px solid #FF8200;border-radius:10px;overflow:hidden}
