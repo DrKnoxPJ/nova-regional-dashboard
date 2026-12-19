@@ -325,8 +325,7 @@
     document.querySelectorAll('#appmap-year').forEach((s) => { s.min = years[0]; s.max = years[years.length - 1]; s.value = yr; });
     document.querySelectorAll('#appmap-yearlabel').forEach((s) => { s.textContent = yr; });
     const popBy = {}; prof.forEach((r) => { popBy[r.fips] = Number(r.population); });
-    const bub = window.smtnAppMode === 'bubble';
-    const per = window.smtnAppMode === 'per1k' || window.smtnAppMode === undefined;
+    const per = window.smtnAppMode === 'per1k';
     const val = (f, y) => { const r = apps.find((x) => x.fips === f && x.year === y); if (!r || r.applications === null) return null; return per ? r.applications / popBy[f] * 1000 : r.applications; };
     const allVals = apps.map((r) => val(r.fips, r.year)).filter((v) => v !== null);
     const color = d3.scaleSequential(d3.interpolateRgb('#fff1e0', '#c25a00')).domain(d3.extent(allVals));
@@ -338,7 +337,7 @@
     const tip = el('div', 'smtn-tip'); tip.hidden = true;
     const f = (v) => v === null ? '—' : (per ? v.toFixed(1) : d3.format(',')(Math.round(v)));
     svg.append('g').selectAll('path').data(feats).join('path').attr('d', path)
-      .attr('fill', (d) => { if (bub) return '#f4f1e8'; const v = val(d.properties.fips, yr); return v === null ? '#eee' : color(v); })
+      .attr('fill', (d) => { const v = val(d.properties.fips, yr); return v === null ? '#eee' : color(v); })
       .attr('stroke', (d) => d.properties.fips === pick ? '#050505' : '#fff').attr('stroke-width', (d) => d.properties.fips === pick ? 3 : 1.5)
       .style('cursor', 'pointer')
       .on('mousemove', (ev, d) => {
@@ -351,22 +350,13 @@
       })
       .on('mouseleave', () => { tip.hidden = true; })
       .on('click', (ev, d) => dash.setParams({county: pick === d.properties.fips ? null : d.properties.fips}));
-    if (bub) {
-      // One bubble per county, sized by the number of applications that year (area matches the count).
-      const vmax = d3.max(apps, (r) => r.applications) || 1;
-      const rad = d3.scaleSqrt().domain([0, vmax]).range([0, Math.min(w, h) * 0.11]);
-      svg.append('g').selectAll('circle').data(feats.filter((d) => val(d.properties.fips, yr) !== null)).join('circle')
-        .attr('transform', (d) => `translate(${path.centroid(d)})`).attr('r', (d) => rad(val(d.properties.fips, yr)))
-        .attr('fill', '#FF8200').attr('fill-opacity', 0.55).attr('stroke', '#c25a00').attr('stroke-width', 1.2).style('pointer-events', 'none');
-    }
     const lab = svg.append('g').selectAll('text').data(feats).join('text').attr('text-anchor', 'middle')
       .attr('transform', (d) => `translate(${path.centroid(d)})`).style('font-size', w < 480 ? '9px' : '11px').style('pointer-events', 'none');
     lab.append('tspan').attr('x', 0).attr('dy', '-0.2em').style('font-weight', (d) => d.properties.fips === pick ? 700 : 500).text((d) => d.properties.county);
     lab.append('tspan').attr('x', 0).attr('dy', '1.15em').text((d) => f(val(d.properties.fips, yr)));
     const lg = el('div', 'smtn-legend');
     const bar = el('span', 'smtn-legend-bar'); bar.style.background = 'linear-gradient(to right,#fff1e0,#c25a00)';
-    if (bub) lg.append(el('b', null, 'Bubble size = new business applications in ' + yr));
-    else lg.append(el('b', null, per ? 'Applications per 1,000 residents' : 'Applications'), el('span', null, f(d3.min(allVals))), bar, el('span', null, f(d3.max(allVals))));
+    lg.append(el('b', null, per ? 'Applications per 1,000 residents' : 'Applications'), el('span', null, f(d3.min(allVals))), bar, el('span', null, f(d3.max(allVals))));
     box.replaceChildren(svg.node(), tip, lg);
   });
   let timer = null;
