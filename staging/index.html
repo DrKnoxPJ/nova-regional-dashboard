@@ -30,7 +30,7 @@
 <meta name="twitter:description" content="Free economic dashboard for the 13 Southern Middle Tennessee counties served by NOVA Entrepreneur Center: population, jobs, unemployment, income, businesses by industry, new business applications, and top employers. Updated weekly.">
 <meta name="twitter:image" content="https://drknoxpj.github.io/nova-regional-dashboard/assets/og-image.png">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Dataset","name":"Southern Middle TN Dashboard","description":"Free economic dashboard for the 13 Southern Middle Tennessee counties served by NOVA Entrepreneur Center: population, jobs, unemployment, income, businesses by industry, new business applications, and top employers. Updated weekly.","url":"https://drknoxpj.github.io/nova-regional-dashboard/","keywords":["Southern Middle Tennessee","rural entrepreneurship","economic development","unemployment","small business","business formation","top employers","Giles County","Maury County","Lawrence County"],"isAccessibleForFree":true,"license":"https://creativecommons.org/publicdomain/zero/1.0/","spatialCoverage":{"@type":"Place","name":"Bedford, Coffee, Franklin, Giles, Hickman, Lawrence, Lewis, Lincoln, Marshall, Maury, Moore, Perry and Wayne counties, Tennessee"},"temporalCoverage":"2004/..","creator":{"@id":"https://novaec.org/#org"},"publisher":{"@id":"https://novaec.org/#org"},"isBasedOn":["https://www.census.gov/programs-surveys/acs","https://www.bls.gov/lau/","https://www.bls.gov/cew/","https://www.census.gov/econ/bfs/","https://tnecd.com/county-profiles/"],"distribution":[{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://drknoxpj.github.io/nova-regional-dashboard/data/counties.csv"},{"@type":"DataDownload","encodingFormat":"text/markdown","contentUrl":"https://drknoxpj.github.io/nova-regional-dashboard/summary.md"}]},{"@context":"https://schema.org","@type":"NGO","@id":"https://novaec.org/#org","name":"NOVA Entrepreneur Center","url":"https://novaec.org/","logo":"https://drknoxpj.github.io/nova-regional-dashboard/assets/nova-logo-white.png","description":"Free mentoring, funding guidance and business support for founders, farmers and small business owners across 13 counties of Southern Middle Tennessee.","telephone":"+1-931-240-6997","address":{"@type":"PostalAddress","streetAddress":"110 N 2nd St","addressLocality":"Pulaski","addressRegion":"TN","postalCode":"38478","addressCountry":"US"},"areaServed":"Southern Middle Tennessee","sameAs":["https://www.linkedin.com/company/nova-entrepreneur-center/","https://x.com/NOVA_EntCenter","https://www.facebook.com/NOVAEntrepreneurCenter","https://www.instagram.com/NOVA_Entrepreneur_Center"]}]</script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="assets/d3.v7.9.2.min.js"></script>
 <link rel="stylesheet" href="assets/extras.css?v=20261218ao">
@@ -159,6 +159,19 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   };
   let t;
   window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(runAll, 150); });
+})();
+</script>
+<script>
+/* Google tag (same tag as novaec.org). Skipped on the staging copy so reviews don't count as visits. */
+(function () {
+  if (/\/staging\//.test(location.pathname)) return;
+  var id = 'GT-KDTWLR2W';
+  var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', id);
 })();
 </script>
 </head>
@@ -1349,7 +1362,7 @@ dash.draw('climaterows', (tb) => {
 <footer class="site-foot">
   <p><b><a href="https://novaec.org/" target="_top">NOVA Entrepreneur Center</a></b> · 110 N 2nd St, Pulaski, TN 38478 · <a href="tel:+19312406997">(931) 240-6997</a> · <a href="mailto:info@novaec.org">info@novaec.org</a> · <a href="https://www.linkedin.com/company/nova-entrepreneur-center/" rel="noopener" target="_blank">LinkedIn</a> · <a href="https://www.facebook.com/NOVAEntrepreneurCenter" rel="noopener" target="_blank">Facebook</a> · <a href="https://x.com/NOVA_EntCenter" rel="noopener" target="_blank">X</a> · <a href="https://www.instagram.com/NOVA_Entrepreneur_Center" rel="noopener" target="_blank">Instagram</a></p>
   <p>Data from the U.S. Census Bureau, the U.S. Bureau of Labor Statistics and the Tennessee Department of Economic and Community Development. Last updated <span id="site-updated">&mdash;</span>. Download the <a href="data/counties.csv">county data (CSV)</a> or the <a href="summary.md">key facts</a>.
-  This product uses the Census Bureau Data API and BLS Public Data API but is not endorsed or certified by either agency.</p>
+  This product uses the Census Bureau Data API and BLS Public Data API but is not endorsed or certified by either agency. This page uses Google Analytics to count visits.</p>
 </footer>
 <script>
 window.smtnCountyName = function (fips) {
