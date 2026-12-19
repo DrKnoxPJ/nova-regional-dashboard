@@ -33,7 +33,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="assets/d3.v7.9.2.min.js"></script>
-<link rel="stylesheet" href="assets/extras.css?v=20261218ao">
+<link rel="stylesheet" href="assets/extras.css?v=20261218ap">
 <style>
 :root{--color-fg:#1a1a1a;--color-fg-muted:#5d5d5d;--color-bg:#fafaf7;--color-panel:#ffffff;--color-border-line:#e4e2da;
 --font-anthropic-sans:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
@@ -434,6 +434,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
       <input type="range" id="appmap-year" min="2005" max="2025" step="1" value="2025" aria-label="Year">
       <label><input type="radio" name="appmap-mode" value="per1k" checked> Per 1,000 residents</label>
       <label><input type="radio" name="appmap-mode" value="count"> Total applications</label>
+      <label><input type="radio" name="appmap-mode" value="bubble"> Bubbles</label>
     </div>
     <div class="smtn-appmap" data-draw="appmap"></div>
   </section>
@@ -1477,8 +1478,8 @@ dash.draw('appchart', (el) => {
   el.replaceChildren(svg.node(), tip);
 });
 </script>
-<script src="assets/extras.js?v=20261218ao"></script>
-<script src="assets/more.js?v=20261218ao"></script>
+<script src="assets/extras.js?v=20261218ap"></script>
+<script src="assets/more.js?v=20261218ap"></script>
 <script>
 dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bfs_apps', 'manifest', 'laus_history', 'qcew_history', 'bfs_tn_types', 'bfs_us_industry', 'nes', 'sba_loans', 'bea', 'commuting', 'popest', 'permits', 'farms', 'broadband', 'remote_work', 'acs_history', 'qcew_gov_1', 'qcew_gov_2', 'qcew_gov_3']);
 </script>
