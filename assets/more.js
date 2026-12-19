@@ -452,6 +452,16 @@
     rowsTable(tb, rows, (r) => [r.county, f('int', r.w), f('int', r.h), r.moe ? '±' + f('int', r.moe) : '—', f('pct', r.w ? r.h / r.w * 100 : null)], T);
   });
 
+  /* Overview tiles: tapping anywhere on a tile goes to its Details section. */
+  document.querySelectorAll('#headline .smtn-card, #startups .smtn-card').forEach((card) => {
+    const link = card.querySelector('a.smtn-tile-link'); if (!link) return;
+    card.classList.add('is-tile-link'); card.tabIndex = 0; card.setAttribute('role', 'link');
+    card.setAttribute('aria-label', card.querySelector('.smtn-k-label').textContent.trim() + ': ' + link.title);
+    const go = () => { const t = document.getElementById(link.getAttribute('href').slice(1)); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'}); };
+    card.addEventListener('click', (e) => { if (e.target.closest('a')) return; go(); });
+    card.addEventListener('keydown', (e) => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(); } });
+  });
+
   /* Jump links: scroll to the section without touching the #county=... part of the address. */
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a.smtn-jump-link'); if (!a) return;
