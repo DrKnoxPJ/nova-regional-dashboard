@@ -2,7 +2,7 @@
 
 Published by the [NOVA Entrepreneur Center](https://novaec.org/). Interactive dashboard: https://drknoxpj.github.io/nova-regional-dashboard/
 
-Data last checked 2026-12-18.
+Data last checked 2026-12-21.
 
 The 13 Southern Middle Tennessee counties served by the NOVA Entrepreneur Center are home to 506,841 residents (Census estimate, July 2025) and 10,559 private businesses with employees (BLS, 2nd Quarter 2026). The regional unemployment rate was 3.9% in October 2026 (BLS, not seasonally adjusted). In 2025, residents filed 5,426 applications to start a new business (Census Business Formation Statistics).
 

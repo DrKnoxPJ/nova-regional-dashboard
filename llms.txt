@@ -1,6 +1,6 @@
 # Southern Middle Tennessee Regional Dashboard
 
-> Economic dashboard for the 13 rural Tennessee counties served by the NOVA Entrepreneur Center (https://novaec.org/): Bedford, Coffee, Franklin, Giles, Hickman, Lawrence, Lewis, Lincoln, Marshall, Maury, Moore, Perry and Wayne. Covers population, workforce, unemployment, income, education, businesses by industry, new business applications, and top employers. Refreshed weekly from public government data. Data last checked 2026-12-18.
+> Economic dashboard for the 13 rural Tennessee counties served by the NOVA Entrepreneur Center (https://novaec.org/): Bedford, Coffee, Franklin, Giles, Hickman, Lawrence, Lewis, Lincoln, Marshall, Maury, Moore, Perry and Wayne. Covers population, workforce, unemployment, income, education, businesses by industry, new business applications, and top employers. Refreshed weekly from public government data. Data last checked 2026-12-21.
 
 The 13 Southern Middle Tennessee counties served by the NOVA Entrepreneur Center are home to 506,841 residents (Census estimate, July 2025) and 10,559 private businesses with employees (BLS, 2nd Quarter 2026). The regional unemployment rate was 3.9% in October 2026 (BLS, not seasonally adjusted). In 2025, residents filed 5,426 applications to start a new business (Census Business Formation Statistics).
 
