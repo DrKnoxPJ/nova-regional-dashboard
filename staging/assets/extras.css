@@ -201,3 +201,10 @@ a.smtn-fn-back.smtn-jump-link{display:inline;padding:0;border:0;background:none;
 .smtn-footnotes ol>li{position:relative;padding-left:34px;counter-increment:fn}
 .smtn-footnotes ol>li::before{content:counter(fn);position:absolute;left:0;top:-1px;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border:1.5px solid var(--nova-orange,#ff8201);border-radius:50%;color:#111;font:700 12px/1 Inter,Aptos,Arial,sans-serif}
 .smtn-footnotes ol>li:target::before{background:var(--nova-orange,#ff8201);color:#fff}
+/* Footnote markers as grey "Notes #n" pills (Payson 2026-12-28) */
+.smtn-fn a.smtn-jump-link{width:auto;height:22px;padding:0 10px;border:0;border-radius:999px;background:#ececec;color:#444;font:600 12px/1 Inter,Aptos,Arial,sans-serif;white-space:nowrap}
+.smtn-fn a.smtn-jump-link:hover,.smtn-fn a.smtn-jump-link:focus-visible{background:#d6d6d6;color:#111}
+.smtn-footnotes ol>li{padding-left:0}
+.smtn-footnotes ol>li::before{content:"Notes #" counter(fn);position:static;display:inline-flex;width:auto;height:22px;padding:0 10px;margin:0 8px 4px 0;border:0;border-radius:999px;background:#ececec;color:#444;font:600 12px/1 Inter,Aptos,Arial,sans-serif;vertical-align:middle;float:left}
+.smtn-footnotes ol>li:target::before{background:#d6d6d6;color:#111}
+.smtn-footnotes ol>li::before{float:none;display:inline-flex;margin:0 0 6px}
