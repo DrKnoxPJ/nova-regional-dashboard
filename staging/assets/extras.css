@@ -192,3 +192,12 @@ a.smtn-fn-back.smtn-jump-link{display:inline;padding:0;border:0;background:none;
 .smtn-footnotes .smtn-h3{margin:18px 0 8px}
 .smtn-fn-general{margin:0;padding-left:1.6em;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5;color:var(--color-fg-muted)}
 .smtn-fn-general a{color:inherit}
+
+/* Footnote markers: one numbered circle per section, and matching circles in the Notes list (2026-12-28) */
+.smtn-fn{font-size:13px;margin-left:8px;vertical-align:middle;line-height:1;align-self:center}
+.smtn-fn a.smtn-jump-link{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-height:0;padding:0;border:1.5px solid var(--nova-orange,#ff8201);border-radius:50%;background:#fff;box-shadow:none;color:#111;font:700 12px/1 Inter,Aptos,Arial,sans-serif;text-decoration:none}
+.smtn-fn a.smtn-jump-link:hover,.smtn-fn a.smtn-jump-link:focus-visible{background:var(--nova-orange,#ff8201);color:#fff;text-decoration:none}
+.smtn-footnotes ol{list-style:none;padding-left:0;counter-reset:fn}
+.smtn-footnotes ol>li{position:relative;padding-left:34px;counter-increment:fn}
+.smtn-footnotes ol>li::before{content:counter(fn);position:absolute;left:0;top:-1px;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border:1.5px solid var(--nova-orange,#ff8201);border-radius:50%;color:#111;font:700 12px/1 Inter,Aptos,Arial,sans-serif}
+.smtn-footnotes ol>li:target::before{background:var(--nova-orange,#ff8201);color:#fff}
