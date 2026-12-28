@@ -1,0 +1,29 @@
+name: Research pull (NES-D women-owned, not published)
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Pull NES-D
+        env:
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+        run: python research/nesd_pull.py
+      - name: Save results to this research branch
+        run: |
+          mkdir -p research/out && cp -r nesd_out/* research/out/
+          git config user.name "dashboard-bot"
+          git config user.email "dashboard-bot@users.noreply.github.com"
+          git add research/out
+          git commit -m "Research: NES-D pull results" || exit 0
+          git push origin HEAD:research/nesd
