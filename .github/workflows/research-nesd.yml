@@ -1,7 +1,9 @@
 name: Research pull (NES-D women-owned, not published)
 
 on:
-  workflow_dispatch: {}
+  push:
+    branches: [research/nesd]
+    paths: [research/nesd_pull.py, .github/workflows/research-nesd.yml]
 
 permissions:
   contents: write
