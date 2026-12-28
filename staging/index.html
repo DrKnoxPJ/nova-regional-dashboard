@@ -33,7 +33,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="assets/d3.v7.9.2.min.js"></script>
-<link rel="stylesheet" href="assets/extras.css?v=20261228a">
+<link rel="stylesheet" href="assets/extras.css?v=20261228b">
 <style>
 :root{--color-fg:#1a1a1a;--color-fg-muted:#5d5d5d;--color-bg:#fafaf7;--color-panel:#ffffff;--color-border-line:#e4e2da;
 --font-anthropic-sans:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
@@ -1359,10 +1359,29 @@ dash.draw('climaterows', (tb) => {
 </script>
 
 </main>
-<footer class="site-foot">
-  <p><b><a href="https://novaec.org/" target="_top">NOVA Entrepreneur Center</a></b> · 110 N 2nd St, Pulaski, TN 38478 · <a href="tel:+19312406997">(931) 240-6997</a> · <a href="mailto:info@novaec.org">info@novaec.org</a> · <a href="https://www.linkedin.com/company/nova-entrepreneur-center/" rel="noopener" target="_blank">LinkedIn</a> · <a href="https://www.facebook.com/NOVAEntrepreneurCenter" rel="noopener" target="_blank">Facebook</a> · <a href="https://x.com/NOVA_EntCenter" rel="noopener" target="_blank">X</a> · <a href="https://www.instagram.com/NOVA_Entrepreneur_Center" rel="noopener" target="_blank">Instagram</a></p>
-  <p>Data from the U.S. Census Bureau, the U.S. Bureau of Labor Statistics and the Tennessee Department of Economic and Community Development. Last updated <span id="site-updated">&mdash;</span>. Download the <a href="data/counties.csv">county data (CSV)</a> or the <a href="summary.md">key facts</a>.
+<footer class="site-foot nova-foot">
+  <div class="nf-in">
+  <section class="nf-blog" id="nova-blog" aria-labelledby="nf-blog-h" hidden>
+    <div class="nf-blog-head">
+      <h2 id="nf-blog-h"><span>From the NOVA blog</span> Stories behind the numbers</h2>
+      <div class="nf-blog-ctl"><button type="button" class="nf-more" data-blog-next aria-label="Show more articles">More articles <span aria-hidden="true">→</span></button><a class="nf-all" href="https://novaec.org/the-blog/" target="_top">All articles</a></div>
+    </div>
+    <div class="nf-cards" data-blog-cards aria-live="polite"></div>
+  </section>
+  <div class="nf-main">
+    <a class="nf-logo" href="https://novaec.org/" target="_top" aria-label="NOVA home"><img src="assets/nova-logo-footer.webp" alt="NOVA Entrepreneur Center" width="260" height="70" loading="lazy"></a>
+    <div class="nf-right">
+      <nav class="nf-nav" aria-label="Footer navigation"><a href="https://novaec.org/events/" target="_top">Events</a><a href="https://novaec.org/mentoring/" target="_top">Mentoring</a><a href="https://novaec.org/the-blog/" target="_top">Blog</a><a href="./" aria-current="page">Data</a><a href="https://novaec.org/about/" target="_top">About</a></nav>
+      <div class="nf-actions"><a class="nf-sub" href="https://novaec.org/subscribe/" target="_top">Subscribe to our newsletter</a><nav class="nf-social" aria-label="Social media"><a href="https://www.linkedin.com/company/nova-entrepreneur-center/" target="_blank" rel="noopener noreferrer" aria-label="NOVA on LinkedIn"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.45 2H3.55C2.7 2 2 2.67 2 3.5v17c0 .83.7 1.5 1.55 1.5h16.9c.86 0 1.55-.67 1.55-1.5v-17c0-.83-.69-1.5-1.55-1.5ZM8 19H5V9h3v10ZM6.5 7.7a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5ZM19 19h-3v-4.87c0-1.16-.02-2.65-1.62-2.65-1.63 0-1.88 1.27-1.88 2.57V19h-3V9h2.88v1.37h.04c.4-.76 1.38-1.56 2.84-1.56 3.04 0 3.6 2 3.6 4.6V19Z"></path></svg></a><a href="https://x.com/NOVA_EntCenter" target="_blank" rel="noopener noreferrer" aria-label="NOVA on X"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.7L18.9 2Zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20Z"></path></svg></a><a href="https://www.facebook.com/NOVAEntrepreneurCenter" target="_blank" rel="noopener noreferrer" aria-label="NOVA on Facebook"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.9h3l.45-3.47H13.5V7.4c0-1 .28-1.68 1.72-1.68h1.84V2.62A24.4 24.4 0 0 0 14.37 2c-2.67 0-4.5 1.63-4.5 4.62v3.01H6.85v3.47h3.02V22h3.63Z"></path></svg></a><a href="https://www.instagram.com/NOVA_Entrepreneur_Center/" target="_blank" rel="noopener noreferrer" aria-label="NOVA on Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="18" cy="6" r=".8" fill="currentColor" stroke="none"></circle></svg></a></nav></div>
+    </div>
+  </div>
+  <div class="nf-bottom">
+    <p class="nf-copy">© NOVA Entrepreneur Center · <a href="https://novaec.org/privacy-policy/" target="_top">Privacy Notice</a></p>
+    <p class="nf-contact"><span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Makeshift · 110 N 2nd St, Pulaski, TN 38478</span><a href="mailto:info@novaec.org"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>info@novaec.org</a><a href="tel:+19312406997"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>(931) 240-6997</a></p>
+    <p>Data from the U.S. Census Bureau, the U.S. Bureau of Labor Statistics and the Tennessee Department of Economic and Community Development. Last updated <span id="site-updated">&mdash;</span>. Download the <a href="data/counties.csv">county data (CSV)</a> or the <a href="summary.md">key facts</a>.
   This product uses the Census Bureau Data API and BLS Public Data API but is not endorsed or certified by either agency. This page uses Google Analytics to count visits.</p>
+  </div>
+  </div>
 </footer>
 <script>
 window.smtnCountyName = function (fips) {
@@ -1477,8 +1496,8 @@ dash.draw('appchart', (el) => {
   el.replaceChildren(svg.node(), tip);
 });
 </script>
-<script src="assets/extras.js?v=20261228a"></script>
-<script src="assets/more.js?v=20261228a"></script>
+<script src="assets/extras.js?v=20261228b"></script>
+<script src="assets/more.js?v=20261228b"></script>
 <script>
 dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bfs_apps', 'manifest', 'laus_history', 'qcew_history', 'bfs_tn_types', 'bfs_us_industry', 'nes', 'sba_loans', 'bea', 'commuting', 'popest', 'permits', 'farms', 'broadband', 'remote_work', 'acs_history', 'qcew_gov_1', 'qcew_gov_2', 'qcew_gov_3']);
 </script>

@@ -568,3 +568,50 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', all); else all();
   setTimeout(all, 1500);
 })();
+
+/* Footer blog cards: newest post first, the rest rotate on each visit and with "More articles". */
+(function () {
+  const DATA = /\/staging\//.test(location.pathname) ? '../data/' : 'data/';
+  const SECTION = {Data: ['#key-facts', 'Key facts'], Businesses: ['#biz-county', 'Business data'], Startups: ['#biz-apps', 'New business applications'],
+    Funding: ['#sba-loans', 'SBA loans'], Region: ['#population', 'Population'], Guides: ['#nova-cta', 'Start & Grow Guide'], RFE: ['#rfe-cta', 'Rural Frontier Entrepreneurship']};
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const safe = (u) => /^https:\/\//.test(u) ? u : '#';
+  function card(p) {
+    const wrap = el('div', 'nf-card');
+    const a = el('a'); a.href = safe(p.url); a.target = '_blank'; a.rel = 'noopener'; a.className = 'nf-card-link';
+    a.style.cssText = 'display:flex;flex-direction:column;flex:1;color:inherit';
+    const im = el('div', 'nf-card-img');
+    if (p.image && /^blog\/[\w.-]+$/.test(p.image)) { const i = el('img'); i.src = DATA + p.image; i.alt = ''; i.loading = 'lazy'; i.width = 640; i.height = 360; im.appendChild(i); }
+    const body = el('div', 'nf-card-body');
+    const topic = (p.topics || [])[0];
+    // feed dates reflect when posts moved to the new site, so they are not shown
+    body.appendChild(el('span', 'nf-kicker', topic || 'NOVA blog'));
+    body.appendChild(el('h3', 'nf-title', p.title));
+    if (p.summary) body.appendChild(el('p', 'nf-sum', p.summary));
+    const r = el('span', 'nf-read', 'Read article '); r.appendChild(el('b', null, '→')); body.appendChild(r);
+    a.append(im, body); wrap.appendChild(a);
+    const sec = (p.topics || []).map((t) => SECTION[t]).find((s) => s && document.querySelector(s[0]));
+    if (sec) { const d = el('a', 'nf-data', 'See the data: ' + sec[1] + ' ↑'); d.href = sec[0]; d.style.cssText = 'margin:-6px 18px 16px'; wrap.appendChild(d); }
+    return wrap;
+  }
+  async function init() {
+    const box = document.querySelector('[data-blog-cards]'); if (!box) return;
+    let posts;
+    try { posts = (await (await fetch(DATA + 'blog.json', {cache: 'no-cache'})).json()).posts || []; } catch (e) { return; }
+    if (!posts.length) return;
+    posts.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const newest = posts[0], rest = posts.slice(1);
+    let off = rest.length ? Math.floor(Math.random() * rest.length) : 0;
+    const render = () => {
+      const pick = [newest];
+      for (let i = 0; i < Math.min(2, rest.length); i++) pick.push(rest[(off + i) % rest.length]);
+      box.replaceChildren(...pick.map(card));
+    };
+    render();
+    const sec = document.getElementById('nova-blog'); sec.hidden = false;
+    const btn = document.querySelector('[data-blog-next]');
+    if (rest.length < 3) btn.hidden = true;
+    btn.addEventListener('click', () => { off = (off + 2) % rest.length; render(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
