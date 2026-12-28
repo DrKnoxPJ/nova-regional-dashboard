@@ -38,10 +38,18 @@ TOPICS = {
 }
 
 
+MAX_BYTES = 15 * 1024 * 1024  # refuse anything larger (pages, feed, images)
+
+
 def get(url, timeout=30):
+    if not url.startswith("https://"):
+        raise ValueError("only https URLs are fetched")
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+        blob = r.read(MAX_BYTES + 1)
+    if len(blob) > MAX_BYTES:
+        raise ValueError("response too large")
+    return blob
 
 
 def text(s):
@@ -69,6 +77,7 @@ def thumb(url, key):
         return "blog/" + name
     try:
         from PIL import Image
+        Image.MAX_IMAGE_PIXELS = 40_000_000  # refuse decompression bombs
         try:
             blob = get(url, 60)
         except Exception:
