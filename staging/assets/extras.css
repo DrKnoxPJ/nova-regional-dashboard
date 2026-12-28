@@ -205,6 +205,6 @@ a.smtn-fn-back.smtn-jump-link{display:inline;padding:0;border:0;background:none;
 .smtn-fn a.smtn-jump-link{width:auto;height:22px;padding:0 10px;border:0;border-radius:999px;background:#ececec;color:#444;font:600 12px/1 Inter,Aptos,Arial,sans-serif;white-space:nowrap}
 .smtn-fn a.smtn-jump-link:hover,.smtn-fn a.smtn-jump-link:focus-visible{background:#d6d6d6;color:#111}
 .smtn-footnotes ol>li{padding-left:0}
-.smtn-footnotes ol>li::before{content:"Notes #" counter(fn);position:static;display:inline-flex;width:auto;height:22px;padding:0 10px;margin:0 8px 4px 0;border:0;border-radius:999px;background:#ececec;color:#444;font:600 12px/1 Inter,Aptos,Arial,sans-serif;vertical-align:middle;float:left}
+.smtn-footnotes ol>li::before{content:"Note #" counter(fn);position:static;display:inline-flex;width:auto;height:22px;padding:0 10px;margin:0 8px 4px 0;border:0;border-radius:999px;background:#ececec;color:#444;font:600 12px/1 Inter,Aptos,Arial,sans-serif;vertical-align:middle;float:left}
 .smtn-footnotes ol>li:target::before{background:#d6d6d6;color:#111}
 .smtn-footnotes ol>li::before{float:none;display:inline-flex;margin:0 0 6px}
