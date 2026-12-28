@@ -208,3 +208,8 @@ a.smtn-fn-back.smtn-jump-link{display:inline;padding:0;border:0;background:none;
 .smtn-footnotes ol>li::before{content:"Note #" counter(fn);position:static;display:inline-flex;width:auto;height:22px;padding:0 10px;margin:0 8px 4px 0;border:0;border-radius:999px;background:#ececec;color:#444;font:600 12px/1 Inter,Aptos,Arial,sans-serif;vertical-align:middle;float:left}
 .smtn-footnotes ol>li:target::before{background:#d6d6d6;color:#111}
 .smtn-footnotes ol>li::before{float:none;display:inline-flex;margin:0 0 6px}
+/* Notes: section titles and cross references link to their sections (2026-12-28) */
+a.smtn-fn-sec.smtn-jump-link{display:inline;padding:0;border:0;background:none;box-shadow:none;min-height:0;font-size:inherit;color:var(--color-fg);text-decoration:underline;text-decoration-color:var(--nova-orange,#ff8201);text-underline-offset:3px}
+a.smtn-fn-sec.smtn-jump-link:hover{color:var(--nova-deep)}
+.smtn-footnotes a.smtn-xref{color:inherit;text-decoration:underline;text-decoration-color:var(--nova-orange,#ff8201);text-underline-offset:3px}
+.smtn-footnotes a.smtn-xref:hover{color:var(--color-fg)}

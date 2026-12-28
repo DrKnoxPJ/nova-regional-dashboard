@@ -575,7 +575,8 @@
   const SECTION = {Data: ['#key-facts', 'Key facts'], Businesses: ['#biz-county', 'Business data'], Startups: ['#biz-apps', 'New business applications'],
     Funding: ['#sba-loans', 'SBA loans'], Region: ['#population', 'Population'], Guides: ['#nova-cta', 'Start & Grow Guide'], RFE: ['#rfe-cta', 'Rural Frontier Entrepreneurship']};
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-  const safe = (u) => /^https:\/\//.test(u) ? u : '#';
+  // only link to NOVA's own sites, even if the feed file were ever tampered with
+  const safe = (u) => /^https:\/\/(nova-entrepreneurship-center-nova-ec\.marblism\.me|(www\.)?novaec\.org)\//.test(u) ? u : 'https://novaec.org/';
   function card(p) {
     const wrap = el('div', 'nf-card');
     const a = el('a'); a.href = safe(p.url); a.target = '_blank'; a.rel = 'noopener'; a.className = 'nf-card-link';
