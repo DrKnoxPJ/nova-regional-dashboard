@@ -189,3 +189,6 @@ a.smtn-fn-back.smtn-jump-link{display:inline;padding:0;border:0;background:none;
 @media print{.nf-blog{display:none}}
 .smtn-asof-credit{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--color-border,rgba(0,0,0,.1));font-size:12.5px;line-height:1.55;color:var(--color-fg-muted)}
 .smtn-asof-credit a{color:inherit;text-decoration:underline;text-decoration-color:var(--nova-orange,#ff8201);text-underline-offset:3px}
+.smtn-footnotes .smtn-h3{margin:18px 0 8px}
+.smtn-fn-general{margin:0;padding-left:1.6em;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5;color:var(--color-fg-muted)}
+.smtn-fn-general a{color:inherit}
