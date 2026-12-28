@@ -33,7 +33,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="assets/d3.v7.9.2.min.js"></script>
-<link rel="stylesheet" href="assets/extras.css?v=20261228b">
+<link rel="stylesheet" href="assets/extras.css?v=20261228c">
 <style>
 :root{--color-fg:#1a1a1a;--color-fg-muted:#5d5d5d;--color-bg:#fafaf7;--color-panel:#ffffff;--color-border-line:#e4e2da;
 --font-anthropic-sans:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
@@ -620,6 +620,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   <section id="asof" class="smtn-asof" aria-label="When the data was last updated">
     <div class="smtn-asof-head"><b>Data sources and last checked</b> <span data-draw="asof-checked">&mdash;</span><span class="smtn-asof-sub">The site checks every source for new numbers automatically each Monday, and the date above also changes when the data is refreshed by hand. Each source publishes on its own schedule:</span></div>
     <ul class="smtn-asof-list" data-draw="asof-list"></ul>
+    <p class="smtn-asof-credit">Data from the U.S. Census Bureau, the U.S. Bureau of Labor Statistics and the Tennessee Department of Economic and Community Development. Last updated <span id="site-updated">&mdash;</span>. Download the <a href="data/counties.csv" data-root-link>county data (CSV)</a> or the <a href="summary.md" data-root-link>key facts</a>.
+  This product uses the Census Bureau Data API and BLS Public Data API but is not endorsed or certified by either agency. This page uses Google Analytics to count visits.</p>
   </section>
 
   <details class="smtn-details" id="notes">
@@ -1378,8 +1380,6 @@ dash.draw('climaterows', (tb) => {
   <div class="nf-bottom">
     <p class="nf-copy">© NOVA Entrepreneur Center · <a href="https://novaec.org/privacy-policy/" target="_top">Privacy Notice</a></p>
     <p class="nf-contact"><span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Makeshift · 110 N 2nd St, Pulaski, TN 38478</span><a href="mailto:info@novaec.org"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>info@novaec.org</a><a href="tel:+19312406997"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>(931) 240-6997</a></p>
-    <p>Data from the U.S. Census Bureau, the U.S. Bureau of Labor Statistics and the Tennessee Department of Economic and Community Development. Last updated <span id="site-updated">&mdash;</span>. Download the <a href="data/counties.csv">county data (CSV)</a> or the <a href="summary.md">key facts</a>.
-  This product uses the Census Bureau Data API and BLS Public Data API but is not endorsed or certified by either agency. This page uses Google Analytics to count visits.</p>
   </div>
   </div>
 </footer>
@@ -1496,8 +1496,8 @@ dash.draw('appchart', (el) => {
   el.replaceChildren(svg.node(), tip);
 });
 </script>
-<script src="assets/extras.js?v=20261228b"></script>
-<script src="assets/more.js?v=20261228b"></script>
+<script src="assets/extras.js?v=20261228c"></script>
+<script src="assets/more.js?v=20261228c"></script>
 <script>
 dash.__boot(['acs_profile', 'acs_industry', 'laus', 'qcew_trend', 'qcew_ind_1', 'qcew_ind_2', 'qcew_ind_3', 'qcew_ind_4', 'qcew_ind_5', 'qcew_ind_6', 'qcew_ind_7', 'qcew_ind_8', 'geo', 'tnecd_employers', 'tnecd_facts', 'bfs_apps', 'manifest', 'laus_history', 'qcew_history', 'bfs_tn_types', 'bfs_us_industry', 'nes', 'sba_loans', 'bea', 'commuting', 'popest', 'permits', 'farms', 'broadband', 'remote_work', 'acs_history', 'qcew_gov_1', 'qcew_gov_2', 'qcew_gov_3']);
 </script>

@@ -615,3 +615,9 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* Staging serves from /staging/, so point root-only downloads at the live copies. */
+(function () {
+  if (!/\/staging\//.test(location.pathname)) return;
+  document.querySelectorAll('a[data-root-link]').forEach((a) => { a.setAttribute('href', '../' + a.getAttribute('href')); });
+})();
