@@ -133,3 +133,11 @@ a.smtn-fn-back.smtn-jump-link{display:inline;padding:0;border:0;background:none;
 .is-tile-link:hover{box-shadow:0 4px 14px rgba(0,0,0,.12);transform:translateY(-1px)}
 .is-tile-link:focus-visible{outline:2px solid #FF8200;outline-offset:2px}
 .is-tile-link a.smtn-tile-link{display:none}
+
+/* Bar charts: one shared column grid so every bar starts and ends at the same x (2026-12-28) */
+.smtn-bars.smtn-bars{display:grid;grid-template-columns:minmax(80px,max-content) 1fr auto;column-gap:12px;row-gap:8px;align-content:start}
+.smtn-bars.smtn-bars>*{grid-column:1/-1}
+.smtn-bars.smtn-bars>.smtn-bar-row{display:grid;grid-template-columns:subgrid}
+.smtn-bars .smtn-bar-label{max-width:16em}
+@media (max-width:560px){.smtn-bars .smtn-bar-label{max-width:9.5em}}
+#farms .smtn-bars{margin-bottom:24px}
