@@ -18,7 +18,7 @@ import re
 import sys
 import urllib.request
 
-SITE = os.environ.get("NOVA_SITE", "https://nova-entrepreneurship-center-nova-ec.marblism.me")
+SITE = os.environ.get("NOVA_SITE", "https://novaec.org")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "blog.json")
 IMG_DIR = os.path.join(ROOT, "data", "blog")
