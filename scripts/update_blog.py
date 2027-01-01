@@ -18,15 +18,15 @@ import re
 import sys
 import urllib.request
 
-SITE = os.environ.get("NOVA_SITE", "https://novaec.org")
+SITE = os.environ.get("NOVA_SITE", "https://www.novaec.org")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "blog.json")
 IMG_DIR = os.path.join(ROOT, "data", "blog")
 UA = "Mozilla/5.0 (compatible; smtn-dashboard/1.0; +https://drknoxpj.github.io/nova-regional-dashboard/)"
 KEEP = 12  # posts kept in blog.json
 
-# Dashboard topics and the words that tie a post to them. A post needs at
-# least one hit to be shown; more hits rank it higher.
+# Dashboard topics and the words that tie a post to them. They label each card
+# and pick its "See the data" link; every post is eligible, newest first.
 TOPICS = {
     "Data": r"\bmetrics?\b|\bdata\b|did you know|\bnumbers?\b|\b\d{1,3},\d{3}\b|statistic",
     "Businesses": r"private business|small business|\bbusinesses\b|\bemployers?\b|\bjobs?\b|workforce",
@@ -110,7 +110,8 @@ def main():
             return m.group(1) if m else ""
         title = text(tag("title"))
         link = text(tag("link"))
-        if not link.startswith(SITE + "/blog/"):
+        # accept the site with or without www (the site moved to www on 2027-01-01)
+        if not re.match(r"https://(www\.)?novaec\.org/blog/", link) and not link.startswith(SITE + "/blog/"):
             continue
         body = tag("description") + " " + tag("content:encoded")
         hay = (title + " " + text(body)).lower()
@@ -123,15 +124,14 @@ def main():
                 score += min(n, 5) + (3 if in_title else 0)
         # strongest topic first: one named in the title, then the most mentions
         topics = [h[2] for h in sorted(hits, key=lambda h: (h[0], h[1]), reverse=True)]
-        if not topics:
-            continue
         d = email.utils.parsedate_to_datetime(tag("pubDate")) if tag("pubDate") else None
         posts.append({"title": title, "url": link, "date": d.strftime("%Y-%m-%d") if d else "",
                       "summary": summary(body), "topics": topics, "score": score})
     if not posts:
         print("Feed had no matching posts, keeping last blog.json")
         return 0
-    posts.sort(key=lambda p: (p["score"], p["date"]), reverse=True)
+    # newest posts first; topics only set the card's label and "See the data" link
+    posts.sort(key=lambda p: p["date"], reverse=True)
     posts = posts[:KEEP]
     for p in posts:
         img = ""
