@@ -162,16 +162,23 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 })();
 </script>
 <script>
-/* Google tag (same tag as novaec.org). Skipped on the staging copy so reviews don't count as visits. */
+/* Google tag: novaec.org's GA4 property. Skipped on the staging copy so reviews don't count as visits.
+   The automatic page view is off; one explicit page_view names this page "/data" so it never takes the home page's title. */
 (function () {
   if (/\/staging\//.test(location.pathname)) return;
-  var id = 'GT-KDTWLR2W';
+  var id = 'G-8MBS8BCVCM';
   var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
   document.head.appendChild(s);
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { dataLayer.push(arguments); };
   gtag('js', new Date());
-  gtag('config', id);
+  gtag('config', id, { send_page_view: false });
+  gtag('event', 'page_view', { page_title: 'Data: Southern Middle TN Dashboard', page_location: 'https://www.novaec.org/data', page_path: '/data' });
+  /* Section clicks on the jump bar */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('nav.smtn-jump a[href^="#"]');
+    if (a) gtag('event', 'dashboard_tab', { tab: a.getAttribute('href').slice(1) });
+  });
 })();
 </script>
 </head>
