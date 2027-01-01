@@ -184,7 +184,7 @@ def main():
              f'    <div class="smtn-tablewrap"><table class="smtn-table"><thead><tr>'
              + "".join(f"<th>{e(h)}</th>" for _, h, _ in cols) + "</tr></thead><tbody>" + "".join(tr) +
              f'</tbody></table></div>\n'
-             f'    <p class="smtn-note">Download: <a href="data/counties.csv">counties.csv</a> · <a href="summary.md">summary.md</a> · <a href="llms.txt">llms.txt</a></p>\n'
+             f'    <p class="smtn-note">Download: <a href="data/counties.csv">counties.csv</a> · <a href="{SITE}summary.md">summary.md</a> · <a href="{SITE}llms.txt">llms.txt</a></p>\n'
              f'    </details>\n  </section>')
     p = os.path.join(ROOT, os.environ.get("SUMMARY_PAGE", "index.html"))
     s = open(p).read()
