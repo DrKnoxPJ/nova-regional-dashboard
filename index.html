@@ -174,10 +174,15 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   gtag('js', new Date());
   gtag('config', id, { send_page_view: false });
   gtag('event', 'page_view', { page_title: 'Data: Southern Middle TN Dashboard', page_location: 'https://www.novaec.org/data', page_path: '/data' });
-  /* Section clicks on the jump bar */
+  /* Section clicks on the jump bar: an event, plus a page view so each section
+     shows in GA4's Pages report as /data/<section>, e.g. "Data: Jobs and workforce". */
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('nav.smtn-jump a[href^="#"]');
-    if (a) gtag('event', 'dashboard_tab', { tab: a.getAttribute('href').slice(1) });
+    if (!a) return;
+    var tab = a.getAttribute('href').slice(1);
+    var label = (a.textContent || tab).replace(/\s+/g, ' ').trim();
+    gtag('event', 'dashboard_tab', { tab: tab });
+    gtag('event', 'page_view', { page_title: 'Data: ' + label, page_location: 'https://www.novaec.org/data/' + tab, page_path: '/data/' + tab });
   });
 })();
 </script>
